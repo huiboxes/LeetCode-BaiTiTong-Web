@@ -97,8 +97,12 @@
   .saved-indicator { font-size: 0.75rem; color: #888; }
   .side-col { display: flex; flex-direction: column; gap: 1rem; }
   /* AI 教练面板 */
-  .ai-panel h3 { margin-top: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
-  .ai-panel h3 .settings-link { font-size: 0.78rem; font-weight: 400; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .ai-panel { padding: 0; }
+  .ai-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 0.2rem; }
+  .ai-tab { padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.88rem; color: #888; border-bottom: 2px solid transparent; transition: color 0.15s; font-weight: 500; }
+  .ai-tab.active { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+  .ai-tab:hover { color: var(--accent); }
+  #ai-main { padding: 0.8rem; }
   .quick-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
   .quick-actions button { font-size: 0.78rem; padding: 0.3rem 0.7rem; background: #f0f4f8; color: var(--accent); border: 1px solid #d4e0ea; }
   .quick-actions button:hover { background: #e2ecf4; }
@@ -123,23 +127,7 @@
   }
   .chat-input-row button { padding: 0.3rem 0.9rem; }
   /* 设置弹窗 */
-  .modal-mask {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-    z-index: 100; align-items: center; justify-content: center;
-  }
-  .modal-mask.open { display: flex; }
-  .modal {
-    background: #fff; border-radius: 10px; padding: 1.4rem; width: 420px; max-width: 92vw;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
-  }
-  .modal h3 { margin-top: 0; font-size: 1.05rem; }
-  .modal label { display: block; font-size: 0.82rem; font-weight: 600; margin: 0.7rem 0 0.25rem; }
-  .modal input {
-    width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
-    font-size: 0.85rem; font-family: inherit;
-  }
-  .modal .hint { font-size: 0.76rem; color: #888; margin-top: 0.2rem; line-height: 1.5; }
-  .modal .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; }
+  .modal-mask { display: none; }
 </style>
 </head>
 <body>
@@ -171,12 +159,11 @@
     </div>
 
     <div class="panel ai-panel">
-      <h3>AI 教练 <span class="settings-link" id="open-settings">设置</span></h3>
-      <div id="ai-setup-tip" style="display:none; font-size:0.85rem; color:#666; line-height:1.6">
-        配置 AI 服务密钥后，教练可以帮你：<strong>卡壳时给提示、出错时帮诊断、讲透解题套路</strong>。
-        <br><a href="javascript:void(0)" id="setup-link" style="color:var(--accent)">去配置（1 分钟）</a>
+      <div class="ai-tabs">
+        <span class="ai-tab ai-tab-chat active" id="tab-chat">对话</span>
+        <span class="ai-tab ai-tab-cfg" id="tab-cfg">设置</span>
       </div>
-      <div id="ai-main" style="display:none">
+      <div id="ai-main">
         <div class="quick-actions">
           <button data-action="hint">思路点拨</button>
           <button data-action="diagnose">分析我的错误</button>
@@ -189,24 +176,7 @@
           <button class="primary" id="send-btn">发送</button>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-mask" id="settings-modal">
-  <div class="modal">
-    <h3>AI 教练设置</h3>
-    <label>服务地址</label>
-    <input id="cfg-baseurl" placeholder="https://api.deepseek.com" />
-    <div class="hint">支持 DeepSeek、OpenAI 及兼容接口。推荐 DeepSeek：便宜、国内直连。</div>
-    <label>模型</label>
-    <input id="cfg-model" placeholder="deepseek-chat" />
-    <label>密钥（API Key）</label>
-    <input id="cfg-apikey" type="password" placeholder="sk-..." />
-    <div class="hint">密钥只保存在你自己的浏览器里，由浏览器直接调用 AI 服务，不经过任何第三方服务器。</div>
-    <div class="modal-actions">
-      <button class="secondary" id="cfg-cancel">取消</button>
-      <button class="primary" id="cfg-save">保存</button>
+      <div id="ai-config-wrap" style="display:none;padding:0.6rem 0.8rem;overflow-y:auto;max-height:420px"></div>
     </div>
   </div>
 </div>
@@ -401,14 +371,13 @@ function appendMsg(role, content) {
 }
 
 function refreshAIPanel() {
-  const configured = AICoach.isConfigured();
-  document.getElementById("ai-setup-tip").style.display = configured ? "none" : "block";
-  document.getElementById("ai-main").style.display = configured ? "block" : "none";
+  // 未配置时自动切到设置 tab
+  if (!AICoach.isConfigured()) switchAITab("cfg");
 }
 
 async function askAI(userText) {
   if (!AICoach.isConfigured()) {
-    openSettings();
+    switchAITab("cfg");
     return;
   }
   if (!userText.trim()) return;
@@ -418,8 +387,6 @@ async function askAI(userText) {
   input.value = "";
   sendBtn.disabled = true;
   sendBtn.textContent = "思考中…";
-  // 加一个“正在输入”占位
-  const thinkingId = "thinking-" + chatHistory.length;
   chatHistory.push({ role: "assistant", content: "正在思考…" });
   renderChat();
   try {
@@ -456,34 +423,32 @@ function quickAction(action) {
   askAI(q);
 }
 
-// ===== 设置弹窗 =====
-function openSettings() {
-  const cfg = AICoach.loadConfig();
-  document.getElementById("cfg-baseurl").value = cfg.baseUrl;
-  document.getElementById("cfg-model").value = cfg.model;
-  document.getElementById("cfg-apikey").value = cfg.apiKey;
-  document.getElementById("settings-modal").classList.add("open");
-}
-function closeSettings() {
-  document.getElementById("settings-modal").classList.remove("open");
-}
-function saveSettings() {
-  AICoach.saveConfig({
-    baseUrl: document.getElementById("cfg-baseurl").value,
-    model: document.getElementById("cfg-model").value,
-    apiKey: document.getElementById("cfg-apikey").value,
-  });
-  closeSettings();
-  refreshAIPanel();
+// ===== AI tab 切换（对话 / 设置，0 跳转）=====
+function switchAITab(which) {
+  const chatView = document.getElementById("ai-main");
+  const cfgView = document.getElementById("ai-config-wrap");
+  const tabChat = document.getElementById("tab-chat");
+  const tabCfg = document.getElementById("tab-cfg");
+  if (which === "cfg") {
+    chatView.style.display = "none";
+    cfgView.style.display = "block";
+    tabCfg.classList.add("active"); tabChat.classList.remove("active");
+    AICoach.injectStyles();
+    AICoach.renderConfigForm(cfgView, () => {
+      // 保存成功且已配置 → 切回对话
+      if (AICoach.isConfigured()) switchAITab("chat");
+    });
+  } else {
+    cfgView.style.display = "none";
+    chatView.style.display = "block";
+    tabChat.classList.add("active"); tabCfg.classList.remove("active");
+  }
 }
 
 // ===== 初始化 AI 相关绑定 =====
 function initAI() {
-  refreshAIPanel();
-  document.getElementById("open-settings").addEventListener("click", openSettings);
-  document.getElementById("setup-link").addEventListener("click", openSettings);
-  document.getElementById("cfg-cancel").addEventListener("click", closeSettings);
-  document.getElementById("cfg-save").addEventListener("click", saveSettings);
+  document.getElementById("tab-chat").addEventListener("click", () => switchAITab("chat"));
+  document.getElementById("tab-cfg").addEventListener("click", () => switchAITab("cfg"));
   document.querySelectorAll(".quick-actions button").forEach((b) => {
     b.addEventListener("click", () => quickAction(b.dataset.action));
   });
@@ -496,6 +461,7 @@ function initAI() {
       askAI(input.value);
     }
   });
+  refreshAIPanel();
 }
 
 init();

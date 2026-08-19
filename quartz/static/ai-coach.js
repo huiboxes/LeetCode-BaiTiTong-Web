@@ -1,13 +1,18 @@
 // 力扣百题通 · AI 教练模块
-// 职责：密钥配置管理（仅存浏览器本地）、AI 对话调用、教练人设 Prompt 构建
-// 调用方式：浏览器直连用户自己的 AI 服务（DeepSeek / OpenAI 及兼容接口），不经过任何中间服务器
+// 职责：配置管理（仅存浏览器本地）、连通性测试、AI 对话调用、教练人设 Prompt、配置表单 UI
+// 调用方式：浏览器直连用户自己的 AI 服务（任意 OpenAI 兼容端点：官方/中转站/本地），不经任何第三方服务器
 window.AICoach = (() => {
   const CONFIG_KEY = "lc100:ai:config";
-  const DEFAULTS = {
-    baseUrl: "https://api.deepseek.com",
-    model: "deepseek-chat",
-    apiKey: "",
-  };
+
+  // 预设端点：一键填充，用户仍可自由修改
+  const PRESETS = [
+    { id: "deepseek", name: "DeepSeek（官方·国内直连·便宜）", baseUrl: "https://api.deepseek.com", model: "deepseek-chat", keyHint: "sk-...（platform.deepseek.com 获取）" },
+    { id: "openai", name: "OpenAI（官方）", baseUrl: "https://api.openai.com", model: "gpt-4o-mini", keyHint: "sk-...（需海外网络）" },
+    { id: "ollama", name: "本地 Ollama（无需密钥）", baseUrl: "http://localhost:11434", model: "qwen2.5:7b", keyHint: "本地模型可留空" },
+    { id: "custom", name: "自定义 / 中转站（任意 OpenAI 兼容）", baseUrl: "", model: "", keyHint: "按你的服务商填写" },
+  ];
+
+  const DEFAULTS = { baseUrl: "https://api.deepseek.com", model: "deepseek-chat", apiKey: "" };
 
   function loadConfig() {
     try {
@@ -29,19 +34,31 @@ window.AICoach = (() => {
   }
 
   function isConfigured() {
-    return !!loadConfig().apiKey;
+    const c = loadConfig();
+    // 本地 Ollama 可无密钥；其余需密钥
+    if (/localhost|127\.0\.0\.1/i.test(c.baseUrl)) return !!c.model;
+    return !!c.apiKey && !!c.model;
+  }
+
+  // 规整 baseUrl：补 https、去末尾斜杠；若已含 /v1 不重复拼
+  function normalizeBaseUrl(url) {
+    let u = (url || "").trim();
+    if (!u) return u;
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    return u.replace(/\/+$/, "");
+  }
+
+  function chatEndpoint(baseUrl) {
+    const u = normalizeBaseUrl(baseUrl);
+    return /\/v\d+\/?$/i.test(u) ? u + "/chat/completions" : u + "/v1/chat/completions";
   }
 
   // 教练人设：移植自原项目「学习中枢」——框架思维教学、分级提示、不直接给答案
   function buildSystemPrompt(problem) {
+    const p = problem || {};
     return `你是「力扣百题通」的算法教练，正在辅导学员刷 LeetCode Hot 100。
 
-【当前题目】
-- 题号：${problem.id}
-- 标题：${problem.title}
-- 难度：${problem.difficulty}
-- 专题：${problem.topic}
-
+${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n${p.difficulty ? `- 难度：${p.difficulty}` : ""}\n${p.topic ? `- 专题：${p.topic}` : ""}\n` : ""}
 【教学原则】
 1. 用框架思维引导：先判断题目属于哪个模板/套路（滑动窗口、双指针、二分查找、DFS/BFS、动态规划、回溯、单调栈等），再围绕套路展开。
 2. 学员卡壳时分级给提示：先点方向，再给思路框架，最后才给关键步骤。除非学员明确要求完整代码，否则不要直接贴出完整可运行的答案。
@@ -50,16 +67,50 @@ window.AICoach = (() => {
 5. 适当鼓励学员，但不要说空话。用中文回答。`;
   }
 
-  // messages: [{role: "user"|"assistant", content: string}]
+  // 测试连通性：发最小请求，返回 {ok, message, model}
+  async function testConnection(cfg) {
+    const url = chatEndpoint(cfg.baseUrl);
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + (cfg.apiKey || "ollama"), // 本地无密钥时占位
+        },
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [{ role: "user", content: "ping" }],
+          max_tokens: 5,
+        }),
+      });
+      if (!resp.ok) {
+        const text = await resp.text().catch(() => "");
+        if (resp.status === 401) return { ok: false, message: "密钥无效或未授权（401）" };
+        if (resp.status === 404) return { ok: false, message: "端点路径不对或模型名错误（404）。检查地址是否需要 /v1，模型名是否正确" };
+        if (resp.status === 402 || resp.status === 429) return { ok: false, message: "余额不足或限流（" + resp.status + "）" };
+        return { ok: false, message: `HTTP ${resp.status}：${text.slice(0, 120)}` };
+      }
+      const data = await resp.json();
+      const model = data.model || cfg.model;
+      return { ok: true, message: `连接成功，模型回显：${model}`, model };
+    } catch (e) {
+      if (/Failed to fetch|NetworkError|load failed/i.test(e.message)) {
+        return { ok: false, message: "网络无法连接。本地模型请确认 Ollama 已启动且地址正确；线上服务检查跨域(CORS)是否放行" };
+      }
+      return { ok: false, message: "出错：" + e.message };
+    }
+  }
+
+  // messages: [{role, content}]
   async function chat({ problem, messages }) {
     const cfg = loadConfig();
-    if (!cfg.apiKey) throw new Error("未配置密钥");
-
-    const resp = await fetch(cfg.baseUrl.replace(/\/+$/, "") + "/v1/chat/completions", {
+    if (!isConfigured()) throw new Error("未配置 AI 服务");
+    const url = chatEndpoint(cfg.baseUrl);
+    const resp = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + cfg.apiKey,
+        Authorization: "Bearer " + (cfg.apiKey || "ollama"),
       },
       body: JSON.stringify({
         model: cfg.model,
@@ -67,17 +118,142 @@ window.AICoach = (() => {
         temperature: 0.7,
       }),
     });
-
     if (!resp.ok) {
       const text = await resp.text().catch(() => "");
-      if (resp.status === 401) throw new Error("密钥无效，请点右上角「设置」检查");
-      if (resp.status === 402) throw new Error("AI 服务余额不足，请充值后再试");
+      if (resp.status === 401) throw new Error("密钥无效或未授权（401），请检查配置");
+      if (resp.status === 404) throw new Error("端点或模型名错误（404），请检查地址和模型名");
+      if (resp.status === 402 || resp.status === 429) throw new Error("余额不足或被限流（" + resp.status + "）");
       throw new Error(`AI 服务返回错误（${resp.status}）：${text.slice(0, 150)}`);
     }
-
     const data = await resp.json();
     return data.choices?.[0]?.message?.content || "（AI 没有返回内容，请再试一次）";
   }
 
-  return { loadConfig, saveConfig, isConfigured, chat };
+  // ===== 配置表单 UI（可渲染到任意容器，doc-ai 浮层与刷题页共用）=====
+  // onSaved: 保存成功后的回调（用于刷新面板状态）
+  function renderConfigForm(container, onSaved) {
+    const cfg = loadConfig();
+    container.innerHTML = `
+      <div class="aicfg">
+        <div class="aicfg-row">
+          <label>服务商</label>
+          <select id="aicfg-preset">
+            ${PRESETS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="aicfg-row">
+          <label>接口地址 <span class="aicfg-hint">OpenAI 兼容，含/不含 /v1 均可</span></label>
+          <input id="aicfg-baseurl" type="text" placeholder="https://api.deepseek.com" value="${cfg.baseUrl}" />
+        </div>
+        <div class="aicfg-row">
+          <label>模型 <span class="aicfg-hint">按你的服务商填写，如 deepseek-chat / gpt-4o-mini / qwen2.5:7b</span></label>
+          <input id="aicfg-model" type="text" placeholder="模型名称" value="${cfg.model}" />
+        </div>
+        <div class="aicfg-row">
+          <label>密钥 <span class="aicfg-hint" id="aicfg-keyhint"></span></label>
+          <input id="aicfg-apikey" type="password" placeholder="sk-..." value="${cfg.apiKey}" />
+        </div>
+        <div class="aicfg-actions">
+          <button class="aicfg-test" id="aicfg-test-btn">测试连通性</button>
+          <button class="aicfg-save" id="aicfg-save-btn">保存</button>
+        </div>
+        <div class="aicfg-result" id="aicfg-result"></div>
+        <div class="aicfg-note">密钥仅保存在你当前浏览器，由浏览器直连 AI 服务，不经任何第三方服务器。</div>
+      </div>`;
+
+    const presetSel = container.querySelector("#aicfg-preset");
+    const baseUrlInp = container.querySelector("#aicfg-baseurl");
+    const modelInp = container.querySelector("#aicfg-model");
+    const keyInp = container.querySelector("#aicfg-apikey");
+    const keyHint = container.querySelector("#aicfg-keyhint");
+    const resultEl = container.querySelector("#aicfg-result");
+
+    // 根据当前配置反选预设
+    const matched = PRESETS.find((p) => p.baseUrl === cfg.baseUrl && p.id !== "custom");
+    presetSel.value = matched ? matched.id : "custom";
+
+    function applyPreset(id) {
+      const p = PRESETS.find((x) => x.id === id);
+      if (!p) return;
+      keyHint.textContent = p.keyHint;
+      if (id !== "custom") {
+        baseUrlInp.value = p.baseUrl;
+        if (!modelInp.value || PRESETS.some((x) => x.model === modelInp.value)) {
+          modelInp.value = p.model;
+        }
+      }
+    }
+    applyPreset(presetSel.value);
+    presetSel.addEventListener("change", () => applyPreset(presetSel.value));
+
+    function gather() {
+      return {
+        baseUrl: baseUrlInp.value,
+        model: modelInp.value,
+        apiKey: keyInp.value,
+      };
+    }
+
+    container.querySelector("#aicfg-save-btn").addEventListener("click", () => {
+      const g = gather();
+      if (!g.model.trim()) { resultEl.innerHTML = '<span class="err">请填写模型名称</span>'; return; }
+      if (!/localhost|127\.0\.0\.1/i.test(g.baseUrl) && !g.apiKey.trim()) {
+        resultEl.innerHTML = '<span class="err">非本地服务需要填写密钥</span>'; return;
+      }
+      saveConfig(g);
+      resultEl.innerHTML = '<span class="ok">已保存</span>';
+      if (onSaved) onSaved();
+    });
+
+    container.querySelector("#aicfg-test-btn").addEventListener("click", async () => {
+      const g = gather();
+      if (!g.model.trim()) { resultEl.innerHTML = '<span class="err">请先填写模型名称</span>'; return; }
+      const btn = container.querySelector("#aicfg-test-btn");
+      btn.disabled = true;
+      btn.textContent = "测试中…";
+      resultEl.innerHTML = '<span class="muted">正在连接…</span>';
+      const r = await testConnection(g);
+      btn.disabled = false;
+      btn.textContent = "测试连通性";
+      resultEl.innerHTML = r.ok
+        ? `<span class="ok">${r.message}</span>`
+        : `<span class="err">${r.message}</span>`;
+    });
+  }
+
+  // 配置表单的样式（注入一次）
+  function injectStyles() {
+    if (document.getElementById("aicfg-styles")) return;
+    const css = `
+    .aicfg { font-size: 0.85rem; }
+    .aicfg-row { margin-bottom: 0.7rem; }
+    .aicfg-row label { display:block; font-weight: 600; margin-bottom: 0.2rem; font-size: 0.82rem; color: #333; }
+    .aicfg-hint { font-weight: 400; color: #999; font-size: 0.74rem; margin-left: 0.3rem; }
+    .aicfg-row input, .aicfg-row select {
+      width: 100%; padding: 0.5rem 0.6rem; border: 1px solid #d9d9d9; border-radius: 6px;
+      font-size: 0.85rem; font-family: inherit; background: #fff; transition: border-color 0.15s;
+    }
+    .aicfg-row input:focus, .aicfg-row select:focus { outline: none; border-color: #284b63; box-shadow: 0 0 0 2px rgba(40,75,99,0.12); }
+    .aicfg-actions { display: flex; gap: 0.5rem; margin-top: 0.9rem; }
+    .aicfg-test, .aicfg-save {
+      flex: 1; padding: 0.55rem; border: none; border-radius: 6px; cursor: pointer;
+      font-size: 0.85rem; font-weight: 500; transition: opacity 0.15s;
+    }
+    .aicfg-test { background: #f0f4f8; color: #284b63; border: 1px solid #d4e0ea; }
+    .aicfg-save { background: #284b63; color: #fff; }
+    .aicfg-test:hover { background: #e2ecf4; }
+    .aicfg-save:hover { opacity: 0.9; }
+    .aicfg-test:disabled, .aicfg-save:disabled { opacity: 0.5; cursor: not-allowed; }
+    .aicfg-result { margin-top: 0.6rem; font-size: 0.8rem; min-height: 1.2rem; }
+    .aicfg-result .ok { color: #2e7d32; }
+    .aicfg-result .err { color: #c62828; }
+    .aicfg-result .muted { color: #999; }
+    .aicfg-note { margin-top: 0.7rem; font-size: 0.74rem; color: #999; line-height: 1.5; }`;
+    const style = document.createElement("style");
+    style.id = "aicfg-styles";
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
+  return { loadConfig, saveConfig, isConfigured, chat, testConnection, renderConfigForm, injectStyles, PRESETS };
 })();

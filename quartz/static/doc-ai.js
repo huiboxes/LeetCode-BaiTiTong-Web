@@ -89,7 +89,7 @@
   async function askAI(text) {
     if (!window.AICoach.isConfigured()) {
       openPanel();
-      showSetupTip();
+      switchView("config");
       return;
     }
     if (!text.trim()) return;
@@ -124,15 +124,10 @@
     }
   }
 
-  function showSetupTip() {
-    const box = panel.querySelector(".docai-messages");
-    box.innerHTML =
-      '<div style="color:#666;font-size:0.85rem;line-height:1.7">教练还没配置 AI 密钥。<br>点右下角浮动按钮里的「设置」，填入你自己的 DeepSeek/OpenAI 密钥即可（只存在你的浏览器）。<br><br><a href="/static/practice/?id=1" style="color:var(--accent,#284b63)">去刷题页配置</a></div>';
-  }
-
   function openPanel() {
     if (panel) {
       panel.classList.add("open");
+      refreshState();
       return;
     }
     buildPanel();
@@ -144,17 +139,40 @@
     if (panel) panel.classList.remove("open");
   }
 
+  // 切换：对话 / 配置 两个视图
+  function switchView(view) {
+    if (!panel) return;
+    const chatView = panel.querySelector(".docai-main");
+    const cfgView = panel.querySelector(".docai-config-wrap");
+    const tabChat = panel.querySelector(".docai-tab-chat");
+    const tabCfg = panel.querySelector(".docai-tab-cfg");
+    if (view === "config") {
+      chatView.style.display = "none";
+      cfgView.style.display = "block";
+      tabCfg.classList.add("active"); tabChat.classList.remove("active");
+      window.AICoach.injectStyles();
+      window.AICoach.renderConfigForm(cfgView.querySelector(".docai-config-body"), () => {
+        // 保存后若已配置，切回对话
+        if (window.AICoach.isConfigured()) switchView("chat");
+        refreshState();
+      });
+    } else {
+      cfgView.style.display = "none";
+      chatView.style.display = "block";
+      tabChat.classList.add("active"); tabCfg.classList.remove("active");
+    }
+  }
+
   function refreshState() {
     if (!panel) return;
     const configured = window.AICoach && window.AICoach.isConfigured();
-    const main = panel.querySelector(".docai-main");
-    const tip = panel.querySelector(".docai-setup-tip");
-    if (configured) {
-      if (tip) tip.style.display = "none";
-      if (main) main.style.display = "block";
-    } else {
-      if (tip) tip.style.display = "block";
-      if (main) main.style.display = "none";
+    const tabCfg = panel.querySelector(".docai-tab-cfg");
+    const chatView = panel.querySelector(".docai-main");
+    // 未配置时默认进配置视图
+    if (!configured) {
+      switchView("config");
+    } else if (chatView.style.display === "none") {
+      switchView("chat");
     }
   }
 
@@ -166,9 +184,9 @@
         <span>AI 教练</span>
         <span class="docai-close" title="收起">×</span>
       </div>
-      <div class="docai-setup-tip" style="display:none;color:#666;font-size:0.85rem;line-height:1.7;padding:0.6rem 0.8rem">
-        教练还没配置 AI 密钥。配置后可以针对本页内容答疑、讲思路、分析代码。<br>
-        <a href="/static/practice/?id=1" style="color:#284b63">去刷题页配置密钥 →</a>
+      <div class="docai-tabs">
+        <span class="docai-tab docai-tab-chat active">对话</span>
+        <span class="docai-tab docai-tab-cfg">设置</span>
       </div>
       <div class="docai-main">
         <div class="docai-quick">
@@ -181,10 +199,15 @@
           <textarea class="docai-input" placeholder="针对本页提问…（Enter 发送）"></textarea>
           <button class="docai-send">发送</button>
         </div>
+      </div>
+      <div class="docai-config-wrap" style="display:none">
+        <div class="docai-config-body"></div>
       </div>`;
     document.body.appendChild(panel);
 
     panel.querySelector(".docai-close").addEventListener("click", closePanel);
+    panel.querySelector(".docai-tab-chat").addEventListener("click", () => switchView("chat"));
+    panel.querySelector(".docai-tab-cfg").addEventListener("click", () => switchView("config"));
     panel.querySelectorAll(".docai-quick button").forEach((b) => {
       b.addEventListener("click", () => askAI(b.dataset.q));
     });
@@ -240,6 +263,12 @@
     }
     .docai-close { cursor: pointer; font-size: 1.3rem; line-height: 1; opacity: 0.85; }
     .docai-close:hover { opacity: 1; }
+    .docai-tabs { display: flex; border-bottom: 1px solid #e5e5e5; background: #fafafa; }
+    .docai-tab { flex: 1; text-align: center; padding: 0.55rem; cursor: pointer; font-size: 0.85rem; color: #888; border-bottom: 2px solid transparent; transition: color 0.15s; }
+    .docai-tab.active { color: #284b63; font-weight: 600; border-bottom-color: #284b63; }
+    .docai-tab:hover { color: #284b63; }
+    .docai-config-wrap { padding: 0.8rem; overflow-y: auto; max-height: 60vh; }
+    .docai-config-wrap .aicfg { padding: 0; }
     .docai-quick { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.6rem 0.8rem 0; }
     .docai-quick button {
       font-size: 0.76rem; padding: 0.28rem 0.6rem; border: 1px solid #d4e0ea;
