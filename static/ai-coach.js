@@ -1,7 +1,7 @@
 // 力扣百题通 · AI 教练模块
 // 职责：密钥配置管理（仅存浏览器本地）、AI 对话调用、教练人设 Prompt 构建
 // 调用方式：浏览器直连用户自己的 AI 服务（DeepSeek / OpenAI 及兼容接口），不经过任何中间服务器
-const AICoach = (() => {
+window.AICoach = (() => {
   const CONFIG_KEY = "lc100:ai:config";
   const DEFAULTS = {
     baseUrl: "https://api.deepseek.com",

@@ -38,6 +38,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     })
   }
 
+  // 文档页 AI 对话浮层（全局注入，SPA 切页保留）
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/doc-ai.js",
+    spaPreserve: true,
+  })
+
   return staticResources
 }
 

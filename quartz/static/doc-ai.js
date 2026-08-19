@@ -1,0 +1,294 @@
+// 力扣百题通 · 文档页 AI 对话浮层
+// 在每个 Quartz 文档页注入浮动按钮 + 侧滑面板，复用 ai-coach.js 的 BYOK 配置与 chat 能力
+// 自动抓取当前页面标题/正文首段作为 AI 上下文
+(function () {
+  // 避免重复注入（Quartz SPA 切页可能重跑）
+  if (window.__docAIInjected) return;
+  window.__docAIInjected = true;
+
+  // 等 marked / AICoach 就绪（ai-coach.js 在刷题页才引入，文档页需要自己加载）
+  function loadScript(src) {
+    return new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = resolve;
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadStyle(href) {
+    if (document.querySelector('link[href="' + href + '"]')) return;
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
+  // 抓取当前页面上下文：标题 + 正文文本（截断）
+  function getPageContext() {
+    const titleEl = document.querySelector(".page-header h1, .article-title, h1");
+    const title = titleEl ? titleEl.textContent.trim() : document.title;
+    const bodyEl = document.querySelector(".markdown-preview-view, article, #quartz-body");
+    let body = "";
+    if (bodyEl) {
+      body = bodyEl.innerText.replace(/\n{3,}/g, "\n\n").slice(0, 2500);
+    }
+    // 从 practice-link 或标题里提取题号
+    const link = document.querySelector('a[href*="/static/practice/?id="]');
+    let problemId = null;
+    if (link) {
+      const m = link.href.match(/id=(\d+)/);
+      if (m) problemId = parseInt(m[1]);
+    }
+    return { title, body, problemId };
+  }
+
+  // 构造给 AI 的 problem 对象（复用 ai-coach.js 的 system prompt 格式）
+  function buildProblem(ctx) {
+    return {
+      id: ctx.problemId || "",
+      title: ctx.title,
+      difficulty: "",
+      topic: "",
+    };
+  }
+
+  let chatHistory = [];
+  let panel = null;
+
+  function ensureDeps(cb) {
+    if (window.AICoach && window.marked) return cb();
+    loadStyle("https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/dracula.min.css");
+    Promise.all([
+      window.AICoach ? Promise.resolve() : loadScript("/static/ai-coach.js"),
+      window.marked ? Promise.resolve() : loadScript("https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"),
+    ]).then(cb);
+  }
+
+  function renderChat() {
+    const box = panel.querySelector(".docai-messages");
+    if (!chatHistory.length) {
+      box.innerHTML = '<div style="color:#999;font-size:0.85rem">看完这页有疑问？直接问教练。比如：这一段思路没看懂 / 这个解法复杂度多少 / 有没有更优解。</div>';
+      return;
+    }
+    box.innerHTML = chatHistory
+      .map((m) => {
+        const body = window.marked.parse(m.content, { breaks: true });
+        return `<div class="docai-msg ${m.role}"><div class="docai-role">${m.role === "user" ? "我" : "教练"}</div><div class="docai-body">${body}</div></div>`;
+      })
+      .join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendMsg(role, content) {
+    chatHistory.push({ role, content });
+    renderChat();
+  }
+
+  async function askAI(text) {
+    if (!window.AICoach.isConfigured()) {
+      openPanel();
+      showSetupTip();
+      return;
+    }
+    if (!text.trim()) return;
+    appendMsg("user", text);
+    const ctx = getPageContext();
+    const problem = buildProblem(ctx);
+    // 首次提问时附带页面正文作为上下文
+    let messages = chatHistory.slice(0, -1);
+    if (messages.length === 0) {
+      messages = [{ role: "user", content: `【当前正在阅读的页面】\n标题：${ctx.title}\n\n正文摘要：\n${ctx.body}\n\n我的问题：${text}` }];
+      // 把这条上下文合并进历史，避免重复
+      chatHistory[chatHistory.length - 1].content = messages[0].content;
+    }
+    const sendBtn = panel.querySelector(".docai-send");
+    const input = panel.querySelector(".docai-input");
+    input.value = "";
+    sendBtn.disabled = true;
+    sendBtn.textContent = "思考中…";
+    chatHistory.push({ role: "assistant", content: "正在思考…" });
+    renderChat();
+    try {
+      const reply = await window.AICoach.chat({ problem, messages: chatHistory.slice(0, -1) });
+      chatHistory[chatHistory.length - 1].content = reply;
+      renderChat();
+    } catch (e) {
+      chatHistory.pop();
+      renderChat();
+      appendMsg("assistant", "出错了：" + e.message);
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "发送";
+    }
+  }
+
+  function showSetupTip() {
+    const box = panel.querySelector(".docai-messages");
+    box.innerHTML =
+      '<div style="color:#666;font-size:0.85rem;line-height:1.7">教练还没配置 AI 密钥。<br>点右下角浮动按钮里的「设置」，填入你自己的 DeepSeek/OpenAI 密钥即可（只存在你的浏览器）。<br><br><a href="/static/practice/?id=1" style="color:var(--accent,#284b63)">去刷题页配置</a></div>';
+  }
+
+  function openPanel() {
+    if (panel) {
+      panel.classList.add("open");
+      return;
+    }
+    buildPanel();
+    panel.classList.add("open");
+    refreshState();
+  }
+
+  function closePanel() {
+    if (panel) panel.classList.remove("open");
+  }
+
+  function refreshState() {
+    if (!panel) return;
+    const configured = window.AICoach && window.AICoach.isConfigured();
+    const main = panel.querySelector(".docai-main");
+    const tip = panel.querySelector(".docai-setup-tip");
+    if (configured) {
+      if (tip) tip.style.display = "none";
+      if (main) main.style.display = "block";
+    } else {
+      if (tip) tip.style.display = "block";
+      if (main) main.style.display = "none";
+    }
+  }
+
+  function buildPanel() {
+    panel = document.createElement("div");
+    panel.className = "docai-panel";
+    panel.innerHTML = `
+      <div class="docai-head">
+        <span>AI 教练</span>
+        <span class="docai-close" title="收起">×</span>
+      </div>
+      <div class="docai-setup-tip" style="display:none;color:#666;font-size:0.85rem;line-height:1.7;padding:0.6rem 0.8rem">
+        教练还没配置 AI 密钥。配置后可以针对本页内容答疑、讲思路、分析代码。<br>
+        <a href="/static/practice/?id=1" style="color:#284b63">去刷题页配置密钥 →</a>
+      </div>
+      <div class="docai-main">
+        <div class="docai-quick">
+          <button data-q="这一页的核心思路是什么？用框架思维帮我梳理">梳理思路</button>
+          <button data-q="这个解法的时间和空间复杂度是多少？为什么">分析复杂度</button>
+          <button data-q="有没有更优解法？和当前解法对比">更优解法</button>
+        </div>
+        <div class="docai-messages"></div>
+        <div class="docai-input-row">
+          <textarea class="docai-input" placeholder="针对本页提问…（Enter 发送）"></textarea>
+          <button class="docai-send">发送</button>
+        </div>
+      </div>`;
+    document.body.appendChild(panel);
+
+    panel.querySelector(".docai-close").addEventListener("click", closePanel);
+    panel.querySelectorAll(".docai-quick button").forEach((b) => {
+      b.addEventListener("click", () => askAI(b.dataset.q));
+    });
+    const input = panel.querySelector(".docai-input");
+    const sendBtn = panel.querySelector(".docai-send");
+    sendBtn.addEventListener("click", () => askAI(input.value));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        askAI(input.value);
+      }
+    });
+    renderChat();
+  }
+
+  function buildButton() {
+    const btn = document.createElement("div");
+    btn.className = "docai-fab";
+    btn.innerHTML = "AI";
+    btn.title = "问问 AI 教练";
+    btn.addEventListener("click", () => {
+      ensureDeps(() => {
+        openPanel();
+        refreshState();
+      });
+    });
+    document.body.appendChild(btn);
+  }
+
+  // 注入样式
+  function injectStyles() {
+    const css = `
+    .docai-fab {
+      position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 90;
+      width: 3rem; height: 3rem; border-radius: 50%; cursor: pointer;
+      background: #284b63; color: #fff; font-size: 0.95rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(40,75,99,0.4); transition: transform 0.15s;
+      user-select: none;
+    }
+    .docai-fab:hover { transform: scale(1.08); }
+    .docai-panel {
+      position: fixed; right: 1.4rem; bottom: 4.6rem; z-index: 91;
+      width: 380px; max-width: 92vw; max-height: 70vh; display: none;
+      flex-direction: column; background: #fff; border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2); overflow: hidden;
+      border: 1px solid #e5e5e5; font-family: -apple-system,"PingFang SC",sans-serif;
+    }
+    .docai-panel.open { display: flex; }
+    .docai-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.7rem 0.9rem; background: #284b63; color: #fff; font-weight: 600; font-size: 0.95rem;
+    }
+    .docai-close { cursor: pointer; font-size: 1.3rem; line-height: 1; opacity: 0.85; }
+    .docai-close:hover { opacity: 1; }
+    .docai-quick { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.6rem 0.8rem 0; }
+    .docai-quick button {
+      font-size: 0.76rem; padding: 0.28rem 0.6rem; border: 1px solid #d4e0ea;
+      background: #f0f4f8; color: #284b63; border-radius: 5px; cursor: pointer;
+    }
+    .docai-quick button:hover { background: #e2ecf4; }
+    .docai-messages {
+      flex: 1; overflow-y: auto; padding: 0.7rem 0.8rem; min-height: 180px; max-height: 42vh;
+      background: #fafafa; font-size: 0.85rem; line-height: 1.55;
+    }
+    .docai-msg { margin-bottom: 0.7rem; }
+    .docai-role { font-size: 0.72rem; font-weight: 600; color: #888; margin-bottom: 0.15rem; }
+    .docai-msg.user .docai-role { color: #284b63; }
+    .docai-body pre { background: #2b2b2b; color: #f8f8f2; padding: 0.6rem; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; }
+    .docai-body code { font-family: "SF Mono",Menlo,monospace; font-size: 0.82em; }
+    .docai-body p { margin: 0.3rem 0; }
+    .docai-body ul,.docai-body ol { margin: 0.3rem 0; padding-left: 1.3rem; }
+    .docai-input-row { display: flex; gap: 0.5rem; padding: 0.6rem 0.8rem; border-top: 1px solid #e5e5e5; }
+    .docai-input {
+      flex: 1; resize: none; height: 2.4rem; padding: 0.45rem 0.6rem; font-size: 0.85rem;
+      border: 1px solid #e5e5e5; border-radius: 6px; font-family: inherit; line-height: 1.4;
+    }
+    .docai-send {
+      padding: 0.3rem 0.9rem; border: none; border-radius: 6px; cursor: pointer;
+      background: #284b63; color: #fff; font-size: 0.85rem; font-weight: 500;
+    }
+    .docai-send:disabled { opacity: 0.5; }
+    @media (max-width: 600px) {
+      .docai-panel { right: 0.5rem; left: 0.5rem; width: auto; bottom: 4.4rem; }
+    }`;
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
+  function init() {
+    injectStyles();
+    buildButton();
+  }
+
+  // Quartz SPA 切页时重置对话历史，让新页面上下文干净
+  window.addEventListener("spa-navigate", () => {
+    chatHistory = [];
+    if (panel) renderChat();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
