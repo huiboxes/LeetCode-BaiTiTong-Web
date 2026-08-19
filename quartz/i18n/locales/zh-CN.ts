@@ -33,10 +33,10 @@ export default {
       title: "阅读模式",
     },
     explorer: {
-      title: "探索",
+      title: "浏览内容",
     },
     footer: {
-      createdWith: "Created with",
+      createdWith: "基于",
     },
     graph: {
       title: "关系图谱",
