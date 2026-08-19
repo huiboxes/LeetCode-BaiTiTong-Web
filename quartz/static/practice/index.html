@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/dracula.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/static/ai-coach.js"></script>
 <style>
   :root {
     --bg: #faf8f8;
@@ -93,6 +95,51 @@
   .leetcode-jump a { color: var(--accent); font-weight: 600; }
   details summary { cursor: pointer; font-weight: 600; margin: 0.5rem 0; }
   .saved-indicator { font-size: 0.75rem; color: #888; }
+  .side-col { display: flex; flex-direction: column; gap: 1rem; }
+  /* AI 教练面板 */
+  .ai-panel h3 { margin-top: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .ai-panel h3 .settings-link { font-size: 0.78rem; font-weight: 400; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .quick-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+  .quick-actions button { font-size: 0.78rem; padding: 0.3rem 0.7rem; background: #f0f4f8; color: var(--accent); border: 1px solid #d4e0ea; }
+  .quick-actions button:hover { background: #e2ecf4; }
+  .chat-messages {
+    max-height: 320px; overflow-y: auto; border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.6rem; margin-bottom: 0.6rem; background: #fafafa;
+    font-size: 0.85rem;
+  }
+  .chat-messages:empty::before { content: "卡住了？点上面的快捷按钮，或直接输入问题。"; color: #999; font-size: 0.8rem; }
+  .msg { margin-bottom: 0.7rem; }
+  .msg .role { font-size: 0.72rem; font-weight: 600; color: #888; margin-bottom: 0.15rem; }
+  .msg.user .role { color: var(--accent); }
+  .msg .body { line-height: 1.55; }
+  .msg .body pre { background: #2b2b2b; color: #f8f8f2; padding: 0.6rem; border-radius: 6px; overflow-x: auto; font-size: 0.78rem; }
+  .msg .body code { font-family: "SF Mono", Menlo, monospace; font-size: 0.8em; }
+  .msg .body p { margin: 0.3rem 0; }
+  .msg .body ul, .msg .body ol { margin: 0.3rem 0; padding-left: 1.3rem; }
+  .chat-input-row { display: flex; gap: 0.5rem; }
+  .chat-input-row textarea {
+    flex: 1; resize: none; height: 2.4rem; padding: 0.45rem 0.6rem; font-size: 0.85rem;
+    border: 1px solid var(--border); border-radius: 6px; font-family: inherit; line-height: 1.4;
+  }
+  .chat-input-row button { padding: 0.3rem 0.9rem; }
+  /* 设置弹窗 */
+  .modal-mask {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 10px; padding: 1.4rem; width: 420px; max-width: 92vw;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+  }
+  .modal h3 { margin-top: 0; font-size: 1.05rem; }
+  .modal label { display: block; font-size: 0.82rem; font-weight: 600; margin: 0.7rem 0 0.25rem; }
+  .modal input {
+    width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.85rem; font-family: inherit;
+  }
+  .modal .hint { font-size: 0.76rem; color: #888; margin-top: 0.2rem; line-height: 1.5; }
+  .modal .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; }
 </style>
 </head>
 <body>
@@ -116,10 +163,51 @@
     <textarea id="editor"></textarea>
   </div>
 
-  <div class="panel result-panel">
-    <h3>运行结果</h3>
-    <div id="result-area"><p style="color:#888">写好代码后点「运行」，自动生成测试用例验证你的解法是否正确。</p></div>
-    <div class="leetcode-jump" id="leetcode-jump"></div>
+  <div class="side-col">
+    <div class="panel result-panel">
+      <h3>运行结果</h3>
+      <div id="result-area"><p style="color:#888">写好代码后点「运行」，自动生成测试用例验证你的解法是否正确。</p></div>
+      <div class="leetcode-jump" id="leetcode-jump"></div>
+    </div>
+
+    <div class="panel ai-panel">
+      <h3>AI 教练 <span class="settings-link" id="open-settings">设置</span></h3>
+      <div id="ai-setup-tip" style="display:none; font-size:0.85rem; color:#666; line-height:1.6">
+        配置 AI 服务密钥后，教练可以帮你：<strong>卡壳时给提示、出错时帮诊断、讲透解题套路</strong>。
+        <br><a href="javascript:void(0)" id="setup-link" style="color:var(--accent)">去配置（1 分钟）</a>
+      </div>
+      <div id="ai-main" style="display:none">
+        <div class="quick-actions">
+          <button data-action="hint">思路点拨</button>
+          <button data-action="diagnose">分析我的错误</button>
+          <button data-action="explain">讲讲这道题</button>
+          <button data-action="review">审查我的代码</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-row">
+          <textarea id="chat-input" placeholder="向教练提问…（Enter 发送）"></textarea>
+          <button class="primary" id="send-btn">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="settings-modal">
+  <div class="modal">
+    <h3>AI 教练设置</h3>
+    <label>服务地址</label>
+    <input id="cfg-baseurl" placeholder="https://api.deepseek.com" />
+    <div class="hint">支持 DeepSeek、OpenAI 及兼容接口。推荐 DeepSeek：便宜、国内直连。</div>
+    <label>模型</label>
+    <input id="cfg-model" placeholder="deepseek-chat" />
+    <label>密钥（API Key）</label>
+    <input id="cfg-apikey" type="password" placeholder="sk-..." />
+    <div class="hint">密钥只保存在你自己的浏览器里，由浏览器直接调用 AI 服务，不经过任何第三方服务器。</div>
+    <div class="modal-actions">
+      <button class="secondary" id="cfg-cancel">取消</button>
+      <button class="primary" id="cfg-save">保存</button>
+    </div>
   </div>
 </div>
 
@@ -129,6 +217,8 @@ let problem = null;
 let editor = null;
 let worker = null;
 let judging = false;
+let lastJudgeSummary = ""; // 最近一次判题结果摘要，供 AI 诊断用
+let chatHistory = []; // [{role, content}]
 
 function getProblemId() {
   // 支持 ?id=1 和 #1 两种形式（# 形式可绕过 Quartz 的内部链接重写）
@@ -197,6 +287,8 @@ async function init() {
       localStorage.setItem(codeKey(id), problem.template);
     }
   });
+
+  initAI();
 }
 
 function renderLeetCodeJump() {
@@ -256,6 +348,7 @@ async function runJudge() {
 function renderResult(m) {
   const area = document.getElementById("result-area");
   const ac = m.allPass;
+  lastJudgeSummary = summarizeJudge(m);
   let html = `<div class="verdict ${ac ? "AC" : "FAIL"}">${ac ? "✓ 通过" : "✗ 未通过"}</div>`;
   // 状态码 → 中文
   const statusLabel = { pass: "通过", WA: "答案错误", RE: "运行出错", CE: "代码有误", skip: "已跳过" };
@@ -274,6 +367,135 @@ function renderResult(m) {
     html += '<p style="color:#2e7d32;margin-top:0.8rem">全部测试用例通过 ✓</p>';
   }
   area.innerHTML = html;
+}
+
+// ===== AI 教练 =====
+function summarizeJudge(m) {
+  if (!m || !m.results) return "";
+  const ac = m.allPass;
+  const lines = [`整体：${ac ? "全部通过" : "未通过"}，共 ${m.results.length} 组测试`];
+  for (const r of m.results) {
+    if (r.status === "pass") continue;
+    let line = `- ${r.label}：${r.status}`;
+    if (r.input !== undefined) line += ` | 输入=${JSON.stringify(r.input)}`;
+    if (r.expected !== undefined) line += ` | 期望=${JSON.stringify(r.expected)}`;
+    if (r.got !== undefined) line += ` | 实际=${JSON.stringify(r.got)}`;
+    if (r.error) line += ` | 报错=${r.error}`;
+    lines.push(line);
+  }
+  return lines.join("\n");
+}
+
+function renderChat() {
+  const box = document.getElementById("chat-messages");
+  box.innerHTML = chatHistory.map((m) => {
+    const body = marked.parse(m.content, { breaks: true });
+    return `<div class="msg ${m.role}"><div class="role">${m.role === "user" ? "我" : "教练"}</div><div class="body">${body}</div></div>`;
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendMsg(role, content) {
+  chatHistory.push({ role, content });
+  renderChat();
+}
+
+function refreshAIPanel() {
+  const configured = AICoach.isConfigured();
+  document.getElementById("ai-setup-tip").style.display = configured ? "none" : "block";
+  document.getElementById("ai-main").style.display = configured ? "block" : "none";
+}
+
+async function askAI(userText) {
+  if (!AICoach.isConfigured()) {
+    openSettings();
+    return;
+  }
+  if (!userText.trim()) return;
+  appendMsg("user", userText);
+  const sendBtn = document.getElementById("send-btn");
+  const input = document.getElementById("chat-input");
+  input.value = "";
+  sendBtn.disabled = true;
+  sendBtn.textContent = "思考中…";
+  // 加一个“正在输入”占位
+  const thinkingId = "thinking-" + chatHistory.length;
+  chatHistory.push({ role: "assistant", content: "正在思考…" });
+  renderChat();
+  try {
+    const reply = await AICoach.chat({ problem, messages: chatHistory.slice(0, -1) });
+    chatHistory[chatHistory.length - 1].content = reply;
+    renderChat();
+  } catch (e) {
+    chatHistory.pop();
+    renderChat();
+    appendMsg("assistant", "出错了：" + e.message);
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = "发送";
+  }
+}
+
+// 快捷动作：构造带上下文的提问
+function quickAction(action) {
+  const code = editor.getValue();
+  let q = "";
+  if (action === "hint") {
+    q = `我正在做这道题，目前的代码是：\n\`\`\`python\n${code}\n\`\`\`\n我卡住了，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`;
+  } else if (action === "diagnose") {
+    if (!lastJudgeSummary) {
+      q = `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我审查一下有没有潜在问题。`;
+    } else {
+      q = `我的代码运行后结果如下：\n${lastJudgeSummary}\n\n我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我分析错在哪里、怎么改。`;
+    }
+  } else if (action === "explain") {
+    q = `请帮我讲讲这道题：核心套路是什么、属于哪个模板、关键思路和易错点。先给思路框架，我试着自己写。`;
+  } else if (action === "review") {
+    q = `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请审查：时空复杂度、可优化点、代码风格、有没有更优解法。`;
+  }
+  askAI(q);
+}
+
+// ===== 设置弹窗 =====
+function openSettings() {
+  const cfg = AICoach.loadConfig();
+  document.getElementById("cfg-baseurl").value = cfg.baseUrl;
+  document.getElementById("cfg-model").value = cfg.model;
+  document.getElementById("cfg-apikey").value = cfg.apiKey;
+  document.getElementById("settings-modal").classList.add("open");
+}
+function closeSettings() {
+  document.getElementById("settings-modal").classList.remove("open");
+}
+function saveSettings() {
+  AICoach.saveConfig({
+    baseUrl: document.getElementById("cfg-baseurl").value,
+    model: document.getElementById("cfg-model").value,
+    apiKey: document.getElementById("cfg-apikey").value,
+  });
+  closeSettings();
+  refreshAIPanel();
+}
+
+// ===== 初始化 AI 相关绑定 =====
+function initAI() {
+  refreshAIPanel();
+  document.getElementById("open-settings").addEventListener("click", openSettings);
+  document.getElementById("setup-link").addEventListener("click", openSettings);
+  document.getElementById("cfg-cancel").addEventListener("click", closeSettings);
+  document.getElementById("cfg-save").addEventListener("click", saveSettings);
+  document.querySelectorAll(".quick-actions button").forEach((b) => {
+    b.addEventListener("click", () => quickAction(b.dataset.action));
+  });
+  const input = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("send-btn");
+  sendBtn.addEventListener("click", () => askAI(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      askAI(input.value);
+    }
+  });
 }
 
 init();
