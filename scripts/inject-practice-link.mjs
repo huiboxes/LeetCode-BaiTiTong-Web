@@ -20,7 +20,7 @@ for (const file of files) {
 
   const block = `
 <!-- practice-link -->
-> 🐯 **在线做题：** <a href="/static/practice.html#${id}">写 Python 代码并运行</a> · Java 跳转 <a href="https://leetcode.cn">LeetCode</a>
+> **在线做题：** <a href="/static/practice.html#${id}">写 Python 代码并运行</a> · Java 跳转 <a href="https://leetcode.cn">LeetCode</a>
 <!-- /practice-link -->
 
 `;

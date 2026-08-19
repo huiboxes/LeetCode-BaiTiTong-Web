@@ -97,7 +97,7 @@
 </head>
 <body>
 <header>
-  <h1>🐯 力扣百题通 · 在线刷题</h1>
+  <h1>力扣百题通 · 在线刷题</h1>
   <a href="/">← 返回首页</a>
   <span id="problem-title" style="opacity:0.9"></span>
 </header>
@@ -110,7 +110,7 @@
       <span class="saved-indicator" id="saved-indicator"></span>
     </div>
     <div class="toolbar">
-      <button class="primary" id="run-btn">▶ 运行</button>
+      <button class="primary" id="run-btn">运行</button>
       <button class="secondary" id="reset-btn">重置代码</button>
     </div>
     <textarea id="editor"></textarea>
@@ -239,7 +239,7 @@ async function runJudge() {
       renderResult(m);
       judging = false;
       btn.disabled = false;
-      btn.textContent = "▶ 运行";
+      btn.textContent = "运行";
       worker.terminate();
       worker = null;
     }
