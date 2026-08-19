@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "problems": [
+    { "id": 1, "slug": "two-sum", "title": "两数之和", "difficulty": "Easy", "topic": "哈希表", "inputType": "array" },
+    { "id": 206, "slug": "reverse-linked-list", "title": "反转链表", "difficulty": "Easy", "topic": "链表", "inputType": "linkedlist" },
+    { "id": 136, "slug": "single-number", "title": "只出现一次的数字", "difficulty": "Easy", "topic": "技巧", "inputType": "array" },
+    { "id": 104, "slug": "maximum-depth-of-binary-tree", "title": "二叉树的最大深度", "difficulty": "Easy", "topic": "二叉树", "inputType": "tree" },
+    { "id": 121, "slug": "best-time-to-buy-and-sell-stock", "title": "买卖股票的最佳时机", "difficulty": "Easy", "topic": "动态规划", "inputType": "array" }
+  ]
+}

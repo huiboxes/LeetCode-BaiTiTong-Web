@@ -1,0 +1,25 @@
+{
+  "id": 206,
+  "slug": "reverse-linked-list",
+  "title": "反转链表",
+  "difficulty": "Easy",
+  "leetcodeCn": "https://leetcode.cn/problems/reverse-linked-list/",
+  "leetcodeCom": "https://leetcode.com/problems/reverse-linked-list/",
+  "topic": "链表",
+  "signature": "def reverseList(head):",
+  "functionName": "reverseList",
+  "paramTypes": ["linkedlist"],
+  "returnType": "linkedlist",
+  "inputType": "linkedlist",
+  "template": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\n\ndef reverseList(head):\n    # 在这里写你的代码\n    pass",
+  "reference": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n\ndef reverseList(head):\n    pre = None\n    cur = head\n    while cur:\n        nxt = cur.next\n        cur.next = pre\n        pre = cur\n        cur = nxt\n    return pre",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20\n    vals = [random.randint(-50, 50) for _ in range(n)]\n    return [vals]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[1, 2, 3, 4, 5]], "expected": [5, 4, 3, 2, 1] },
+    { "args": [[1, 2]], "expected": [2, 1] },
+    { "args": [[]], "expected": [] }
+  ]
+}

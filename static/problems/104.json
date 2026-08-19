@@ -1,0 +1,25 @@
+{
+  "id": 104,
+  "slug": "maximum-depth-of-binary-tree",
+  "title": "二叉树的最大深度",
+  "difficulty": "Easy",
+  "leetcodeCn": "https://leetcode.cn/problems/maximum-depth-of-binary-tree/",
+  "leetcodeCom": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+  "topic": "二叉树",
+  "signature": "def maxDepth(root):",
+  "functionName": "maxDepth",
+  "paramTypes": ["tree"],
+  "returnType": "int",
+  "inputType": "tree",
+  "template": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\n\ndef maxDepth(root):\n    # 在这里写你的代码\n    pass",
+  "reference": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef maxDepth(root):\n    if not root:\n        return 0\n    return 1 + max(maxDepth(root.left), maxDepth(root.right))",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 30\n    # 用 LeetCode 层序序列表示：null 用 None\n    vals = []\n    for _ in range(n):\n        r = random.random()\n        if r < 0.15:\n            vals.append(None)\n        else:\n            vals.append(random.randint(-100, 100))\n    # 保证至少有一个非空节点概率高；None 树单独由 fixedCase 覆盖\n    return [vals]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[3, 9, 20, null, null, 15, 7]], "expected": 3 },
+    { "args": [[1, null, 2]], "expected": 2 },
+    { "args": [[]], "expected": 0 }
+  ]
+}

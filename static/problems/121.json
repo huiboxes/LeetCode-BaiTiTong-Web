@@ -1,0 +1,24 @@
+{
+  "id": 121,
+  "slug": "best-time-to-buy-and-sell-stock",
+  "title": "买卖股票的最佳时机",
+  "difficulty": "Easy",
+  "leetcodeCn": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/",
+  "leetcodeCom": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+  "topic": "动态规划",
+  "signature": "def maxProfit(prices):",
+  "functionName": "maxProfit",
+  "paramTypes": ["list"],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def maxProfit(prices):\n    # 在这里写你的代码\n    pass",
+  "reference": "def maxProfit(prices):\n    min_price = float('inf')\n    max_profit = 0\n    for price in prices:\n        if price < min_price:\n            min_price = price\n        elif price - min_price > max_profit:\n            max_profit = price - min_price\n    return max_profit",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 50 + 1\n    prices = [random.randint(1, 10000) for _ in range(n)]\n    return [prices]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[7, 1, 5, 3, 6, 4]], "expected": 5 },
+    { "args": [[7, 6, 4, 3, 1]], "expected": 0 }
+  ]
+}

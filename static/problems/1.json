@@ -1,0 +1,25 @@
+{
+  "id": 1,
+  "slug": "two-sum",
+  "title": "两数之和",
+  "difficulty": "Easy",
+  "leetcodeCn": "https://leetcode.cn/problems/two-sum/",
+  "leetcodeCom": "https://leetcode.com/problems/two-sum/",
+  "topic": "哈希表",
+  "signature": "def twoSum(nums, target):",
+  "functionName": "twoSum",
+  "paramTypes": ["list", "int"],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def twoSum(nums, target):\n    # 在这里写你的代码\n    pass",
+  "reference": "def twoSum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in seen:\n            return [seen[complement], i]\n        seen[num] = i",
+  "generator": "import itertools\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 50 + 2\n    import random\n    nums = [random.randint(-1000, 1000) for _ in range(n)]\n    i, j = random.sample(range(n), 2)\n    target = nums[i] + nums[j]\n    return [nums, target]",
+  "comparator": "def cmp(a, b):\n    # 两数之和：返回的是下标对，顺序无关，按升序比较\n    return sorted(a) == sorted(b)",
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[2, 7, 11, 15], 9], "expected": [0, 1] },
+    { "args": [[3, 2, 4], 6], "expected": [1, 2] },
+    { "args": [[3, 3], 6], "expected": [0, 1] }
+  ]
+}
