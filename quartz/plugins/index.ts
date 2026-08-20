@@ -70,6 +70,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 学习进度同步到关系图谱：已学完的题合并进 graph-visited，让图谱高亮已学、灰显未学
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/progress-sync.js",
+    spaPreserve: true,
+  })
+
   // 首页进度卡片：读 localStorage 在首页渲染迷你看板（仅在首页有挂载点时生效）
   staticResources.js.push({
     loadTime: "afterDOMReady",

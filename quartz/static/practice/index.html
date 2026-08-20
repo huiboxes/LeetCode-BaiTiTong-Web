@@ -428,6 +428,8 @@ function renderResult(m) {
   lastJudgeSummary = summarizeJudge(m);
   // 记录本次尝试（用于薄弱点追踪；AC 也记，便于算尝试次数）
   recordAttempt(getProblemId(), m);
+  // 判题通过自动标记「已学完」（供看板统计 + 关系图谱高亮）
+  if (ac) localStorage.setItem(`lc100:done:problem:${getProblemId()}`, String(Date.now()));
   let html = `<div class="verdict ${ac ? "AC" : "FAIL"}">${ac ? "✓ 通过" : "✗ 未通过"}</div>`;
   // 状态码 → 中文
   const statusLabel = { pass: "通过", WA: "答案错误", RE: "运行出错", CE: "代码有误", skip: "已跳过" };

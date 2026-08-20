@@ -7,6 +7,15 @@
   if (window.__notesLinkFixed) return;
   window.__notesLinkFixed = true;
 
+  // 注入 CSS：隐藏 explorer 里 notes 文件夹节点（14 天路线已融入站内笔记系统，导航只留知识库）
+  if (!document.getElementById("hide-notes-folder-css")) {
+    const css = document.createElement("style");
+    css.id = "hide-notes-folder-css";
+    css.textContent =
+      '.explorer li:has(.folder-container[data-folderpath="notes/index"]) { display: none !important; }';
+    document.head.appendChild(css);
+  }
+
   function fixLinks(root) {
     const scope = root || document;
     const links = scope.querySelectorAll('a[href*="static/notes/"]');
