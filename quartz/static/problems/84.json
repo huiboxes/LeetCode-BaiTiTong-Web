@@ -1,0 +1,45 @@
+{
+  "slug": "largest-rectangle-in-histogram",
+  "title": "柱状图中最大的矩形",
+  "difficulty": "Hard",
+  "topic": "栈与堆",
+  "signature": "def largestRectangleArea(heights):",
+  "functionName": "largestRectangleArea",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def largestRectangleArea(heights):\n    pass",
+  "reference": "def largestRectangleArea(heights):\n    stack = []; ans = 0\n    heights = heights + [0]\n    for i, h in enumerate(heights):\n        while stack and heights[stack[-1]] > h:\n            height = heights[stack.pop()]\n            width = i if not stack else i - stack[-1] - 1\n            ans = max(ans, height * width)\n        stack.append(i)\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 20) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      ],
+      "expected": 10
+    },
+    {
+      "args": [
+        [
+          2,
+          4
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 84,
+  "leetcodeCn": "https://leetcode.cn/problems/largest-rectangle-in-histogram/",
+  "leetcodeCom": "https://leetcode.com/problems/largest-rectangle-in-histogram/"
+}

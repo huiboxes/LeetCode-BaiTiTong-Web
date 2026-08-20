@@ -1,0 +1,64 @@
+{
+  "slug": "path-sum-iii",
+  "title": "路径总和III",
+  "difficulty": "Medium",
+  "topic": "二叉树",
+  "signature": "def pathSum(root, targetSum):",
+  "functionName": "pathSum",
+  "paramTypes": [
+    "tree",
+    "int"
+  ],
+  "returnType": "int",
+  "inputType": "tree",
+  "template": "def pathSum(root, targetSum):\n    pass",
+  "reference": "def pathSum(root, targetSum):\n    from collections import defaultdict\n    prefix = defaultdict(int); prefix[0] = 1\n    ans = 0\n    def dfs(n, cur):\n        nonlocal ans\n        if not n: return\n        cur += n.val\n        ans += prefix[cur - targetSum]\n        prefix[cur] += 1\n        dfs(n.left, cur); dfs(n.right, cur)\n        prefix[cur] -= 1\n    dfs(root, 0)\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gen_tree_arr(maxn):\n    n = random.randint(0, maxn)\n    if n == 0: return []\n    vals = [random.randint(-10, 10) for _ in range(n)]\n    arr = [vals[0]]; queue = [0]; vi = 1\n    while vi < len(vals):\n        if not queue: break\n        idx = queue.pop(0)\n        if vi < len(vals) and random.random() > 0.25: arr.append(vals[vi]); queue.append(vi); vi += 1\n        else: arr.append(None)\n        if vi < len(vals) and random.random() > 0.25: arr.append(vals[vi]); queue.append(vi); vi += 1\n        else: arr.append(None)\n    return arr\ndef gen():\n    next(_gen_counter)\n    return [_gen_tree_arr(10), random.randint(-10, 10)]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          10,
+          5,
+          -3,
+          3,
+          2,
+          null,
+          11,
+          3,
+          -2,
+          null,
+          1
+        ],
+        8
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          8,
+          11,
+          null,
+          13,
+          4,
+          7,
+          2,
+          null,
+          null,
+          5,
+          1
+        ],
+        22
+      ],
+      "expected": 3
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 437,
+  "leetcodeCn": "https://leetcode.cn/problems/path-sum-iii/",
+  "leetcodeCom": "https://leetcode.com/problems/path-sum-iii/"
+}

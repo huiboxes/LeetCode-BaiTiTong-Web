@@ -1,0 +1,55 @@
+{
+  "slug": "convert-sorted-array-to-binary-search-tree",
+  "title": "将有序数组转换为二叉搜索树",
+  "difficulty": "Easy",
+  "topic": "二叉树",
+  "signature": "def sortedArrayToBST(nums):",
+  "functionName": "sortedArrayToBST",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "tree",
+  "inputType": "array",
+  "template": "def sortedArrayToBST(nums):\n    pass",
+  "reference": "def sortedArrayToBST(nums):\n    def build(l, r):\n        if l > r: return None\n        m = (l + r) // 2\n        return TreeNode(nums[m], build(l, m-1), build(m+1, r))\n    return build(0, len(nums)-1)",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    return [sorted(random.sample(range(-50, 50), n))]",
+  "comparator": "def cmp(a, b):\n    # BST 不唯一，比较中序遍历有序即可（a/b 是序列化后的层序数组或 TreeNode）\n    from collections import deque\n    def inorder(n):\n        if n is None: return []\n        return inorder(n.left) + [n.val] + inorder(n.right)\n    def to_node(x):\n        if isinstance(x, list):\n            if not x: return None\n            root = TreeNode(x[0]); q=[root]; i=1\n            while i < len(x):\n                node = q.pop(0)\n                if i < len(x) and x[i] is not None: node.left=TreeNode(x[i]); q.append(node.left)\n                i+=1\n                if i < len(x) and x[i] is not None: node.right=TreeNode(x[i]); q.append(node.right)\n                i+=1\n            return root\n        return x\n    return inorder(to_node(a)) == inorder(to_node(b))",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          -10,
+          -3,
+          0,
+          5,
+          9
+        ]
+      ],
+      "expected": [
+        0,
+        -3,
+        9,
+        -10,
+        null,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          3
+        ]
+      ],
+      "expected": [
+        3,
+        1
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 108,
+  "leetcodeCn": "https://leetcode.cn/problems/convert-sorted-array-to-binary-search-tree/",
+  "leetcodeCom": "https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/"
+}
