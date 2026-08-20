@@ -1,6 +1,6 @@
 # 208. 实现 Trie（前缀树）(Medium)
 
-> **专题归类：** [[02-Wiki/专题总结/07-图论]] · [[02-Wiki/专题总结/12-技巧专题]]
+> **专题归类：** [[专题总结/07-图论|07-图论]] · [[专题总结/12-技巧专题|12-技巧专题]]
 > **LeetCode 链接：** https://leetcode.cn/problems/implement-trie-prefix-tree/
 
 ---

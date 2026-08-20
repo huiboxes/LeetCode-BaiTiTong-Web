@@ -1,6 +1,6 @@
 # 230. 二叉搜索树中第 K 小的元素 (Medium)
 
-> **专题归类：** [[02-Wiki/专题总结/05-二叉树]]
+> **专题归类：** [[专题总结/05-二叉树|05-二叉树]]
 > **LeetCode 链接：** https://leetcode.cn/problems/kth-smallest-element-in-a-bst/
 
 ---
