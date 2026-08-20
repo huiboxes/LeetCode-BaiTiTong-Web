@@ -67,10 +67,32 @@
   button.secondary { background: #eee; color: var(--fg); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   .CodeMirror {
-    height: 420px; border: 1px solid var(--border); border-radius: 6px;
+    height: 380px; border: 1px solid var(--border); border-radius: 6px;
     font-size: 13px;
   }
-  .result-panel { min-height: 200px; }
+  /* 编辑器加载骨架屏：CodeMirror 接管前显示，接管后由 JS 隐藏 */
+  .editor-loading {
+    height: 380px; border: 1px solid var(--border); border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.6rem; color: #999; font-size: 0.85rem; background: #fafafa;
+  }
+  .editor-loading .spinner {
+    width: 28px; height: 28px; border: 3px solid #e0e0e0; border-top-color: var(--accent);
+    border-radius: 50%; animation: lcspin 0.8s linear infinite;
+  }
+  @keyframes lcspin { to { transform: rotate(360deg); } }
+  #editor { display: none; } /* 隐藏裸 textarea，由 CodeMirror 接管显示 */
+  /* AI 未配置时的引导条（替代直接堆配置表单）*/
+  .ai-setup-hint {
+    margin: 0.6rem 0; padding: 0.8rem; background: #f0f4f8; border: 1px solid #d4e0ea;
+    border-radius: 6px; font-size: 0.84rem; color: #555; line-height: 1.6;
+  }
+  .ai-setup-hint strong { color: var(--accent); }
+  .ai-setup-hint button {
+    margin-top: 0.5rem; padding: 0.35rem 0.9rem; background: var(--accent); color: #fff;
+    border: none; border-radius: 6px; cursor: pointer; font-size: 0.82rem;
+  }
+  .result-panel { min-height: 180px; }
   .result-panel h3 { margin-top: 0; font-size: 1rem; }
   .progress { color: var(--warn); font-size: 0.85rem; margin: 0.5rem 0; }
   .case {
@@ -147,6 +169,10 @@
     <div class="toolbar">
       <button class="primary" id="run-btn">运行</button>
       <button class="secondary" id="reset-btn">重置代码</button>
+    </div>
+    <div class="editor-loading" id="editor-loading">
+      <div class="spinner"></div>
+      <div>正在加载代码编辑器…</div>
     </div>
     <textarea id="editor"></textarea>
   </div>
@@ -311,6 +337,9 @@ async function init() {
     indentUnit: 4,
     tabSize: 4,
   });
+  // 编辑器已接管，隐藏 loading 骨架屏
+  const loadingEl = document.getElementById("editor-loading");
+  if (loadingEl) loadingEl.style.display = "none";
   // 恢复草稿 or 模板
   const saved = localStorage.getItem(codeKey(id));
   editor.setValue(saved || problem.template);
@@ -444,8 +473,20 @@ function appendMsg(role, content) {
 }
 
 function refreshAIPanel() {
-  // 未配置时自动切到设置 tab
-  if (!AICoach.isConfigured()) switchAITab("cfg");
+  // 未配置时不直接堆配置表单，而是在对话区显示友好引导条
+  const box = document.getElementById("chat-messages");
+  if (!AICoach.isConfigured()) {
+    box.innerHTML = `<div class="ai-setup-hint">
+      <strong>AI 教练尚未配置</strong><br>
+      卡壳时可以让教练给思路点拨、分析错误、审查代码。填入你自己的 AI 服务密钥即可启用（仅存本地浏览器，不经任何第三方）。
+      <br><button id="ai-setup-go">去配置</button>
+    </div>`;
+    const goBtn = document.getElementById("ai-setup-go");
+    if (goBtn) goBtn.addEventListener("click", () => switchAITab("cfg"));
+  } else {
+    // 已配置：清掉引导条（若之前显示过），恢复空提示
+    if (box.querySelector(".ai-setup-hint")) box.innerHTML = "";
+  }
 }
 
 async function askAI(userText) {

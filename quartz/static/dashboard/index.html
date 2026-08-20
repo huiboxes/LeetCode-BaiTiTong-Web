@@ -74,6 +74,20 @@
   .weak-list li .wdetail { color: #555; font-size: 0.82rem; margin-top: 0.2rem; }
   .weak-list li a { color: var(--accent); }
   .empty { color: #999; font-size: 0.9rem; padding: 0.5rem 0; }
+  /* 欢迎引导横幅（首次进入、无任何进度时显示）*/
+  .welcome {
+    background: linear-gradient(135deg, #f0f4f8, #e8eef5); border: 1px solid #d4e0ea;
+    border-radius: 8px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem;
+  }
+  .welcome h2 { margin: 0 0 0.5rem; color: var(--accent); font-size: 1.05rem; }
+  .welcome p { margin: 0.3rem 0; color: #555; font-size: 0.88rem; line-height: 1.6; }
+  .welcome .actions { margin-top: 0.8rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .welcome .actions a {
+    display: inline-block; padding: 0.5rem 1.1rem; border-radius: 6px; text-decoration: none;
+    font-size: 0.86rem; font-weight: 500;
+  }
+  .welcome .actions .primary { background: var(--accent); color: #fff; }
+  .welcome .actions .secondary { background: #fff; color: var(--accent); border: 1px solid #d4e0ea; }
   /* 最近记录 */
   .recent { font-size: 0.85rem; }
   .recent table { width: 100%; border-collapse: collapse; }
@@ -100,6 +114,8 @@
     <button id="refresh-btn">刷新</button>
     <span class="hint" id="status-hint"></span>
   </div>
+
+  <div id="welcome-banner"></div>
 
   <div class="section">
     <h2>总体进度</h2>
@@ -351,6 +367,32 @@ function setStatus(msg) {
 // ===== 主渲染 =====
 function renderAll() {
   const rows = gatherAll();
+  const acCount = rows.filter((r) => r.ac).length;
+  const attemptedCount = rows.filter((r) => r.attempts > 0).length;
+  const hasAnyData = acCount > 0 || attemptedCount > 0;
+
+  // 欢迎引导横幅：无任何进度时显示，引导用户开始刷题
+  const banner = document.getElementById("welcome-banner");
+  if (banner) {
+    if (!hasAnyData) {
+      banner.innerHTML = `<div class="welcome">
+        <h2>欢迎来到学习看板</h2>
+        <p>这里会自动记录你的做题进度、通过率和薄弱题型。做完一题回来看看，数据会自动更新（全部存在你的浏览器本地，可随时导出备份）。</p>
+        <p>不知道从哪开始？建议从「两数之和」入门，或按 14 天刷题路线推进。</p>
+        <div class="actions">
+          <a class="primary" href="/static/practice/?id=1">从第 1 题开始</a>
+          <a class="secondary" href="/wiki/题目详解/">浏览全部题目</a>
+          <a class="secondary" href="/wiki/学习笔记/">查看 14 天路线</a>
+        </div>
+      </div>`;
+    } else {
+      banner.innerHTML = "";
+    }
+  }
+
+  // 无数据时禁用导出（没东西可导出），导入始终可用
+  document.getElementById("export-btn").disabled = !hasAnyData;
+
   renderOverview(rows);
   renderDiff(rows);
   const byTopic = renderTopics(rows);

@@ -37,6 +37,20 @@
     const rate = total ? Math.round((ac / total) * 100) : 0;
     const cn = { Easy: "简单", Medium: "中等", Hard: "困难" };
 
+    // 空状态：还没做过任何题，显示引导而非全 0 数字
+    if (ac === 0 && attempted === 0) {
+      mount.innerHTML = `
+        <div style="padding:1rem 1.2rem;background:#f0f4f8;border:1px solid #d4e0ea;border-radius:8px;margin:1rem 0">
+          <div style="font-weight:600;color:#284b63;margin-bottom:0.3rem">开始你的第一题</div>
+          <p style="margin:0.3rem 0;color:#555;font-size:0.85rem;line-height:1.6">做完题后这里会显示你的通过率和薄弱题型。建议从「两数之和」入门，或按 14 天路线推进。</p>
+          <div style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+            <a href="/static/practice/?id=1" style="display:inline-block;padding:0.4rem 0.9rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">从第 1 题开始</a>
+            <a href="/static/dashboard/" style="display:inline-block;padding:0.4rem 0.9rem;background:#fff;color:#284b63;border:1px solid #d4e0ea;border-radius:6px;text-decoration:none;font-size:0.85rem">学习看板</a>
+          </div>
+        </div>`;
+      return;
+    }
+
     mount.innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin:1rem 0">
         <div style="text-align:center;padding:0.8rem;background:#fafafa;border-radius:6px">
