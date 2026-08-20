@@ -62,6 +62,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 笔记链接修复：给 /static/notes/ 链接加 data-no-spa，绕过 SPA 拦截让浏览器整页加载静态笔记页
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/notes-link-fix.js",
+    spaPreserve: true,
+  })
+
   // 首页进度卡片：读 localStorage 在首页渲染迷你看板（仅在首页有挂载点时生效）
   staticResources.js.push({
     loadTime: "afterDOMReady",

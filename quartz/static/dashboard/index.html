@@ -438,7 +438,7 @@ function renderNotesOverview() {
     for (const n of recent) {
       const when = n.ts ? new Date(n.ts).toLocaleString("zh-CN") : "—";
       html += `<tr>
-        <td><a href="/static/notes/?${n.type === "day" ? "day=" + n.dayNo : n.type === "problem" ? "problem=" + n.problemId : ""}">${escapeHtml(n.title || "无标题")}</a></td>
+        <td><a href="/static/notes/#${n.type === "day" ? "day=" + n.dayNo : n.type === "problem" ? "problem=" + n.problemId : ""}">${escapeHtml(n.title || "无标题")}</a></td>
         <td>${typeCn[n.type] || n.type}</td>
         <td>${when}</td>
       </tr>`;

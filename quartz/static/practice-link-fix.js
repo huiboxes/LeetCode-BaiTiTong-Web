@@ -19,8 +19,8 @@
       } catch {
         a.href = '/static/practice/?id=' + id;
       }
-      // 让它走整页跳转，不被 Quartz SPA 路由拦截（静态页不在 SPA 内容图里）
-      a.setAttribute('data-no-spa', '');
+      // 让它走整页跳转，不被 Quartz SPA 路由拦截（Quartz 认 data-router-ignore）
+      a.setAttribute('data-router-ignore', '');
     });
   }
 

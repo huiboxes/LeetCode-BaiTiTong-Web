@@ -156,6 +156,8 @@
 <header>
   <h1>力扣百题通 · 在线刷题</h1>
   <a href="/">← 返回首页</a>
+  <a href="/static/dashboard/">学习看板</a>
+  <a href="/static/notes/">我的笔记</a>
   <span id="problem-title" style="opacity:0.9"></span>
 </header>
 
@@ -360,7 +362,7 @@ async function init() {
   });
   document.getElementById("note-btn").addEventListener("click", () => {
     const pid = getProblemId();
-    if (pid) window.open(`/static/notes/?problem=${pid}`, "_blank");
+    if (pid) window.open(`/static/notes/#problem=${pid}`, "_blank");
   });
 
   initAI();

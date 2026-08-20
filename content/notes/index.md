@@ -12,20 +12,20 @@ title: 学习笔记
 
 | 阶段 | 天数 | 专题 | 去记笔记 |
 |------|------|------|------|
-| 第 1 周 | [Day 1](/static/notes/?day=1) | 哈希、双指针 | 哈希与双指针 |
-| 第 1 周 | [Day 2](/static/notes/?day=2) | 滑动窗口、子串 | 滑动窗口与子串 |
-| 第 1 周 | [Day 3](/static/notes/?day=3) | 数组、矩阵 | 数组与矩阵 |
-| 第 1 周 | [Day 4](/static/notes/?day=4) | 链表 | 链表基础 |
-| 第 1 周 | [Day 5](/static/notes/?day=5) | 链表 | 链表进阶 |
-| 第 1 周 | [Day 6](/static/notes/?day=6) | 二叉树 | 二叉树基础 |
-| 第 1 周 | [Day 7](/static/notes/?day=7) | 二叉树 | 二叉树进阶与周复习 |
-| 第 2 周 | [Day 8](/static/notes/?day=8) | 图论、栈 | 图论与栈 |
-| 第 2 周 | [Day 9](/static/notes/?day=9) | 单调栈、堆 | 单调栈与堆 |
-| 第 2 周 | [Day 10](/static/notes/?day=10) | 回溯 | 回溯算法 |
-| 第 2 周 | [Day 11](/static/notes/?day=11) | 二分查找 | 二分查找 |
-| 第 2 周 | [Day 12](/static/notes/?day=12) | 动态规划、贪心 | 动态规划入门与贪心 |
-| 第 2 周 | [Day 13](/static/notes/?day=13) | 动态规划 | 进阶动态规划 |
-| 第 2 周 | [Day 14](/static/notes/?day=14) | 技巧 | 技巧与全局复习 |
+| 第 1 周 | [Day 1](/static/notes/#day=1) | 哈希、双指针 | 哈希与双指针 |
+| 第 1 周 | [Day 2](/static/notes/#day=2) | 滑动窗口、子串 | 滑动窗口与子串 |
+| 第 1 周 | [Day 3](/static/notes/#day=3) | 数组、矩阵 | 数组与矩阵 |
+| 第 1 周 | [Day 4](/static/notes/#day=4) | 链表 | 链表基础 |
+| 第 1 周 | [Day 5](/static/notes/#day=5) | 链表 | 链表进阶 |
+| 第 1 周 | [Day 6](/static/notes/#day=6) | 二叉树 | 二叉树基础 |
+| 第 1 周 | [Day 7](/static/notes/#day=7) | 二叉树 | 二叉树进阶与周复习 |
+| 第 2 周 | [Day 8](/static/notes/#day=8) | 图论、栈 | 图论与栈 |
+| 第 2 周 | [Day 9](/static/notes/#day=9) | 单调栈、堆 | 单调栈与堆 |
+| 第 2 周 | [Day 10](/static/notes/#day=10) | 回溯 | 回溯算法 |
+| 第 2 周 | [Day 11](/static/notes/#day=11) | 二分查找 | 二分查找 |
+| 第 2 周 | [Day 12](/static/notes/#day=12) | 动态规划、贪心 | 动态规划入门与贪心 |
+| 第 2 周 | [Day 13](/static/notes/#day=13) | 动态规划 | 进阶动态规划 |
+| 第 2 周 | [Day 14](/static/notes/#day=14) | 技巧 | 技巧与全局复习 |
 
 ## 怎么用
 

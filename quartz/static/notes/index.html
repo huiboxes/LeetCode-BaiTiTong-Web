@@ -112,6 +112,20 @@
   .editor-placeholder p { font-size: 0.88rem; margin: 0.3rem 0; }
 
   .hint { font-size: 0.8rem; color: #888; }
+
+  /* 模板选择弹窗 */
+  .modal-mask { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+  .modal-mask.show { display: flex; }
+  .modal { background: #fff; border-radius: 10px; max-width: 560px; width: 92%; max-height: 80vh; overflow-y: auto; padding: 1.4rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+  .modal h3 { margin: 0 0 0.8rem; color: var(--accent); font-size: 1.05rem; }
+  .modal .tpl-section { margin-bottom: 1rem; }
+  .modal .tpl-section h4 { margin: 0.6rem 0 0.4rem; font-size: 0.85rem; color: #777; font-weight: 600; }
+  .modal .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; }
+  .modal .tpl-btn { padding: 0.6rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; font-size: 0.82rem; text-align: center; font-family: inherit; }
+  .modal .tpl-btn:hover { background: #f0f4f8; border-color: var(--accent); }
+  .modal .tpl-btn.blank { background: #fafafa; color: #555; }
+  .modal-close { float: right; cursor: pointer; color: #999; font-size: 1.2rem; line-height: 1; background: none; border: none; padding: 0 0.3rem; }
+  .modal-close:hover { color: var(--fail); }
 </style>
 </head>
 <body>
@@ -172,6 +186,28 @@
         <p>左侧选择已有笔记，或点「+ 新建笔记」开始。</p>
         <p>每日笔记会预填当天专题模板（模板回顾、做题记录、今日总结），方便你结构化复盘。</p>
         <p class="hint">所有笔记自动保存在你的浏览器本地，可随进度一起导出备份。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模板选择弹窗：新建笔记时先选模板 -->
+  <div class="modal-mask" id="tpl-modal">
+    <div class="modal">
+      <button class="modal-close" id="tpl-close">×</button>
+      <h3>新建笔记 · 选择模板</h3>
+      <div class="tpl-section">
+        <h4>空白笔记</h4>
+        <button class="tpl-btn blank" data-tpl="blank">空白笔记（自由记录）</button>
+      </div>
+      <div class="tpl-section">
+        <h4>每日笔记模板（14 天）</h4>
+        <div class="tpl-grid" id="day-tpl-grid"></div>
+      </div>
+      <div class="tpl-section">
+        <h4>题目笔记模板</h4>
+        <p class="hint" style="margin:0.3rem 0">做题时在题目页点「记笔记」会自动用此模板新建；也可在这里手动选一道题：</p>
+        <select id="problem-tpl-select" style="width:100%;padding:0.5rem;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;font-family:inherit;margin-top:0.3rem"></select>
+        <button class="tpl-btn" id="problem-tpl-go" style="margin-top:0.5rem;width:100%">用题目模板新建</button>
       </div>
     </div>
   </div>
@@ -457,6 +493,46 @@ function deleteCurrent() {
   renderList();
 }
 
+// ===== 模板选择弹窗：新建笔记时先选模板 =====
+function openTemplateModal() {
+  const modal = document.getElementById("tpl-modal");
+  // 填充每日模板按钮
+  const grid = document.getElementById("day-tpl-grid");
+  grid.innerHTML = "";
+  for (let n = 1; n <= 14; n++) {
+    const btn = document.createElement("button");
+    btn.className = "tpl-btn";
+    btn.textContent = `Day ${n}`;
+    btn.addEventListener("click", () => {
+      closeModal();
+      newNote({ type: "day", dayNo: n, title: `Day ${n} 笔记`, body: DAY_TEMPLATES[n] });
+    });
+    grid.appendChild(btn);
+  }
+  // 填充题目下拉
+  const sel = document.getElementById("problem-tpl-select");
+  sel.innerHTML = PROBLEMS.length
+    ? PROBLEMS.map((p) => `<option value="${p.id}">#${p.id} ${p.title}（${p.difficulty}）</option>`).join("")
+    : "<option value=''>题库加载中…</option>";
+  document.getElementById("problem-tpl-go").onclick = () => {
+    const pid = sel.value;
+    if (!pid) return;
+    const p = PROBLEMS.find((x) => String(x.id) === String(pid));
+    const title = p ? `#${p.id} ${p.title} 笔记` : `#${pid} 题目笔记`;
+    closeModal();
+    newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **核心思路：**\n- **代码实现：**\n- **复杂度：** O(__) / O(__)\n- **感悟/易错点：**\n` });
+  };
+  // 空白笔记
+  grid.parentElement.parentElement.querySelector('.tpl-btn.blank').onclick = () => {
+    closeModal();
+    newNote({ type: "custom", title: "新笔记", body: "" });
+  };
+  modal.classList.add("show");
+}
+function closeModal() {
+  document.getElementById("tpl-modal").classList.remove("show");
+}
+
 // ===== 初始化 =====
 async function init() {
   buildDayTemplates();
@@ -474,9 +550,7 @@ async function init() {
   renderList();
 
   // 事件绑定
-  document.getElementById("new-btn").addEventListener("click", () => {
-    newNote({ type: "custom", title: "新笔记", body: "" });
-  });
+  document.getElementById("new-btn").addEventListener("click", openTemplateModal);
   document.getElementById("search-input").addEventListener("input", renderList);
   document.getElementById("filter-type").addEventListener("change", renderList);
   document.getElementById("note-title").addEventListener("input", scheduleSave);
@@ -485,16 +559,24 @@ async function init() {
   document.querySelectorAll(".feel-btn").forEach((b) => {
     b.addEventListener("click", () => setFeel(b.dataset.feel));
   });
+  // 弹窗关闭：点 × 或点遮罩
+  document.getElementById("tpl-close").addEventListener("click", closeModal);
+  document.getElementById("tpl-modal").addEventListener("click", (e) => {
+    if (e.target.id === "tpl-modal") closeModal();
+  });
 
-  // 支持 URL 参数直接打开/新建：?day=N 或 ?problem=ID
-  const params = new URLSearchParams(location.search);
-  if (params.has("day")) {
-    const dayNo = parseInt(params.get("day"), 10);
+  // 支持 URL 参数直接打开/新建：?day=N / ?problem=ID，或 #day=N / #day-N / #dayN 等 hash 形式
+  // （Quartz 会吞掉 ?query 和 = 号，故用正则从 search+hash 提取数字，兼容各种被处理过的形式）
+  const dayMatch = /(?:day|day=|day-)[=\-]?(\d+)/i.exec(location.search + location.hash);
+  const probMatch = /(?:problem|problem=|problem-)[=\-]?([\w-]+)/i.exec(location.search + location.hash);
+
+  if (dayMatch) {
+    const dayNo = parseInt(dayMatch[1], 10);
     if (dayNo >= 1 && dayNo <= 14) {
       newNote({ type: "day", dayNo, title: `Day ${dayNo} 笔记`, body: DAY_TEMPLATES[dayNo] });
     }
-  } else if (params.has("problem")) {
-    const pid = params.get("problem");
+  } else if (probMatch) {
+    const pid = probMatch[1];
     const p = PROBLEMS.find((x) => String(x.id) === String(pid));
     const title = p ? `#${p.id} ${p.title} 笔记` : `#${pid} 题目笔记`;
     newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **核心思路：**\n- **代码实现：**\n- **复杂度：** O(__) / O(__)\n- **感悟/易错点：**\n` });
