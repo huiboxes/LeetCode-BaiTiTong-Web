@@ -1,0 +1,53 @@
+{
+  "slug": "coin-change",
+  "title": "零钱兑换",
+  "difficulty": "Medium",
+  "topic": "动态规划",
+  "signature": "def coinChange(coins, amount):",
+  "functionName": "coinChange",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def coinChange(coins, amount):\n    pass",
+  "reference": "def coinChange(coins, amount):\n    dp = [0] + [float('inf')] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a: dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] != float('inf') else -1",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    k = next(_gen_counter) % 8 + 1\n    coins = list(set(random.randint(1, 20) for _ in range(k)))\n    amount = random.randint(0, 50)\n    return [coins, amount]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          5
+        ],
+        11
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          2
+        ],
+        3
+      ],
+      "expected": -1
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        0
+      ],
+      "expected": 0
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 322,
+  "leetcodeCn": "https://leetcode.cn/problems/coin-change/",
+  "leetcodeCom": "https://leetcode.com/problems/coin-change/"
+}

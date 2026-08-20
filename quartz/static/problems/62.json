@@ -1,0 +1,38 @@
+{
+  "slug": "unique-paths",
+  "title": "不同路径",
+  "difficulty": "Medium",
+  "topic": "动态规划",
+  "signature": "def uniquePaths(m, n):",
+  "functionName": "uniquePaths",
+  "paramTypes": [
+    "int",
+    "int"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def uniquePaths(m, n):\n    pass",
+  "reference": "def uniquePaths(m, n):\n    from math import comb\n    return comb(m + n - 2, m - 1)",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 15 + 1\n    n = next(_gen_counter) % 15 + 1\n    return [m, n]",
+  "fixedCases": [
+    {
+      "args": [
+        3,
+        7
+      ],
+      "expected": 28
+    },
+    {
+      "args": [
+        3,
+        2
+      ],
+      "expected": 3
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 62,
+  "leetcodeCn": "https://leetcode.cn/problems/unique-paths/",
+  "leetcodeCom": "https://leetcode.com/problems/unique-paths/"
+}

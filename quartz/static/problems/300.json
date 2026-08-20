@@ -1,0 +1,62 @@
+{
+  "slug": "longest-increasing-subsequence",
+  "title": "最长递增子序列",
+  "difficulty": "Medium",
+  "topic": "动态规划",
+  "signature": "def lengthOfLIS(nums):",
+  "functionName": "lengthOfLIS",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def lengthOfLIS(nums):\n    pass",
+  "reference": "def lengthOfLIS(nums):\n    import bisect\n    tails = []\n    for x in nums:\n        i = bisect.bisect_left(tails, x)\n        if i == len(tails): tails.append(x)\n        else: tails[i] = x\n    return len(tails)",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    return [[[random.randint(-30, 30) for _ in range(n)]]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          10,
+          9,
+          2,
+          5,
+          3,
+          7,
+          101,
+          18
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          0,
+          1,
+          0,
+          3,
+          2,
+          3
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 300,
+  "leetcodeCn": "https://leetcode.cn/problems/longest-increasing-subsequence/",
+  "leetcodeCom": "https://leetcode.com/problems/longest-increasing-subsequence/"
+}
