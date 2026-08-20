@@ -364,7 +364,7 @@ function seedDayNotesIfEmpty() {
   for (let dayNo = 1; dayNo <= 14; dayNo++) {
     const id = `day-${dayNo}`;
     const tpl = DAY_TEMPLATES[dayNo];
-    const title = `Day ${dayNo} 笔记`;
+    const title = `Day ${dayNo} · ${DAY_NAMES[dayNo] || ""}`;
     const note = { id, title, type: "day", dayNo, problemId: null, body: tpl, ts: 0, feel: null };
     localStorage.setItem(`lc100:note:${id}`, JSON.stringify(note));
     notesIndex.push({ id, title, type: "day", dayNo, problemId: null, ts: 0, feel: null });
@@ -615,7 +615,7 @@ function openTemplateModal() {
     btn.textContent = `Day ${n} · ${DAY_NAMES[n] || ""}`;
     btn.addEventListener("click", () => {
       closeModal();
-      newNote({ type: "day", dayNo: n, title: `Day ${n} 笔记`, body: DAY_TEMPLATES[n] });
+      newNote({ type: "day", dayNo: n, title: `Day ${n} · ${DAY_NAMES[n] || ""}`, body: DAY_TEMPLATES[n] });
     });
     grid.appendChild(btn);
   }
@@ -688,7 +688,7 @@ async function init() {
   if (dayMatch) {
     const dayNo = parseInt(dayMatch[1], 10);
     if (dayNo >= 1 && dayNo <= 14) {
-      newNote({ type: "day", dayNo, title: `Day ${dayNo} 笔记`, body: DAY_TEMPLATES[dayNo] });
+      newNote({ type: "day", dayNo, title: `Day ${dayNo} · ${DAY_NAMES[dayNo] || ""}`, body: DAY_TEMPLATES[dayNo] });
     }
   } else if (probMatch) {
     const pid = probMatch[1];
