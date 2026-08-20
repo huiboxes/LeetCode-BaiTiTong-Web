@@ -1,0 +1,50 @@
+{
+  "slug": "palindrome-partitioning",
+  "title": "分割回文串",
+  "difficulty": "Medium",
+  "topic": "回溯算法",
+  "signature": "def partition(s):",
+  "functionName": "partition",
+  "paramTypes": [
+    "str"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def partition(s):\n    pass",
+  "reference": "def partition(s):\n    res = []\n    def dfs(i, path):\n        if i == len(s): res.append(path[:]); return\n        for j in range(i+1, len(s)+1):\n            t = s[i:j]\n            if t == t[::-1]: path.append(t); dfs(j, path); path.pop()\n    dfs(0, [])\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 8 + 1\n    return [''.join(random.choice('abc') for _ in range(n))]",
+  "comparator": "def cmp(a, b):\n    return set(tuple(t) for t in a) == set(tuple(t) for t in b)",
+  "fixedCases": [
+    {
+      "args": [
+        "aab"
+      ],
+      "expected": [
+        [
+          "a",
+          "a",
+          "b"
+        ],
+        [
+          "aa",
+          "b"
+        ]
+      ]
+    },
+    {
+      "args": [
+        "a"
+      ],
+      "expected": [
+        [
+          "a"
+        ]
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 131,
+  "leetcodeCn": "https://leetcode.cn/problems/palindrome-partitioning/",
+  "leetcodeCom": "https://leetcode.com/problems/palindrome-partitioning/"
+}

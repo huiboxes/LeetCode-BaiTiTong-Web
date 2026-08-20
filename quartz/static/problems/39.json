@@ -1,0 +1,73 @@
+{
+  "slug": "combination-sum",
+  "title": "组合总和",
+  "difficulty": "Medium",
+  "topic": "回溯算法",
+  "signature": "def combinationSum(candidates, target):",
+  "functionName": "combinationSum",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def combinationSum(candidates, target):\n    pass",
+  "reference": "def combinationSum(candidates, target):\n    candidates.sort(); res = []\n    def dfs(start, target, path):\n        if target == 0: res.append(path[:]); return\n        for i in range(start, len(candidates)):\n            if candidates[i] > target: break\n            path.append(candidates[i]); dfs(i, target-candidates[i], path); path.pop()\n    dfs(0, target, [])\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    k = next(_gen_counter) % 8 + 1\n    cand = sorted(set(random.randint(1, 20) for _ in range(k)))\n    target = random.randint(1, 30)\n    return [cand, target]",
+  "comparator": "def cmp(a, b):\n    def norm(x):\n        return set(tuple(sorted(t)) for t in x) if all(isinstance(t,list) for t in x) else set(tuple(t) for t in x)\n    return norm(a) == norm(b)",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          6,
+          7
+        ],
+        7
+      ],
+      "expected": [
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          2,
+          3,
+          5
+        ],
+        8
+      ],
+      "expected": [
+        [
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 39,
+  "leetcodeCn": "https://leetcode.cn/problems/combination-sum/",
+  "leetcodeCom": "https://leetcode.com/problems/combination-sum/"
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "reverse-nodes-in-k-group",
+  "title": "K个一组翻转链表",
+  "difficulty": "Hard",
+  "topic": "链表",
+  "signature": "def reverseKGroup(head, k):",
+  "functionName": "reverseKGroup",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "list",
+  "inputType": "linkedlist",
+  "template": "def reverseKGroup(head, k):\n    pass",
+  "reference": "def reverseKGroup(head, k):\n    def reverse(h):\n        prev = None\n        while h: nxt = h.next; h.next = prev; prev = h; h = nxt\n        return prev\n    dummy = ListNode(0); dummy.next = head; pre = dummy\n    while True:\n        tail = pre\n        for _ in range(k):\n            tail = tail.next\n            if not tail: return dummy.next\n        nxt = tail.next\n        tail.next = None\n        h = reverse(pre.next)\n        t = pre.next\n        pre.next = h\n        t.next = nxt\n        pre = t",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    k = random.randint(1, max(1,n))\n    return [[random.randint(0, 99) for _ in range(n)], k]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        2,
+        1,
+        4,
+        3,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        3
+      ],
+      "expected": [
+        3,
+        2,
+        1,
+        4,
+        5
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 25,
+  "leetcodeCn": "https://leetcode.cn/problems/reverse-nodes-in-k-group/",
+  "leetcodeCom": "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+}

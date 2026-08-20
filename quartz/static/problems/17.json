@@ -1,0 +1,55 @@
+{
+  "slug": "letter-combinations-of-a-phone-number",
+  "title": "电话号码的字母组合",
+  "difficulty": "Medium",
+  "topic": "回溯算法",
+  "signature": "def letterCombinations(digits):",
+  "functionName": "letterCombinations",
+  "paramTypes": [
+    "str"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def letterCombinations(digits):\n    pass",
+  "reference": "def letterCombinations(digits):\n    if not digits: return []\n    m = {'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'}\n    res = []\n    def dfs(i, path):\n        if i == len(digits): res.append(''.join(path)); return\n        for c in m[digits[i]]: dfs(i+1, path+[c])\n    dfs(0, [])\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 4\n    return [''.join(random.choice('23456789') for _ in range(n))]",
+  "fixedCases": [
+    {
+      "args": [
+        "23"
+      ],
+      "expected": [
+        "ad",
+        "ae",
+        "af",
+        "bd",
+        "be",
+        "bf",
+        "cd",
+        "ce",
+        "cf"
+      ]
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        "2"
+      ],
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 17,
+  "leetcodeCn": "https://leetcode.cn/problems/letter-combinations-of-a-phone-number/",
+  "leetcodeCom": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+}

@@ -1,0 +1,49 @@
+{
+  "slug": "median-of-two-sorted-arrays",
+  "title": "寻找两个正序数组的中位数",
+  "difficulty": "Hard",
+  "topic": "二分查找",
+  "signature": "def findMedianSortedArrays(nums1, nums2):",
+  "functionName": "findMedianSortedArrays",
+  "paramTypes": [
+    "list",
+    "list"
+  ],
+  "returnType": "float",
+  "inputType": "array",
+  "template": "def findMedianSortedArrays(nums1, nums2):\n    pass",
+  "reference": "def findMedianSortedArrays(nums1, nums2):\n    A, B = nums1, nums2\n    if len(A) > len(B): A, B = B, A\n    m, n = len(A), len(B)\n    lo, hi = 0, m\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = (m + n + 1) // 2 - i\n        al = A[i-1] if i else -float('inf')\n        ar = A[i] if i < m else float('inf')\n        bl = B[j-1] if j else -float('inf')\n        br = B[j] if j < n else float('inf')\n        if al <= br and bl <= ar:\n            if (m+n) % 2: return max(al, bl)\n            return (max(al,bl) + min(ar,br)) / 2\n        elif al > br: hi = i - 1\n        else: lo = i + 1",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 10\n    n = next(_gen_counter) % 10\n    return [sorted(random.randint(-50,50) for _ in range(m)), sorted(random.randint(-50,50) for _ in range(n))]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          3
+        ],
+        [
+          2
+        ]
+      ],
+      "expected": 2.0
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "expected": 2.5
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 4,
+  "leetcodeCn": "https://leetcode.cn/problems/median-of-two-sorted-arrays/",
+  "leetcodeCom": "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+}

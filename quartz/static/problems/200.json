@@ -1,0 +1,93 @@
+{
+  "slug": "number-of-islands",
+  "title": "岛屿数量",
+  "difficulty": "Medium",
+  "topic": "图论",
+  "signature": "def numIslands(grid):",
+  "functionName": "numIslands",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def numIslands(grid):\n    pass",
+  "reference": "def numIslands(grid):\n    m, n = len(grid), len(grid[0]); cnt = 0\n    def dfs(i, j):\n        if i<0 or i>=m or j<0 or j>=n or grid[i][j] != '1': return\n        grid[i][j] = '0'; dfs(i+1,j); dfs(i-1,j); dfs(i,j+1); dfs(i,j-1)\n    for i in range(m):\n        for j in range(n):\n            if grid[i][j] == '1': cnt += 1; dfs(i, j)\n    return cnt",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 5 + 1\n    n = next(_gen_counter) % 5 + 1\n    return [[[random.choice('01') for _ in range(n)] for _ in range(m)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          [
+            "1",
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "1",
+            "1"
+          ]
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 200,
+  "leetcodeCn": "https://leetcode.cn/problems/number-of-islands/",
+  "leetcodeCom": "https://leetcode.com/problems/number-of-islands/"
+}
