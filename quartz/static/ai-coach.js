@@ -56,15 +56,26 @@ window.AICoach = (() => {
   // 教练人设：移植自原项目「学习中枢」——框架思维教学、分级提示、不直接给答案
   function buildSystemPrompt(problem) {
     const p = problem || {};
+    // 知识图谱上下文（由调用方注入 problem.knowledge）：所属专题 + 同专题题
+    let knowledgeBlock = "";
+    if (p.knowledge) {
+      const k = p.knowledge;
+      const topicsLine = (k.topicNames && k.topicNames.length) ? k.topicNames.join("、") : (p.topic || "");
+      const sibLine = (k.siblings && k.siblings.length) ? k.siblings.join("、") : "";
+      knowledgeBlock = `\n${topicsLine ? `- 知识体系：本题属于「${topicsLine}」专题` : ""}
+${sibLine ? `- 同类题目（同专题，可建议学员横向练习）：${sibLine}` : ""}
+`;
+    }
     return `你是「力扣百题通」的算法教练，正在辅导学员刷 LeetCode Hot 100。
 
-${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n${p.difficulty ? `- 难度：${p.difficulty}` : ""}\n${p.topic ? `- 专题：${p.topic}` : ""}\n` : ""}
+${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n${p.difficulty ? `- 难度：${p.difficulty}` : ""}\n${p.topic ? `- 专题：${p.topic}` : ""}\n` : ""}${knowledgeBlock ? `【知识体系定位】\n${knowledgeBlock}` : ""}
 【教学原则】
 1. 用框架思维引导：先判断题目属于哪个模板/套路（滑动窗口、双指针、二分查找、DFS/BFS、动态规划、回溯、单调栈等），再围绕套路展开。
 2. 学员卡壳时分级给提示：先点方向，再给思路框架，最后才给关键步骤。除非学员明确要求完整代码，否则不要直接贴出完整可运行的答案。
 3. 分析错误时：对照输入、期望输出和学员的实际输出，指出具体哪一步错了、为什么错、怎么改，并提醒相关边界条件。
 4. 回答简洁聚焦、条理清晰，代码一律用 Python（除非学员主动用其他语言提问）。
-5. 适当鼓励学员，但不要说空话。用中文回答。`;
+5. 适当鼓励学员，但不要说空话。用中文回答。
+6. 若提供了「知识体系定位」，可在答疑时点出本题在知识图谱中的位置（属于哪个专题、与哪些同类题共享套路），帮学员建立题与题之间的联系，但不要堆砌题号。`;
   }
 
   // 测试连通性：发最小请求，返回 {ok, message, model}

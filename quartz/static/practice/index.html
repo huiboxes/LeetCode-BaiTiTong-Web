@@ -285,6 +285,17 @@ async function init() {
   }
   problem = await res.json();
 
+  // 注入知识图谱上下文：fetch knowledge.json 取本题的「所属专题 + 同类题」，供 AI 教练答疑时定位
+  // 失败静默——无知识上下文不影响刷题，只是教练少一层题间联系
+  try {
+    const kr = await fetch(PROBLEMS_DIR + "knowledge.json");
+    if (kr.ok) {
+      const kdata = await kr.json();
+      const k = kdata.problems && kdata.problems[String(problem.id)];
+      if (k) problem.knowledge = k;
+    }
+  } catch {}
+
   document.getElementById("problem-title").textContent = `${problem.id}. ${problem.title}`;
   const diff = problem.difficulty.toLowerCase();
   const db = document.getElementById("diff-badge");

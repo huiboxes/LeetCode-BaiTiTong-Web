@@ -62,6 +62,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 题目详解页知识卡片：注入「同类题推荐」（同专题横向关联，仅在题目详解页生效）
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/knowledge-card.js",
+    spaPreserve: true,
+  })
+
   return staticResources
 }
 
