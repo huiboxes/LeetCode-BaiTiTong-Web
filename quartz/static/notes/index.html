@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>力扣百题通 · 我的笔记</title>
+<style>
+  :root {
+    --bg: #faf8f8;
+    --fg: #2b2b2b;
+    --accent: #284b63;
+    --pass: #2e7d32;
+    --warn: #ef6c00;
+    --fail: #c62828;
+    --border: #e5e5e5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Source Sans Pro", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  header a { color: #fff; text-decoration: none; opacity: 0.85; }
+  header a:hover { opacity: 1; }
+  header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+  /* 双栏：左列表 + 右编辑器 */
+  .notes-layout { display: grid; grid-template-columns: 320px 1fr; gap: 1.2rem; min-height: 70vh; }
+  @media (max-width: 820px) { .notes-layout { grid-template-columns: 1fr; } }
+
+  /* 左侧列表 */
+  .list-col { background: #fff; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+  .list-head { padding: 0.8rem; border-bottom: 1px solid var(--border); }
+  .list-head .row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .list-head input[type="search"] {
+    flex: 1; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.85rem; font-family: inherit;
+  }
+  .list-head select {
+    padding: 0.45rem 0.4rem; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.82rem; font-family: inherit; background: #fff;
+  }
+  button {
+    padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+    font-size: 0.85rem; font-weight: 500; background: #fff; color: var(--fg); font-family: inherit;
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .note-list { flex: 1; overflow-y: auto; max-height: 70vh; }
+  .note-item { padding: 0.7rem 0.9rem; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+  .note-item:hover { background: #f7f9fb; }
+  .note-item.active { background: #eef3f7; border-left: 3px solid var(--accent); }
+  .note-item .nt-title { font-weight: 600; font-size: 0.9rem; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note-item .nt-meta { font-size: 0.75rem; color: #888; margin-top: 0.2rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.7rem; }
+  .tag.day { background: #e8eef5; color: var(--accent); }
+  .tag.problem { background: #e8f5e9; color: var(--pass); }
+  .tag.custom { background: #fff3e0; color: var(--warn); }
+  .feel-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .feel-dot.smooth { background: var(--pass); }
+  .feel-dot.normal { background: var(--warn); }
+  .feel-dot.hard { background: var(--fail); }
+  .empty-list { padding: 1.5rem; text-align: center; color: #999; font-size: 0.88rem; }
+
+  /* 右侧编辑器 */
+  .editor-col { background: #fff; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+  .editor-head { padding: 0.8rem; border-bottom: 1px solid var(--border); }
+  .editor-head .title-row { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.6rem; }
+  .editor-head input[type="text"] {
+    flex: 1; padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.95rem; font-family: inherit; font-weight: 600;
+  }
+  .editor-head .meta-row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 0.8rem; color: #777; }
+  .editor-head .meta-row .saved { color: var(--pass); }
+  .editor-head .danger { color: var(--fail); border-color: #f0d0d0; }
+  .editor-head .danger:hover { background: #fff5f5; }
+
+  /* 整体感受三按钮 */
+  .feel-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+  .feel-row .feel-label { font-size: 0.82rem; color: #666; margin-right: 0.3rem; }
+  .feel-btn {
+    padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.82rem; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-family: inherit;
+  }
+  .feel-btn.active.smooth { background: #e8f5e9; color: var(--pass); border-color: var(--pass); }
+  .feel-btn.active.normal { background: #fff3e0; color: var(--warn); border-color: var(--warn); }
+  .feel-btn.active.hard { background: #ffebee; color: var(--fail); border-color: var(--fail); }
+
+  /* 编辑器主体 */
+  .editor-body { flex: 1; display: flex; flex-direction: column; }
+  .editor-body textarea {
+    flex: 1; min-height: 420px; border: none; outline: none; resize: none;
+    padding: 1rem 1.2rem; font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88rem; line-height: 1.7; color: var(--fg);
+  }
+  .editor-placeholder { padding: 2rem 1.2rem; text-align: center; color: #999; }
+  .editor-placeholder h3 { color: var(--accent); margin: 0 0 0.5rem; }
+  .editor-placeholder p { font-size: 0.88rem; margin: 0.3rem 0; }
+
+  .hint { font-size: 0.8rem; color: #888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>力扣百题通 · 我的笔记</h1>
+  <a href="/">← 返回首页</a>
+  <a href="/static/dashboard/">学习看板</a>
+</header>
+
+<div class="container">
+  <div class="notes-layout">
+    <!-- 左侧：笔记列表 -->
+    <div class="list-col">
+      <div class="list-head">
+        <div class="row">
+          <input type="search" id="search-input" placeholder="搜索笔记标题/正文…" />
+        </div>
+        <div class="row">
+          <select id="filter-type">
+            <option value="">全部类型</option>
+            <option value="day">每日笔记</option>
+            <option value="problem">题目笔记</option>
+            <option value="custom">自定义</option>
+          </select>
+          <button class="primary" id="new-btn" style="flex:1">+ 新建笔记</button>
+        </div>
+      </div>
+      <div class="note-list" id="note-list"></div>
+    </div>
+
+    <!-- 右侧：编辑器 -->
+    <div class="editor-col">
+      <div id="editor-area" style="display:none">
+        <div class="editor-head">
+          <div class="title-row">
+            <input type="text" id="note-title" placeholder="笔记标题" />
+          </div>
+          <div class="meta-row">
+            <span id="note-type-tag"></span>
+            <span id="note-date"></span>
+            <span class="saved" id="save-status"></span>
+            <span style="flex:1"></span>
+            <button class="danger" id="delete-btn">删除</button>
+          </div>
+          <div class="feel-row" id="feel-row">
+            <span class="feel-label">整体感受：</span>
+            <button class="feel-btn smooth" data-feel="smooth">顺畅</button>
+            <button class="feel-btn normal" data-feel="normal">一般</button>
+            <button class="feel-btn hard" data-feel="hard">吃力</button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <textarea id="note-body" placeholder="在这里记录你的思路、代码、感悟…支持 Markdown 格式。"></textarea>
+        </div>
+      </div>
+      <div class="editor-placeholder" id="editor-placeholder">
+        <h3>选一篇笔记开始记录</h3>
+        <p>左侧选择已有笔记，或点「+ 新建笔记」开始。</p>
+        <p>每日笔记会预填当天专题模板（模板回顾、做题记录、今日总结），方便你结构化复盘。</p>
+        <p class="hint">所有笔记自动保存在你的浏览器本地，可随进度一起导出备份。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 力扣百题通 · 我的笔记（独立笔记管理）
+// 数据模型：lc100:notes:index = [noteId...]；lc100:note:{id} = {id,title,type,dayNo,problemId,body,ts,feel}
+// type: "day"(每日预置) | "problem"(题目笔记) | "custom"(用户自建)
+
+const INDEX_URL = "/static/problems/index.json";
+let PROBLEMS = []; // 题库索引，用于题目笔记标题回显
+let DAY_TEMPLATES = {}; // 每日笔记模板骨架，从 14 天路线预置
+let notesIndex = []; // [{id, title, type, dayNo, problemId, ts, feel}]
+let currentId = null;
+let saveTimer = null;
+
+// ===== 14 天每日笔记模板（预填骨架，保留原项目结构）=====
+function buildDayTemplates() {
+  const days = [
+    {n:1, t:"哈希与双指针", topics:["01-哈希表","02-双指针与滑动窗口"], probs:["1.两数之和","49.字母异位词分组","128.最长连续序列","283.移动零","11.盛最多水的容器","15.三数之和","42.接雨水"]},
+    {n:2, t:"滑动窗口与子串", topics:["02-双指针与滑动窗口"], probs:["3.无重复字符的最长子串","438.找到字符串中所有字母异位词","76.最小覆盖子串","239.滑动窗口最大值"]},
+    {n:3, t:"数组与矩阵", topics:["03-数组与矩阵"], probs:["48.旋转图像","54.螺旋矩阵","73.矩阵置零","289.生命游戏"]},
+    {n:4, t:"链表基础", topics:["04-链表"], probs:["206.反转链表","19.删除链表的倒数第N个节点","160.相交链表","141.环形链表","21.合并两个有序链表"]},
+    {n:5, t:"链表进阶", topics:["04-链表"], probs:["234.回文链表","142.环形链表II","148.排序链表","23.合并K个排序链表","146.LRU缓存"]},
+    {n:6, t:"二叉树基础", topics:["05-二叉树"], probs:["94.中序遍历","104.最大深度","226.翻转二叉树","101.对称二叉树","543.直径","102.层序遍历"]},
+    {n:7, t:"二叉树进阶与周复习", topics:["05-二叉树"], probs:["105.前序中序构造","114.展开为链表","236.最近公共祖先","108.有序数组转BST","98.验证二叉搜索树","230.二叉搜索树第K小"]},
+    {n:8, t:"图论与栈", topics:["07-图论","06-栈与堆"], probs:["200.岛屿数量","994.腐烂的橘子","207.课程表","133.克隆图","20.有效括号","155.最小栈"]},
+    {n:9, t:"单调栈与堆", topics:["06-栈与堆"], probs:["739.每日温度","503.下一个更大元素II","42.接雨水","215.数组中的第K个最大元素","347.前K个高频元素","295.数据流的中位数"]},
+    {n:10, t:"回溯算法", topics:["08-回溯算法"], probs:["46.全排列","78.子集","39.组合总和","22.括号生成","79.单词搜索","131.分割回文串","51.N皇后"]},
+    {n:11, t:"二分查找", topics:["09-二分查找"], probs:["35.搜索插入位置","74.搜索二维矩阵","34.在排序数组中查找第一个和最后一个位置","33.搜索旋转排序数组","153.寻找旋转排序数组中的最小值","4.寻找两个正序数组的中位数"]},
+    {n:12, t:"动态规划入门与贪心", topics:["10-动态规划","11-贪心算法"], probs:["70.爬楼梯","118.杨辉三角","198.打家劫舍","279.完全平方数","322.零钱兑换","139.单词拆分","300.最长递增子序列","121.买卖股票","55.跳跃游戏"]},
+    {n:13, t:"进阶动态规划", topics:["10-动态规划"], probs:["152.乘积最大子数组","62.不同路径","64.最小路径和","5.最长回文子串","1143.最长公共子序列","72.编辑距离","416.分割等和子集","32.最长有效括号"]},
+    {n:14, t:"技巧与全局复习", topics:["12-技巧专题"], probs:["136.只出现一次的数字","169.多数元素","75.颜色分类","31.下一个排列","287.寻找重复数","189.轮转数组","238.除自身以外数组的乘积","287.寻找重复数"]}
+  ];
+  const tpls = {};
+  for (const d of days) {
+    const probLines = d.probs.map((p, i) => {
+      const [pid, pname] = p.split(".");
+      return `### ${i+1}. ${pname}（${pid}）
+- **核心思路：**
+- **代码实现：**
+- **复杂度：** O(__) / O(__)
+- **掌握程度：** 已掌握 / 复习中 / 没掌握
+- **感悟/易错点：**`;
+    }).join("\n\n");
+    tpls[d.n] = `# Day ${d.n} · ${d.t}
+
+> **日期：** 2026-__-__
+> **学习目标：** ${d.t}
+> **相关知识页：** ${d.topics.map(t => `[[专题总结/${t}|${t}]]`).join(" · ")}
+
+---
+
+## 一、今日模板回顾
+
+（回顾今天专题的核心模板，用自己的话写一遍）
+
+---
+
+## 二、做题记录
+
+${probLines}
+
+---
+
+## 三、今日总结
+
+**学到的新模板/技巧：**
+-
+
+**遇到的困难：**
+-
+
+**遗留问题（需复习）：**
+-
+
+**整体感受：** 顺畅 / 一般 / 吃力
+`;
+    DAY_TEMPLATES[d.n] = tpls[d.n];
+  }
+  return tpls;
+}
+
+// ===== localStorage 读写 =====
+function loadIndex() {
+  try { return JSON.parse(localStorage.getItem("lc100:notes:index") || "[]"); } catch { return []; }
+}
+function saveIndex(arr) {
+  localStorage.setItem("lc100:notes:index", JSON.stringify(arr));
+}
+function loadNote(id) {
+  try { return JSON.parse(localStorage.getItem(`lc100:note:${id}`) || "null"); } catch { return null; }
+}
+function saveNote(note) {
+  note.ts = Date.now();
+  localStorage.setItem(`lc100:note:${note.id}`, JSON.stringify(note));
+  // 更新索引
+  const idx = notesIndex.findIndex((n) => n.id === note.id);
+  const meta = { id: note.id, title: note.title, type: note.type, dayNo: note.dayNo||null, problemId: note.problemId||null, ts: note.ts, feel: note.feel||null };
+  if (idx >= 0) notesIndex[idx] = meta; else notesIndex.push(meta);
+  saveIndex(notesIndex);
+}
+function deleteNote(id) {
+  localStorage.removeItem(`lc100:note:${id}`);
+  notesIndex = notesIndex.filter((n) => n.id !== id);
+  saveIndex(notesIndex);
+}
+
+// ===== 初始化 14 天预置笔记（首次进入时播种，不覆盖已有）=====
+function seedDayNotesIfEmpty() {
+  if (notesIndex.some((n) => n.type === "day")) return; // 已播种过
+  for (let dayNo = 1; dayNo <= 14; dayNo++) {
+    const id = `day-${dayNo}`;
+    const tpl = DAY_TEMPLATES[dayNo];
+    const title = `Day ${dayNo} 笔记`;
+    const note = { id, title, type: "day", dayNo, problemId: null, body: tpl, ts: 0, feel: null };
+    localStorage.setItem(`lc100:note:${id}`, JSON.stringify(note));
+    notesIndex.push({ id, title, type: "day", dayNo, problemId: null, ts: 0, feel: null });
+  }
+  saveIndex(notesIndex);
+}
+
+// ===== 渲染列表 =====
+function renderList() {
+  const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+  const ft = document.getElementById("filter-type").value;
+  let arr = [...notesIndex];
+  if (ft) arr = arr.filter((n) => n.type === ft);
+  if (q) {
+    arr = arr.filter((n) => {
+      if (n.title && n.title.toLowerCase().includes(q)) return true;
+      const full = loadNote(n.id);
+      return full && full.body && full.body.toLowerCase().includes(q);
+    });
+  }
+  // 排序：每日笔记按 dayNo，其他按 ts 倒序
+  arr.sort((a, b) => {
+    if (a.type === "day" && b.type === "day") return (a.dayNo||0) - (b.dayNo||0);
+    if (a.type === "day") return -1;
+    if (b.type === "day") return 1;
+    return (b.ts||0) - (a.ts||0);
+  });
+
+  const el = document.getElementById("note-list");
+  if (arr.length === 0) {
+    el.innerHTML = `<div class="empty-list">没有匹配的笔记。<br>点「+ 新建笔记」开始记录。</div>`;
+    return;
+  }
+  el.innerHTML = arr.map((n) => {
+    const typeTag = n.type === "day" ? `<span class="tag day">每日</span>`
+      : n.type === "problem" ? `<span class="tag problem">题目</span>`
+      : `<span class="tag custom">自定义</span>`;
+    const feelDot = n.feel ? `<span class="feel-dot ${n.feel}" title="${feelLabel(n.feel)}"></span>` : "";
+    const date = n.ts ? new Date(n.ts).toLocaleDateString("zh-CN") : "未记录";
+    return `<div class="note-item ${n.id===currentId?'active':''}" data-id="${n.id}">
+      <div class="nt-title">${escapeHtml(n.title||"无标题")}</div>
+      <div class="nt-meta">${typeTag} ${feelDot} <span>${date}</span></div>
+    </div>`;
+  }).join("");
+
+  // 绑定点击
+  el.querySelectorAll(".note-item").forEach((it) => {
+    it.addEventListener("click", () => openNote(it.dataset.id));
+  });
+}
+
+function feelLabel(f) { return { smooth: "顺畅", normal: "一般", hard: "吃力" }[f] || ""; }
+
+function escapeHtml(s) {
+  return String(s||"").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+// ===== 打开笔记到编辑器 =====
+function openNote(id) {
+  const note = loadNote(id);
+  if (!note) return;
+  currentId = id;
+  document.getElementById("editor-placeholder").style.display = "none";
+  document.getElementById("editor-area").style.display = "block";
+
+  document.getElementById("note-title").value = note.title || "";
+  document.getElementById("note-body").value = note.body || "";
+
+  // 类型标签 + 日期
+  const typeText = note.type === "day" ? `每日笔记 · Day ${note.dayNo}` : note.type === "problem" ? `题目笔记 · #${note.problemId}` : "自定义笔记";
+  document.getElementById("note-type-tag").innerHTML = `<span class="tag ${note.type}">${typeText}</span>`;
+  document.getElementById("note-date").textContent = note.ts ? "更新于 " + new Date(note.ts).toLocaleString("zh-CN") : "未保存";
+  document.getElementById("save-status").textContent = "";
+
+  // 感受按钮高亮
+  document.querySelectorAll(".feel-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.feel === note.feel);
+  });
+
+  renderList(); // 高亮当前项
+}
+
+// ===== 新建笔记 =====
+function newNote(opts) {
+  // opts: {type, dayNo, problemId, title, body}
+  const id = opts.type === "day" ? `day-${opts.dayNo}` : opts.type === "problem" ? `prob-${opts.problemId}` : `c-${Date.now().toString(36)}`;
+  // 若已存在则直接打开
+  if (notesIndex.some((n) => n.id === id)) { openNote(id); return; }
+  const note = {
+    id,
+    title: opts.title || "新笔记",
+    type: opts.type || "custom",
+    dayNo: opts.dayNo || null,
+    problemId: opts.problemId || null,
+    body: opts.body || "",
+    ts: 0,
+    feel: null,
+  };
+  localStorage.setItem(`lc100:note:${id}`, JSON.stringify(note));
+  notesIndex.push({ id, title: note.title, type: note.type, dayNo: note.dayNo, problemId: note.problemId, ts: 0, feel: null });
+  saveIndex(notesIndex);
+  openNote(id);
+  renderList();
+}
+
+// ===== 自动保存（防抖）=====
+function scheduleSave() {
+  if (!currentId) return;
+  clearTimeout(saveTimer);
+  document.getElementById("save-status").textContent = "编辑中…";
+  saveTimer = setTimeout(() => {
+    const note = loadNote(currentId);
+    if (!note) return;
+    note.title = document.getElementById("note-title").value || "无标题";
+    note.body = document.getElementById("note-body").value;
+    saveNote(note);
+    document.getElementById("save-status").textContent = "已保存";
+    document.getElementById("note-date").textContent = "更新于 " + new Date(note.ts).toLocaleString("zh-CN");
+    renderList();
+  }, 600);
+}
+
+// ===== 感受按钮 =====
+function setFeel(feel) {
+  if (!currentId) return;
+  const note = loadNote(currentId);
+  if (!note) return;
+  // 切换：再点一次取消
+  note.feel = note.feel === feel ? null : feel;
+  saveNote(note);
+  document.querySelectorAll(".feel-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.feel === note.feel);
+  });
+  // 同步到独立 feel 键（供看板/AI 读取）
+  const feelKey = note.type === "day" ? `lc100:feel:day:${note.dayNo}` : note.type === "problem" ? `lc100:feel:problem:${note.problemId}` : null;
+  if (feelKey) {
+    if (note.feel) localStorage.setItem(feelKey, note.feel);
+    else localStorage.removeItem(feelKey);
+  }
+  renderList();
+}
+
+// ===== 删除 =====
+function deleteCurrent() {
+  if (!currentId) return;
+  const note = loadNote(currentId);
+  if (!note) return;
+  // 每日预置笔记不真删，只清空内容（保留骨架可重写）
+  if (note.type === "day") {
+    if (!confirm("清空这篇每日笔记的内容？（模板骨架会保留，可重新填写）")) return;
+    note.body = DAY_TEMPLATES[note.dayNo] || "";
+    note.feel = null;
+    saveNote(note);
+    const feelKey = `lc100:feel:day:${note.dayNo}`;
+    localStorage.removeItem(feelKey);
+    openNote(currentId);
+    renderList();
+    return;
+  }
+  if (!confirm("删除这篇笔记？此操作不可撤销。")) return;
+  // 清理 feel 键
+  if (note.type === "problem") localStorage.removeItem(`lc100:feel:problem:${note.problemId}`);
+  deleteNote(currentId);
+  currentId = null;
+  document.getElementById("editor-area").style.display = "none";
+  document.getElementById("editor-placeholder").style.display = "block";
+  renderList();
+}
+
+// ===== 初始化 =====
+async function init() {
+  buildDayTemplates();
+  // 加载题库索引（题目笔记标题回显用）
+  try {
+    const r = await fetch(INDEX_URL);
+    if (r.ok) {
+      const idx = await r.json();
+      PROBLEMS = (idx && idx.problems) || [];
+    }
+  } catch {}
+  notesIndex = loadIndex();
+  seedDayNotesIfEmpty();
+
+  renderList();
+
+  // 事件绑定
+  document.getElementById("new-btn").addEventListener("click", () => {
+    newNote({ type: "custom", title: "新笔记", body: "" });
+  });
+  document.getElementById("search-input").addEventListener("input", renderList);
+  document.getElementById("filter-type").addEventListener("change", renderList);
+  document.getElementById("note-title").addEventListener("input", scheduleSave);
+  document.getElementById("note-body").addEventListener("input", scheduleSave);
+  document.getElementById("delete-btn").addEventListener("click", deleteCurrent);
+  document.querySelectorAll(".feel-btn").forEach((b) => {
+    b.addEventListener("click", () => setFeel(b.dataset.feel));
+  });
+
+  // 支持 URL 参数直接打开/新建：?day=N 或 ?problem=ID
+  const params = new URLSearchParams(location.search);
+  if (params.has("day")) {
+    const dayNo = parseInt(params.get("day"), 10);
+    if (dayNo >= 1 && dayNo <= 14) {
+      newNote({ type: "day", dayNo, title: `Day ${dayNo} 笔记`, body: DAY_TEMPLATES[dayNo] });
+    }
+  } else if (params.has("problem")) {
+    const pid = params.get("problem");
+    const p = PROBLEMS.find((x) => String(x.id) === String(pid));
+    const title = p ? `#${p.id} ${p.title} 笔记` : `#${pid} 题目笔记`;
+    newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **核心思路：**\n- **代码实现：**\n- **复杂度：** O(__) / O(__)\n- **感悟/易错点：**\n` });
+  }
+}
+
+init();
+</script>
+</body>
+</html>

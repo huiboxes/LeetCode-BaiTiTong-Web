@@ -142,6 +142,17 @@
     <h2>最近做题记录</h2>
     <div class="recent" id="recent"></div>
   </div>
+
+  <div class="section">
+    <h2>学习感受趋势</h2>
+    <div id="feel-trend"></div>
+    <p class="hint">每日「整体感受」与做题通过率对照，帮你发现「觉得吃力但实际通过率高」或「觉得顺畅却常出错」的偏差。</p>
+  </div>
+
+  <div class="section">
+    <h2>我的笔记</h2>
+    <div id="notes-overview"></div>
+  </div>
 </div>
 
 <script>
@@ -314,10 +325,138 @@ function renderRecent(rows) {
     </tbody></table>`;
 }
 
+// ===== 渲染：学习感受趋势 =====
+function renderFeelTrend(rows) {
+  const el = document.getElementById("feel-trend");
+  // 收集每日感受 Day1~14
+  const dayFeels = [];
+  for (let n = 1; n <= 14; n++) {
+    const f = localStorage.getItem(`lc100:feel:day:${n}`);
+    if (f) dayFeels.push({ n, f });
+  }
+  // 收集题目感受
+  const probFeels = { smooth: 0, normal: 0, hard: 0 };
+  for (const r of rows) {
+    const f = localStorage.getItem(`lc100:feel:problem:${r.id}`);
+    if (f && probFeels[f] !== undefined) probFeels[f]++;
+  }
+
+  if (dayFeels.length === 0 && probFeels.smooth + probFeels.normal + probFeels.hard === 0) {
+    el.innerHTML = `<p class="empty">还没有记录学习感受。在<a href="/static/notes/">每日笔记</a>或做题页选择「顺畅/一般/吃力」，这里会显示趋势。</p>`;
+    return;
+  }
+
+  const FEEL_CN = { smooth: "顺畅", normal: "一般", hard: "吃力" };
+  const FEEL_COLOR = { smooth: "var(--pass)", normal: "var(--warn)", hard: "var(--fail)" };
+
+  // 每日感受时间线
+  let html = `<div style="margin-bottom:1rem"><div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">每日感受</div>`;
+  if (dayFeels.length) {
+    html += `<div style="display:flex;gap:0.4rem;flex-wrap:wrap">` + dayFeels.map((d) => {
+      return `<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.6rem;border-radius:6px;background:#fafafa;font-size:0.82rem">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${FEEL_COLOR[d.f]}"></span>
+        Day ${d.n} · ${FEEL_CN[d.f]}
+      </span>`;
+    }).join("") + `</div>`;
+    // 吃力天数统计
+    const hardDays = dayFeels.filter((d) => d.f === "hard").length;
+    const normalDays = dayFeels.filter((d) => d.f === "normal").length;
+    html += `<p class="hint" style="margin-top:0.5rem">共记录 ${dayFeels.length} 天，其中吃力 ${hardDays} 天、一般 ${normalDays} 天、顺畅 ${dayFeels.length - hardDays - normalDays} 天。</p>`;
+  } else {
+    html += `<p class="empty">还没有每日感受记录。</p>`;
+  }
+  html += `</div>`;
+
+  // 题目感受分布
+  html += `<div><div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">题目感受分布</div>`;
+  const total = probFeels.smooth + probFeels.normal + probFeels.hard;
+  if (total > 0) {
+    html += `<div style="display:flex;gap:0.6rem;flex-wrap:wrap">`;
+    for (const [k, v] of Object.entries(probFeels)) {
+      const pct = total ? Math.round((v / total) * 100) : 0;
+      html += `<div style="flex:1;min-width:120px;padding:0.7rem;border-radius:6px;background:#fafafa;text-align:center">
+        <div style="font-size:1.3rem;font-weight:700;color:${FEEL_COLOR[k]}">${v}</div>
+        <div style="font-size:0.78rem;color:#777">${FEEL_CN[k]}（${pct}%）</div>
+      </div>`;
+    }
+    html += `</div>`;
+  } else {
+    html += `<p class="empty">还没有题目感受记录。</p>`;
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// ===== 渲染：我的笔记概览 =====
+function renderNotesOverview() {
+  const el = document.getElementById("notes-overview");
+  let notesIdx = [];
+  try { notesIdx = JSON.parse(localStorage.getItem("lc100:notes:index") || "[]"); } catch {}
+  if (notesIdx.length === 0) {
+    el.innerHTML = `<p class="empty">还没有笔记。去 <a href="/static/notes/">我的笔记</a> 开始记录吧（14 天每日笔记模板已为你准备好）。</p>`;
+    return;
+  }
+  // 统计
+  const byType = { day: 0, problem: 0, custom: 0 };
+  for (const n of notesIdx) if (byType[n.type] !== undefined) byType[n.type]++;
+  // 已填写内容（非空模板）的笔记数
+  let filled = 0;
+  for (const n of notesIdx) {
+    try {
+      const full = JSON.parse(localStorage.getItem(`lc100:note:${n.id}`) || "null");
+      if (full && full.body && full.body.trim().length > 50) filled++;
+    } catch {}
+  }
+  // 最近 5 篇
+  const recent = [...notesIdx]
+    .filter((n) => n.ts)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+    .slice(0, 5);
+
+  let html = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1rem">
+    <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
+      <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${notesIdx.length}</div>
+      <div class="label" style="font-size:0.75rem;color:#777">笔记总数</div>
+    </div>
+    <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
+      <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${filled}</div>
+      <div class="label" style="font-size:0.75rem;color:#777">已填写</div>
+    </div>
+    <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
+      <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${byType.problem}</div>
+      <div class="label" style="font-size:0.75rem;color:#777">题目笔记</div>
+    </div>
+    <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
+      <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${byType.custom}</div>
+      <div class="label" style="font-size:0.75rem;color:#777">自定义</div>
+    </div>
+  </div>`;
+
+  if (recent.length) {
+    html += `<div class="recent"><table><thead><tr><th>标题</th><th>类型</th><th>更新时间</th></tr></thead><tbody>`;
+    const typeCn = { day: "每日", problem: "题目", custom: "自定义" };
+    for (const n of recent) {
+      const when = n.ts ? new Date(n.ts).toLocaleString("zh-CN") : "—";
+      html += `<tr>
+        <td><a href="/static/notes/?${n.type === "day" ? "day=" + n.dayNo : n.type === "problem" ? "problem=" + n.problemId : ""}">${escapeHtml(n.title || "无标题")}</a></td>
+        <td>${typeCn[n.type] || n.type}</td>
+        <td>${when}</td>
+      </tr>`;
+    }
+    html += `</tbody></table></div>`;
+  }
+  html += `<p style="margin:0.8rem 0 0"><a href="/static/notes/" style="display:inline-block;padding:0.4rem 0.9rem;background:var(--accent);color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">管理全部笔记 →</a></p>`;
+  el.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return String(s||"").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
 // ===== 导出 / 导入 =====
 function exportData() {
   const probs = INDEX.problems || [];
-  const data = { exportedAt: Date.now(), version: 1, progress: {}, attempts: {}, code: {} };
+  const data = { exportedAt: Date.now(), version: 2, progress: {}, attempts: {}, code: {}, notes: {}, feels: {} };
   for (const p of probs) {
     const prog = localStorage.getItem(`lc100:progress:${p.id}`);
     const att = localStorage.getItem(`lc100:attempts:${p.id}`);
@@ -325,6 +464,21 @@ function exportData() {
     if (prog) data.progress[p.id] = JSON.parse(prog);
     if (att) data.attempts[p.id] = JSON.parse(att);
     if (code) data.code[p.id] = code;
+    const pf = localStorage.getItem(`lc100:feel:problem:${p.id}`);
+    if (pf) data.feels[`problem:${p.id}`] = pf;
+  }
+  // 笔记数据
+  let notesIdx = [];
+  try { notesIdx = JSON.parse(localStorage.getItem("lc100:notes:index") || "[]"); } catch {}
+  data.notesIndex = notesIdx;
+  for (const n of notesIdx) {
+    const full = localStorage.getItem(`lc100:note:${n.id}`);
+    if (full) data.notes[n.id] = JSON.parse(full);
+  }
+  // 每日感受
+  for (let d = 1; d <= 14; d++) {
+    const f = localStorage.getItem(`lc100:feel:day:${d}`);
+    if (f) data.feels[`day:${d}`] = f;
   }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -351,7 +505,22 @@ function importData(file) {
       if (data.code) for (const [id, v] of Object.entries(data.code)) {
         localStorage.setItem(`lc100:code:${id}`, v);
       }
-      setStatus(`已导入 ${n} 题进度，刷新中…`);
+      let noteN = 0;
+      // 笔记数据（version 2 起）
+      if (data.notesIndex) {
+        localStorage.setItem("lc100:notes:index", JSON.stringify(data.notesIndex));
+        noteN = data.notesIndex.length;
+      }
+      if (data.notes) for (const [id, v] of Object.entries(data.notes)) {
+        localStorage.setItem(`lc100:note:${id}`, JSON.stringify(v));
+      }
+      // 感受数据（version 2 起）
+      if (data.feels) for (const [key, v] of Object.entries(data.feels)) {
+        // key 形如 "problem:1" 或 "day:3"
+        const [type, id] = key.split(":");
+        localStorage.setItem(`lc100:feel:${type}:${id}`, v);
+      }
+      setStatus(`已导入 ${n} 题进度${noteN ? `、${noteN} 篇笔记` : ""}，刷新中…`);
       renderAll();
     } catch (e) {
       setStatus("导入失败：文件格式不对");
@@ -398,6 +567,8 @@ function renderAll() {
   const byTopic = renderTopics(rows);
   renderWeak(byTopic, rows);
   renderRecent(rows);
+  renderFeelTrend(rows);
+  renderNotesOverview();
 }
 
 async function init() {

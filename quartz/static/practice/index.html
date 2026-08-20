@@ -169,6 +169,7 @@
     <div class="toolbar">
       <button class="primary" id="run-btn">运行</button>
       <button class="secondary" id="reset-btn">重置代码</button>
+      <button class="secondary" id="note-btn">记笔记</button>
     </div>
     <div class="editor-loading" id="editor-loading">
       <div class="spinner"></div>
@@ -356,6 +357,10 @@ async function init() {
       editor.setValue(problem.template);
       localStorage.setItem(codeKey(id), problem.template);
     }
+  });
+  document.getElementById("note-btn").addEventListener("click", () => {
+    const pid = getProblemId();
+    if (pid) window.open(`/static/notes/?problem=${pid}`, "_blank");
   });
 
   initAI();

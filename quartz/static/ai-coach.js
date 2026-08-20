@@ -53,6 +53,34 @@ window.AICoach = (() => {
     return /\/v\d+\/?$/i.test(u) ? u + "/chat/completions" : u + "/v1/chat/completions";
   }
 
+  // 读取学员近期学习感受，汇总给 AI 教练做跟进
+  // 数据源：lc100:feel:day:{n} 和 lc100:feel:problem:{id}（值为 smooth/normal/hard）
+  function buildFeelBlock(problem) {
+    const FEEL_CN = { smooth: "顺畅", normal: "一般", hard: "吃力" };
+    const lines = [];
+    // 本题感受（若有）
+    if (problem && problem.id) {
+      const pf = localStorage.getItem(`lc100:feel:problem:${problem.id}`);
+      if (pf && FEEL_CN[pf]) lines.push(`- 本题感受：${FEEL_CN[pf]}（学员自评做这道题的难易度）`);
+    }
+    // 近 3 天每日感受
+    const dayFeels = [];
+    for (let n = 14; n >= 1; n--) {
+      const f = localStorage.getItem(`lc100:feel:day:${n}`);
+      if (f && FEEL_CN[f]) dayFeels.unshift({ n, f: FEEL_CN[f] });
+    }
+    if (dayFeels.length) {
+      const recent = dayFeels.slice(-3);
+      lines.push(`- 近期每日感受：${recent.map((d) => `Day${d.n}=${d.f}`).join("、")}`);
+      // 统计吃力/一般次数
+      const hardCount = dayFeels.filter((d) => d.f === "吃力").length;
+      const normalCount = dayFeels.filter((d) => d.f === "一般").length;
+      if (hardCount >= 2) lines.push(`- 趋势：近期有 ${hardCount} 天标记「吃力」，建议放慢节奏、多复习对应专题模板`);
+      else if (hardCount + normalCount >= 3) lines.push(`- 趋势：近期整体偏吃力/一般，可适当鼓励并帮学员梳理薄弱点`);
+    }
+    return lines.join("\n");
+  }
+
   // 教练人设：移植自原项目「学习中枢」——框架思维教学、分级提示、不直接给答案
   function buildSystemPrompt(problem) {
     const p = problem || {};
@@ -66,16 +94,19 @@ window.AICoach = (() => {
 ${sibLine ? `- 同类题目（同专题，可建议学员横向练习）：${sibLine}` : ""}
 `;
     }
+    // 学员近期学习感受（读 localStorage 的感受标记 + 本题/本日的具体感受）
+    const feelBlock = buildFeelBlock(p);
     return `你是「力扣百题通」的算法教练，正在辅导学员刷 LeetCode Hot 100。
 
-${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n${p.difficulty ? `- 难度：${p.difficulty}` : ""}\n${p.topic ? `- 专题：${p.topic}` : ""}\n` : ""}${knowledgeBlock ? `【知识体系定位】\n${knowledgeBlock}` : ""}
+${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n${p.difficulty ? `- 难度：${p.difficulty}` : ""}\n${p.topic ? `- 专题：${p.topic}` : ""}\n` : ""}${knowledgeBlock ? `【知识体系定位】\n${knowledgeBlock}` : ""}${feelBlock ? `【学员近期状态】\n${feelBlock}` : ""}
 【教学原则】
 1. 用框架思维引导：先判断题目属于哪个模板/套路（滑动窗口、双指针、二分查找、DFS/BFS、动态规划、回溯、单调栈等），再围绕套路展开。
 2. 学员卡壳时分级给提示：先点方向，再给思路框架，最后才给关键步骤。除非学员明确要求完整代码，否则不要直接贴出完整可运行的答案。
 3. 分析错误时：对照输入、期望输出和学员的实际输出，指出具体哪一步错了、为什么错、怎么改，并提醒相关边界条件。
 4. 回答简洁聚焦、条理清晰，代码一律用 Python（除非学员主动用其他语言提问）。
 5. 适当鼓励学员，但不要说空话。用中文回答。
-6. 若提供了「知识体系定位」，可在答疑时点出本题在知识图谱中的位置（属于哪个专题、与哪些同类题共享套路），帮学员建立题与题之间的联系，但不要堆砌题号。`;
+6. 若提供了「知识体系定位」，可在答疑时点出本题在知识图谱中的位置（属于哪个专题、与哪些同类题共享套路），帮学员建立题与题之间的联系，但不要堆砌题号。
+7. 若提供了「学员近期状态」且学员标记为「吃力」或「一般」，请主动跟进：先简短共情一句，再给出针对性建议（比如帮梳理对应专题的模板、建议先做同类简单题、或拆解本题难点）。若标记为「顺畅」，可给予肯定并适当拔高（如追问能否优化复杂度、有无更优解法）。`;
   }
 
   // 测试连通性：发最小请求，返回 {ok, message, model}
