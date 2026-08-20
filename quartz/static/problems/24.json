@@ -1,0 +1,53 @@
+{
+  "slug": "swap-nodes-in-pairs",
+  "title": "两两交换链表中的节点",
+  "difficulty": "Medium",
+  "topic": "链表",
+  "signature": "def swapPairs(head):",
+  "functionName": "swapPairs",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "list",
+  "inputType": "linkedlist",
+  "template": "def swapPairs(head):\n    pass",
+  "reference": "def swapPairs(head):\n    dummy = ListNode(0, head); prev = dummy\n    while head and head.next:\n        a, b = head, head.next\n        prev.next = b; a.next = b.next; b.next = a\n        prev = a; head = a.next\n    return dummy.next",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    return [[random.randint(0, 100) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        4,
+        3
+      ]
+    },
+    {
+      "args": [],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 24,
+  "leetcodeCn": "https://leetcode.cn/problems/swap-nodes-in-pairs/",
+  "leetcodeCom": "https://leetcode.com/problems/swap-nodes-in-pairs/"
+}

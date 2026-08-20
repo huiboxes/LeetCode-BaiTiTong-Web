@@ -1,0 +1,43 @@
+{
+  "slug": "palindrome-linked-list",
+  "title": "回文链表",
+  "difficulty": "Easy",
+  "topic": "链表",
+  "signature": "def isPalindrome(head):",
+  "functionName": "isPalindrome",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "bool",
+  "inputType": "linkedlist",
+  "template": "def isPalindrome(head):\n    pass",
+  "reference": "def isPalindrome(head):\n    vals = []\n    while head:\n        vals.append(head.val); head = head.next\n    return vals == vals[::-1]",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    return [[random.randint(0, 9) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          2,
+          1
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": false
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 234,
+  "leetcodeCn": "https://leetcode.cn/problems/palindrome-linked-list/",
+  "leetcodeCom": "https://leetcode.com/problems/palindrome-linked-list/"
+}

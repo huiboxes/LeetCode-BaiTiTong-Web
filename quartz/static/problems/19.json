@@ -1,0 +1,51 @@
+{
+  "slug": "remove-nth-node-from-end-of-list",
+  "title": "删除链表的倒数第N个节点",
+  "difficulty": "Medium",
+  "topic": "链表",
+  "signature": "def removeNthFromEnd(head, n):",
+  "functionName": "removeNthFromEnd",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "list",
+  "inputType": "linkedlist",
+  "template": "def removeNthFromEnd(head, n):\n    pass",
+  "reference": "def removeNthFromEnd(head, n):\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n): fast = fast.next\n    while fast.next:\n        fast = fast.next; slow = slow.next\n    slow.next = slow.next.next\n    return dummy.next",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    k = random.randint(1, n)\n    return [[random.randint(0, 100) for _ in range(n)], k]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": []
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 19,
+  "leetcodeCn": "https://leetcode.cn/problems/remove-nth-node-from-end-of-list/",
+  "leetcodeCom": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+}
