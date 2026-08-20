@@ -215,12 +215,51 @@ function updateSavedIndicator(id) {
   else el.textContent = "";
 }
 
+// 题目判题数据缺失时的降级视图：不白屏，引导看详解 / 跳 LeetCode
+async function renderUnsupported(id) {
+  // 从 index.json 查这题的标题/slug（用于跳 LeetCode）
+  let meta = null;
+  try {
+    const r = await fetch(PROBLEMS_DIR + "index.json");
+    if (r.ok) {
+      const idx = await r.json();
+      meta = (idx.problems || []).find((p) => p.id === id);
+    }
+  } catch {}
+  const title = meta ? `${id}. ${meta.title}` : `第 ${id} 题`;
+  const isCN = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Shanghai"
+    || navigator.language.startsWith("zh");
+  const leetcodeUrl = meta
+    ? (isCN ? "https://leetcode.cn/problems/" + meta.slug + "/" : "https://leetcode.com/problems/" + meta.slug + "/")
+    : (isCN ? "https://leetcode.cn" : "https://leetcode.com");
+  // 题目详解页路径：按题号找 /wiki/题目详解/{id}-xxx，但题号→文件名映射前端不可得，直接跳题目详解目录
+  const wikiUrl = "/wiki/题目详解/";
+
+  document.getElementById("problem-title").textContent = title;
+  // 隐藏编辑器与运行区，显示降级提示
+  document.querySelector(".editor-panel").style.display = "none";
+  const result = document.getElementById("result-area");
+  result.innerHTML = `
+    <div style="padding:1rem 0.4rem">
+      <div style="font-size:1rem;font-weight:600;color:#284b63;margin-bottom:0.6rem">这题暂未开放在线判题</div>
+      <p style="color:#555;line-height:1.6;margin:0.4rem 0">本站在线判题正在逐题开放中（目前已支持 5 题）。你可以先看题目详解掌握思路，或直接去 LeetCode 写代码提交。</p>
+      <div style="margin-top:0.9rem;display:flex;gap:0.6rem;flex-wrap:wrap">
+        <a class="primary" href="${wikiUrl}" style="display:inline-block;padding:0.5rem 1rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none">查看题目详解</a>
+        <a href="${leetcodeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:0.5rem 1rem;background:#f0f4f8;color:#284b63;border:1px solid #d4e0ea;border-radius:6px;text-decoration:none">前往 LeetCode 做题</a>
+      </div>
+    </div>`;
+  document.getElementById("leetcode-jump").innerHTML = "";
+  // AI 面板仍可用（教练能基于题目详解答疑），但禁用运行相关
+  initAI();
+}
+
 async function init() {
   const id = getProblemId();
   // 加载题目数据
   const res = await fetch(PROBLEMS_DIR + id + ".json");
   if (!res.ok) {
-    document.getElementById("result-area").innerHTML = '<p style="color:#c62828">题目数据加载失败：' + id + "</p>";
+    // 题目判题数据缺失：降级为「看详解 + 跳 LeetCode」友好提示，不白屏
+    await renderUnsupported(id);
     return;
   }
   problem = await res.json();
@@ -405,20 +444,26 @@ async function askAI(userText) {
 
 // 快捷动作：构造带上下文的提问
 function quickAction(action) {
-  const code = editor.getValue();
+  const code = editor ? editor.getValue() : "";
   let q = "";
   if (action === "hint") {
-    q = `我正在做这道题，目前的代码是：\n\`\`\`python\n${code}\n\`\`\`\n我卡住了，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`;
+    q = code
+      ? `我正在做这道题，目前的代码是：\n\`\`\`python\n${code}\n\`\`\`\n我卡住了，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`
+      : `我正在做这道题，还没开始写代码，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`;
   } else if (action === "diagnose") {
     if (!lastJudgeSummary) {
-      q = `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我审查一下有没有潜在问题。`;
+      q = code
+        ? `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我审查一下有没有潜在问题。`
+        : `请帮我讲讲这道题常见的易错点和边界情况。`;
     } else {
       q = `我的代码运行后结果如下：\n${lastJudgeSummary}\n\n我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我分析错在哪里、怎么改。`;
     }
   } else if (action === "explain") {
     q = `请帮我讲讲这道题：核心套路是什么、属于哪个模板、关键思路和易错点。先给思路框架，我试着自己写。`;
   } else if (action === "review") {
-    q = `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请审查：时空复杂度、可优化点、代码风格、有没有更优解法。`;
+    q = code
+      ? `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请审查：时空复杂度、可优化点、代码风格、有没有更优解法。`
+      : `请讲讲这道题的最优解法、时空复杂度分析。`;
   }
   askAI(q);
 }

@@ -46,6 +46,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 在线做题链接修复：把 data-practice-id 补回 ?id=，绕过 Quartz 构建期对查询参数的吞没
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/practice-link-fix.js",
+    spaPreserve: true,
+  })
+
   return staticResources
 }
 

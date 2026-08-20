@@ -15,9 +15,11 @@ for (const file of files) {
   const path = join(DIR, file);
   let content = await readFile(path, "utf8");
 
+  // 注意：href 不能带 ?id=，否则 Quartz 构建期会把它当内部链接、slugify 吞掉查询参数。
+  // 题号放 data-practice-id，由客户端 practice-link-fix.js 补回 ?id=（绕过 Quartz 链接重写）。
   const block = `
 <!-- practice-link -->
-> **在线做题：** <a href="/static/practice/?id=${id}">写 Python 代码并运行</a> · Java 跳转 <a href="https://leetcode.cn">LeetCode</a>
+> **在线做题：** <a class="practice-link" href="/static/practice/" data-practice-id="${id}">写 Python 代码并运行</a> · Java 跳转 <a href="https://leetcode.cn">LeetCode</a>
 <!-- /practice-link -->
 
 `;
