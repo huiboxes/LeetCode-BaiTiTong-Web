@@ -46,6 +46,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 图谱数据桥接：把 const fetchData 挂到 window，修复 @quartz-community/graph 跨作用域取不到 fetchData 导致图谱空白
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/graph-data-bridge.js",
+    spaPreserve: true,
+  })
+
   // 在线做题链接修复：把 data-practice-id 补回 ?id=，绕过 Quartz 构建期对查询参数的吞没
   staticResources.js.push({
     loadTime: "afterDOMReady",
