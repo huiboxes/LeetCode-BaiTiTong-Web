@@ -1,0 +1,59 @@
+{
+  "slug": "maximum-subarray",
+  "title": "最大子数组和",
+  "difficulty": "Medium",
+  "topic": "动态规划",
+  "signature": "def maxSubArray(nums):",
+  "functionName": "maxSubArray",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def maxSubArray(nums):\n    # 在这里写你的代码\n    pass",
+  "reference": "def maxSubArray(nums):\n    ans = cur = nums[0]\n    for x in nums[1:]:\n        cur = max(x, cur + x)\n        ans = max(ans, cur)\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 30 + 1\n    return [[random.randint(-20, 20) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          -2,
+          1,
+          -3,
+          4,
+          -1,
+          2,
+          1,
+          -5,
+          4
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          5,
+          4,
+          -1,
+          7,
+          8
+        ]
+      ],
+      "expected": 23
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 53,
+  "leetcodeCn": "https://leetcode.cn/problems/maximum-subarray/",
+  "leetcodeCom": "https://leetcode.com/problems/maximum-subarray/"
+}

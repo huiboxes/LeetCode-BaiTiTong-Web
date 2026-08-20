@@ -1,0 +1,74 @@
+{
+  "slug": "3sum",
+  "title": "三数之和",
+  "difficulty": "Medium",
+  "topic": "双指针与滑动窗口",
+  "signature": "def threeSum(nums):",
+  "functionName": "threeSum",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def threeSum(nums):\n    # 在这里写你的代码\n    pass",
+  "reference": "def threeSum(nums):\n    nums.sort()\n    res = []\n    n = len(nums)\n    for i in range(n - 2):\n        if i > 0 and nums[i] == nums[i-1]:\n            continue\n        l, r = i + 1, n - 1\n        while l < r:\n            s = nums[i] + nums[l] + nums[r]\n            if s < 0:\n                l += 1\n            elif s > 0:\n                r -= 1\n            else:\n                res.append([nums[i], nums[l], nums[r]])\n                while l < r and nums[l] == nums[l+1]:\n                    l += 1\n                while l < r and nums[r] == nums[r-1]:\n                    r -= 1\n                l += 1\n                r -= 1\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 3\n    return [[random.randint(-10, 10) for _ in range(n)]]",
+  "comparator": "def cmp(a, b):\n    # 三元组集合去重比较：每个三元组排序后转 tuple，整体集合相等\n    def norm(x):\n        return set(tuple(sorted(t)) for t in x)\n    return norm(a) == norm(b)",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          -1,
+          0,
+          1,
+          2,
+          -1,
+          -4
+        ]
+      ],
+      "expected": [
+        [
+          -1,
+          -1,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 15,
+  "leetcodeCn": "https://leetcode.cn/problems/3sum/",
+  "leetcodeCom": "https://leetcode.com/problems/3sum/"
+}

@@ -29,6 +29,22 @@ function toPyLiteral(val) {
   return "None";
 }
 
+// JS 深度相等比较（避免 JSON 字符串空格差异）
+function deepEqual(a, b) {
+  if (a === b) return true;
+  if (a == null || b == null) return a === b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    return a.every((x, i) => deepEqual(x, b[i]));
+  }
+  if (typeof a === "object" && typeof b === "object") {
+    const ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    return ka.every((k) => deepEqual(a[k], b[k]));
+  }
+  return false;
+}
+
 // 根据 inputType 给出 ListNode/TreeNode 构建与序列化 helper
 function buildHarnessCode(inputType) {
   if (inputType === "linkedlist") {
@@ -97,12 +113,17 @@ def _serialize(x):
     return x`;
 }
 
-// 把 args（JS 数组）转成 Python 调用参数串，链表/树第一个参数需包装
+// 把 args（JS 参数数组）转成 Python 调用参数串，展开为 fn(arg1, arg2, ...) 形式
+// 约定：gen() 和 fixedCases.args 都返回「参数列表」[参数1, 参数2, ...]，此处展开为逗号分隔的 Python 字面量
+// 链表/树的参数（按 inputType）需用 _make_list/_make_tree 包装
 function buildCallArgs(args, inputType) {
-  if (inputType === "linkedlist" || inputType === "tree") {
-    return `[_make_${inputType === "linkedlist" ? "list" : "tree"}(${toPyLiteral(args[0])})]`;
+  if (inputType === "linkedlist") {
+    return args.map((a) => `_make_list(${toPyLiteral(a)})`).join(", ");
   }
-  return "[" + args.map(toPyLiteral).join(", ") + "]";
+  if (inputType === "tree") {
+    return args.map((a) => `_make_tree(${toPyLiteral(a)})`).join(", ");
+  }
+  return args.map(toPyLiteral).join(", ");
 }
 
 self.onmessage = async (e) => {
@@ -140,14 +161,15 @@ self.onmessage = async (e) => {
         const out = pyodide.runPython(
           `__import__("json").dumps(_serialize(${fn}(${callArgs})))`
         );
-        const expectedPy = JSON.stringify(tc.expected);
-        const pass = out === expectedPy;
+        const got = JSON.parse(out);
+        // 深度比较（避免 json.dumps 空格差异导致的字符串误判）
+        const pass = deepEqual(got, tc.expected);
         results.push({
           label: "示例测试",
           status: pass ? "pass" : "WA",
           input: tc.args,
           expected: tc.expected,
-          got: JSON.parse(out),
+          got,
         });
         if (!pass) allPass = false;
       } catch (err) {
@@ -210,12 +232,12 @@ self.onmessage = async (e) => {
           break;
         }
 
-        // 比对
+        // 比对：在 Python 端用 == 深度比较，避免 JSON 字符串空格差异
         let pass;
         if (problem.comparator) {
           pass = pyodide.runPython(`_cmp(${refOut}, ${userOut})`);
         } else {
-          pass = refOut === userOut;
+          pass = pyodide.runPython(`${refOut} == ${userOut}`);
         }
 
         if (!pass) {
