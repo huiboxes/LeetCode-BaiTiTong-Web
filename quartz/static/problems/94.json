@@ -1,0 +1,54 @@
+{
+  "slug": "binary-tree-inorder-traversal",
+  "title": "二叉树的中序遍历",
+  "difficulty": "Easy",
+  "topic": "二叉树",
+  "signature": "def inorderTraversal(root):",
+  "functionName": "inorderTraversal",
+  "paramTypes": [
+    "tree"
+  ],
+  "returnType": "list",
+  "inputType": "tree",
+  "template": "def inorderTraversal(root):\n    pass",
+  "reference": "def inorderTraversal(root):\n    res = []\n    def dfs(n):\n        if not n: return\n        dfs(n.left); res.append(n.val); dfs(n.right)\n    dfs(root)\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gen_tree_arr(maxn):\n    # 生成一棵随机二叉树的层序数组（合法：None 节点的子节点也是 None）\n    n = random.randint(0, maxn)\n    if n == 0: return []\n    vals = [random.randint(-20, 20) for _ in range(n)]\n    arr = [vals[0]]\n    queue = [0]  # 待分配子节点的值索引\n    vi = 1\n    while vi < len(vals):\n        if not queue: break\n        idx = queue.pop(0)\n        # 左子\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n        # 右子\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n    return arr\ndef gen():\n    next(_gen_counter)\n    return [_gen_tree_arr(10)]\n",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          null,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 94,
+  "leetcodeCn": "https://leetcode.cn/problems/binary-tree-inorder-traversal/",
+  "leetcodeCom": "https://leetcode.com/problems/binary-tree-inorder-traversal/"
+}

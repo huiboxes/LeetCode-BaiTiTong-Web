@@ -106,7 +106,22 @@ def _make_tree(vals):
     return root
 
 def _serialize(x):
-    return x
+    if x is None:
+        return []
+    if not isinstance(x, TreeNode):
+        return x
+    from collections import deque
+    res = []
+    q = deque([x])
+    while q:
+        n = q.popleft()
+        if n is None:
+            res.append(None); continue
+        res.append(n.val)
+        q.append(n.left); q.append(n.right)
+    while res and res[-1] is None:
+        res.pop()
+    return res
 `;
   }
   return `def _serialize(x):

@@ -1,0 +1,47 @@
+{
+  "slug": "binary-tree-maximum-path-sum",
+  "title": "二叉树中的最大路径和",
+  "difficulty": "Hard",
+  "topic": "二叉树",
+  "signature": "def maxPathSum(root):",
+  "functionName": "maxPathSum",
+  "paramTypes": [
+    "tree"
+  ],
+  "returnType": "int",
+  "inputType": "tree",
+  "template": "def maxPathSum(root):\n    pass",
+  "reference": "def maxPathSum(root):\n    ans = -float('inf')\n    def gain(n):\n        nonlocal ans\n        if not n: return 0\n        l = max(gain(n.left), 0)\n        r = max(gain(n.right), 0)\n        ans = max(ans, n.val + l + r)\n        return n.val + max(l, r)\n    gain(root)\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gen_tree_arr(maxn):\n    # 生成一棵随机二叉树的层序数组（合法：None 节点的子节点也是 None）\n    n = random.randint(0, maxn)\n    if n == 0: return []\n    vals = [random.randint(-20, 20) for _ in range(n)]\n    arr = [vals[0]]\n    queue = [0]  # 待分配子节点的值索引\n    vi = 1\n    while vi < len(vals):\n        if not queue: break\n        idx = queue.pop(0)\n        # 左子\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n        # 右子\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n    return arr\ndef gen():\n    next(_gen_counter)\n    return [_gen_tree_arr(10)]\n",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "args": [
+        [
+          -10,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      ],
+      "expected": 42
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 124,
+  "leetcodeCn": "https://leetcode.cn/problems/binary-tree-maximum-path-sum/",
+  "leetcodeCom": "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+}
