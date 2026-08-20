@@ -1,0 +1,47 @@
+{
+  "slug": "find-the-duplicate-number",
+  "title": "寻找重复数",
+  "difficulty": "Medium",
+  "topic": "技巧",
+  "signature": "def findDuplicate(nums):",
+  "functionName": "findDuplicate",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def findDuplicate(nums):\n    pass",
+  "reference": "def findDuplicate(nums):\n    slow = fast = nums[0]\n    while True:\n        slow = nums[slow]\n        fast = nums[nums[fast]]\n        if slow == fast: break\n    slow = nums[0]\n    while slow != fast:\n        slow = nums[slow]\n        fast = nums[fast]\n    return slow",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 2\n    # 1..n-1 各一个 + 一个重复值在 1..n-1\n    nums = list(range(1, n))\n    nums.append(random.randint(1, n - 1))\n    random.shuffle(nums)\n    return [nums]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          3,
+          4,
+          2,
+          2
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          3,
+          1,
+          3,
+          4,
+          2
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 287,
+  "leetcodeCn": "https://leetcode.cn/problems/find-the-duplicate-number/",
+  "leetcodeCom": "https://leetcode.com/problems/find-the-duplicate-number/"
+}

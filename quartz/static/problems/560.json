@@ -1,0 +1,46 @@
+{
+  "slug": "subarray-sum-equals-k",
+  "title": "和为K的子数组",
+  "difficulty": "Medium",
+  "topic": "数组",
+  "signature": "def subarraySum(nums, k):",
+  "functionName": "subarraySum",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def subarraySum(nums, k):\n    pass",
+  "reference": "def subarraySum(nums, k):\n    from collections import defaultdict\n    prefix = defaultdict(int)\n    prefix[0] = 1\n    cur = ans = 0\n    for x in nums:\n        cur += x\n        ans += prefix[cur - k]\n        prefix[cur] += 1\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(-10, 10) for _ in range(n)], random.randint(-10, 10)]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          1,
+          1
+        ],
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 560,
+  "leetcodeCn": "https://leetcode.cn/problems/subarray-sum-equals-k/",
+  "leetcodeCom": "https://leetcode.com/problems/subarray-sum-equals-k/"
+}

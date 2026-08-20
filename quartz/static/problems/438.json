@@ -1,0 +1,45 @@
+{
+  "slug": "find-all-anagrams-in-a-string",
+  "title": "找到字符串中所有字母异位词",
+  "difficulty": "Medium",
+  "topic": "双指针与滑动窗口",
+  "signature": "def findAnagrams(s, p):",
+  "functionName": "findAnagrams",
+  "paramTypes": [
+    "str",
+    "str"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def findAnagrams(s, p):\n    pass",
+  "reference": "def findAnagrams(s, p):\n    from collections import Counter\n    need = Counter(p)\n    window = Counter()\n    res = []\n    for i, c in enumerate(s):\n        window[c] += 1\n        if i >= len(p):\n            left = s[i - len(p)]\n            if window[left] == 1: del window[left]\n            else: window[left] -= 1\n        if window == need: res.append(i - len(p) + 1)\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    m = next(_gen_counter) % min(n, 10) + 1\n    s = ''.join(random.choice('abc') for _ in range(n))\n    p = ''.join(random.choice('abc') for _ in range(m))\n    return [s, p]",
+  "fixedCases": [
+    {
+      "args": [
+        "cbaebabacd",
+        "abc"
+      ],
+      "expected": [
+        0,
+        6
+      ]
+    },
+    {
+      "args": [
+        "abab",
+        "ab"
+      ],
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 438,
+  "leetcodeCn": "https://leetcode.cn/problems/find-all-anagrams-in-a-string/",
+  "leetcodeCom": "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
+}

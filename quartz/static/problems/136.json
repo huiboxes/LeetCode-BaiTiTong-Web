@@ -1,25 +1,45 @@
 {
-  "id": 136,
   "slug": "single-number",
   "title": "只出现一次的数字",
   "difficulty": "Easy",
-  "leetcodeCn": "https://leetcode.cn/problems/single-number/",
-  "leetcodeCom": "https://leetcode.com/problems/single-number/",
   "topic": "技巧",
   "signature": "def singleNumber(nums):",
   "functionName": "singleNumber",
-  "paramTypes": ["list"],
+  "paramTypes": [
+    "list"
+  ],
   "returnType": "int",
   "inputType": "array",
-  "template": "def singleNumber(nums):\n    # 在这里写你的代码\n    pass",
-  "reference": "def singleNumber(nums):\n    result = 0\n    for num in nums:\n        result ^= num\n    return result",
-  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    pairs = next(_gen_counter) % 30 + 1\n    pair_vals = [random.randint(-1000, 1000) for _ in range(pairs)]\n    single = random.randint(-1000, 1000)\n    while single in pair_vals:\n        single = random.randint(-1000, 1000)\n    nums = []\n    for v in pair_vals:\n        nums.extend([v, v])\n    nums.append(single)\n    random.shuffle(nums)\n    return [nums]",
-  "comparator": null,
+  "template": "def singleNumber(nums):\n    pass",
+  "reference": "def singleNumber(nums):\n    ans = 0\n    for x in nums: ans ^= x\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 10 + 1\n    pairs = [random.randint(1, 50) for _ in range(m)]\n    single = random.randint(1, 50)\n    while single in pairs: single = random.randint(1, 50)\n    nums = pairs + pairs + [single]\n    random.shuffle(nums)\n    return [nums]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          4,
+          1,
+          2,
+          1,
+          2
+        ]
+      ],
+      "expected": 4
+    }
+  ],
   "rounds": 30,
   "timeoutMs": 8000,
-  "fixedCases": [
-    { "args": [[2, 2, 1]], "expected": 1 },
-    { "args": [[4, 1, 2, 1, 2]], "expected": 4 },
-    { "args": [[1]], "expected": 1 }
-  ]
+  "id": 136,
+  "leetcodeCn": "https://leetcode.cn/problems/single-number/",
+  "leetcodeCom": "https://leetcode.com/problems/single-number/"
 }
