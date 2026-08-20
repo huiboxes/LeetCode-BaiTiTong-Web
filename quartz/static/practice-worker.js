@@ -193,8 +193,9 @@ self.onmessage = async (e) => {
         let pass;
         if (problem.comparator) {
           const expPy = JSON.stringify(tc.expected);
+          const gotPy = JSON.stringify(got);
           pass = pyodide.runPython(
-            `import json as _j; _cmp(_j.loads(${JSON.stringify(out)}), _j.loads(${JSON.stringify(expPy)}))`
+            `import json as _j; _cmp(_j.loads(${JSON.stringify(gotPy)}), _j.loads(${JSON.stringify(expPy)}))`
           );
         } else {
           pass = deepEqual(got, tc.expected);

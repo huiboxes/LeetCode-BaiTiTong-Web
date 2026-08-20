@@ -22,4 +22,7 @@ title: 力扣百题通
 
 ## 进度
 
-你的做题进度自动保存在浏览器本地，换设备需手动同步。
+你的做题进度自动保存在浏览器本地。去 <a href="/static/dashboard/">学习看板</a> 查看通过率、薄弱题型诊断，并导出/导入进度备份。
+
+<div id="lc100-home-progress"></div>
+<noscript><p>开启 JavaScript 可在此看到你的实时做题进度。</p></noscript>

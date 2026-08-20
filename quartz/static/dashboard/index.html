@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>力扣百题通 · 学习看板</title>
+<style>
+  :root {
+    --bg: #faf8f8;
+    --fg: #2b2b2b;
+    --accent: #284b63;
+    --pass: #2e7d32;
+    --fail: #c62828;
+    --warn: #ef6c00;
+    --border: #e5e5e5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Source Sans Pro", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  header a { color: #fff; text-decoration: none; opacity: 0.85; }
+  header a:hover { opacity: 1; }
+  header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+  .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.2rem; align-items: center; }
+  button {
+    padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+    font-size: 0.88rem; font-weight: 500; background: #fff; color: var(--fg);
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:hover { opacity: 0.9; }
+  .section { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; margin-bottom: 1.2rem; }
+  .section h2 { margin: 0 0 1rem 0; font-size: 1.05rem; color: var(--accent); }
+  /* 总览数字卡 */
+  .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  @media (max-width: 700px) { .overview { grid-template-columns: repeat(2, 1fr); } }
+  .stat { text-align: center; padding: 1rem 0.5rem; background: #fafafa; border-radius: 6px; }
+  .stat .num { font-size: 1.8rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .stat .num.fail { color: var(--fail); }
+  .stat .label { font-size: 0.8rem; color: #777; margin-top: 0.2rem; }
+  /* 题型分布条 */
+  .topic-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 0.8rem; align-items: center; margin: 0.45rem 0; font-size: 0.88rem; }
+  .topic-row .name { text-align: right; }
+  .topic-row .bar-wrap { background: #eee; border-radius: 4px; height: 18px; overflow: hidden; }
+  .topic-row .bar { height: 100%; background: var(--pass); transition: width 0.3s; }
+  .topic-row .bar.weak { background: var(--warn); }
+  .topic-row .bar.veryweak { background: var(--fail); }
+  .topic-row .pct { font-size: 0.8rem; color: #555; }
+  /* 难度分布 */
+  .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .diff-card { padding: 1rem; border-radius: 6px; text-align: center; }
+  .diff-card .dname { font-size: 0.85rem; margin-bottom: 0.3rem; }
+  .diff-card .dnum { font-size: 1.5rem; font-weight: 700; }
+  .diff-card.easy { background: #e8f5e9; color: var(--pass); }
+  .diff-card.medium { background: #fff3e0; color: var(--warn); }
+  .diff-card.hard { background: #ffebee; color: var(--fail); }
+  /* 薄弱点 */
+  .weak-list { list-style: none; padding: 0; margin: 0; }
+  .weak-list li { padding: 0.7rem 0.9rem; border-left: 3px solid var(--fail); background: #fafafa; border-radius: 0 6px 6px 0; margin: 0.5rem 0; font-size: 0.88rem; }
+  .weak-list li .wtitle { font-weight: 600; color: var(--fail); }
+  .weak-list li .wdetail { color: #555; font-size: 0.82rem; margin-top: 0.2rem; }
+  .weak-list li a { color: var(--accent); }
+  .empty { color: #999; font-size: 0.9rem; padding: 0.5rem 0; }
+  /* 最近记录 */
+  .recent { font-size: 0.85rem; }
+  .recent table { width: 100%; border-collapse: collapse; }
+  .recent th, .recent td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #f0f0f0; }
+  .recent th { color: #777; font-weight: 600; font-size: 0.8rem; }
+  .recent a { color: var(--accent); text-decoration: none; }
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.72rem; }
+  .badge.ac { background: #e8f5e9; color: var(--pass); }
+  .badge.wa { background: #ffebee; color: var(--fail); }
+  .hint { font-size: 0.82rem; color: #888; margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>力扣百题通 · 学习看板</h1>
+  <a href="/">← 返回首页</a>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <button class="primary" id="export-btn">导出进度</button>
+    <button id="import-btn">导入进度</button>
+    <input type="file" id="import-file" accept="application/json" style="display:none" />
+    <button id="refresh-btn">刷新</button>
+    <span class="hint" id="status-hint"></span>
+  </div>
+
+  <div class="section">
+    <h2>总体进度</h2>
+    <div class="overview" id="overview"></div>
+  </div>
+
+  <div class="section">
+    <h2>按难度分布</h2>
+    <div class="diff-grid" id="diff-grid"></div>
+  </div>
+
+  <div class="section">
+    <h2>按题型通过率</h2>
+    <div id="topic-bars"></div>
+    <p class="hint">绿色=掌握良好，橙色=待加强，红色=薄弱题型（结合通过率与错误次数综合判定）。</p>
+  </div>
+
+  <div class="section">
+    <h2>薄弱题型诊断</h2>
+    <div id="weak-area"></div>
+  </div>
+
+  <div class="section">
+    <h2>最近做题记录</h2>
+    <div class="recent" id="recent"></div>
+  </div>
+</div>
+
+<script>
+const PROBLEMS_URL = "/static/problems/index.json";
+let INDEX = { problems: [] };
+
+// ===== localStorage 读取 =====
+function loadProgress(id) {
+  try { return JSON.parse(localStorage.getItem(`lc100:progress:${id}`) || "null"); } catch { return null; }
+}
+function loadAttempts(id) {
+  try { return JSON.parse(localStorage.getItem(`lc100:attempts:${id}`) || "null"); } catch { return null; }
+}
+
+// ===== 数据聚合 =====
+function gatherAll() {
+  const probs = INDEX.problems || [];
+  const rows = probs.map((p) => {
+    const prog = loadProgress(p.id);
+    const att = loadAttempts(p.id);
+    return {
+      ...p,
+      ac: !!(prog && prog.ac),
+      lastTs: prog ? prog.ts : 0,
+      attempts: att ? att.attempts : 0,
+      errors: att ? (att.errors || {}) : {}, // {WA:n, RE:n, CE:n}
+    };
+  });
+  return rows;
+}
+
+// ===== 渲染：总览 =====
+function renderOverview(rows) {
+  const total = rows.length;
+  const ac = rows.filter((r) => r.ac).length;
+  const attempted = rows.filter((r) => r.attempts > 0).length;
+  const rate = total ? Math.round((ac / total) * 100) : 0;
+  const el = document.getElementById("overview");
+  el.innerHTML = `
+    <div class="stat"><div class="num">${ac}/${total}</div><div class="label">已通过</div></div>
+    <div class="stat"><div class="num">${rate}%</div><div class="label">总通过率</div></div>
+    <div class="stat"><div class="num">${attempted}</div><div class="label">尝试过</div></div>
+    <div class="stat"><div class="num fail">${total - ac}</div><div class="label">未通过</div></div>
+  `;
+}
+
+// ===== 渲染：难度分布 =====
+function renderDiff(rows) {
+  const diffs = ["Easy", "Medium", "Hard"];
+  const cn = { Easy: "简单", Medium: "中等", Hard: "困难" };
+  const el = document.getElementById("diff-grid");
+  el.innerHTML = diffs.map((d) => {
+    const subset = rows.filter((r) => r.difficulty === d);
+    const ac = subset.filter((r) => r.ac).length;
+    return `<div class="diff-card ${d.toLowerCase()}">
+      <div class="dname">${cn[d]}</div>
+      <div class="dnum">${ac}/${subset.length}</div>
+    </div>`;
+  }).join("");
+}
+
+// ===== 渲染：题型通过率条 =====
+function renderTopics(rows) {
+  // 按题型聚合
+  const byTopic = {};
+  for (const r of rows) {
+    if (!byTopic[r.topic]) byTopic[r.topic] = { total: 0, ac: 0, attempts: 0, waCount: 0, ids: [] };
+    const t = byTopic[r.topic];
+    t.total++;
+    if (r.ac) t.ac++;
+    t.attempts += r.attempts;
+    const wa = (r.errors.WA || 0) + (r.errors.RE || 0) + (r.errors.CE || 0);
+    t.waCount += wa;
+    t.ids.push(r.id);
+  }
+  const el = document.getElementById("topic-bars");
+  const topics = Object.keys(byTopic).sort((a, b) => byTopic[b].total - byTopic[a].total);
+  el.innerHTML = topics.map((t) => {
+    const d = byTopic[t];
+    const rate = d.total ? Math.round((d.ac / d.total) * 100) : 0;
+    let cls = "";
+    if (d.ac > 0 && rate < 50) cls = "veryweak";
+    else if (d.ac > 0 && rate < 80) cls = "weak";
+    return `<div class="topic-row">
+      <span class="name">${t}</span>
+      <div class="bar-wrap"><div class="bar ${cls}" style="width:${rate}%"></div></div>
+      <span class="pct">${d.ac}/${d.total} · ${rate}%</span>
+    </div>`;
+  }).join("");
+  return byTopic; // 供薄弱点诊断用
+}
+
+// ===== 渲染：薄弱题型诊断 =====
+function renderWeak(byTopic, rows) {
+  const el = document.getElementById("weak-area");
+  // 薄弱分 = 通过率低 + 错误次数多 + 尝试过但没全过
+  const scored = Object.entries(byTopic).map(([t, d]) => {
+    const rate = d.total ? d.ac / d.total : 0;
+    const attemptedNotAc = d.attempts > 0 && d.ac < d.total;
+    // 薄弱分：通过率越低、错误越多，分越高
+    const score = (1 - rate) * 60 + Math.min(d.waCount, 20) * 2;
+    return { topic: t, ...d, rate, score, attemptedNotAc };
+  }).filter((x) => x.attemptedNotAc || x.waCount > 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (scored.length === 0) {
+    el.innerHTML = `<p class="empty">还没有足够的做题数据来诊断薄弱点。多刷几题、记录会自动累积。也可以先从「动态规划」「二叉树」「链表」这三个高频题型开始。</p>`;
+    return;
+  }
+  const top = scored.slice(0, 3);
+  el.innerHTML = `<ul class="weak-list">` + top.map((w) => {
+    const ratePct = Math.round(w.rate * 100);
+    const note = topicToNote(w.topic);
+    return `<li>
+      <div class="wtitle">${w.topic}</div>
+      <div class="wdetail">通过率 ${w.ac}/${w.total}（${ratePct}%），累计错误 ${w.waCount} 次、尝试 ${w.attempts} 次。
+        建议复习 ${note}，把模板和套路吃透再回来刷。
+      </div>
+    </li>`;
+  }).join("") + `</ul>`;
+}
+
+// 题型 → 专题总结文件名映射（与 content/wiki/专题总结/ 对应）
+const TOPIC_NOTE_MAP = {
+  "哈希表": "01-哈希表",
+  "双指针与滑动窗口": "02-双指针与滑动窗口",
+  "数组": "03-数组与矩阵",
+  "矩阵": "03-数组与矩阵",
+  "链表": "04-链表",
+  "二叉树": "05-二叉树",
+  "栈与堆": "06-栈与堆",
+  "图论": "07-图论",
+  "回溯算法": "08-回溯算法",
+  "二分查找": "09-二分查找",
+  "动态规划": "10-动态规划",
+  "贪心": "11-贪心算法",
+  "技巧": "12-技巧专题",
+};
+function topicToNote(topic) {
+  const slug = TOPIC_NOTE_MAP[topic] || "index";
+  return `<a href="/wiki/专题总结/${slug}">《${topic}》专题总结</a>`;
+}
+
+// ===== 渲染：最近记录 =====
+function renderRecent(rows) {
+  const el = document.getElementById("recent");
+  const done = rows.filter((r) => r.attempts > 0 || r.ac)
+    .sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0))
+    .slice(0, 15);
+  if (done.length === 0) {
+    el.innerHTML = `<p class="empty">还没有做题记录。去 <a href="/wiki/题目详解/">题目详解</a> 挑一题开始吧。</p>`;
+    return;
+  }
+  el.innerHTML = `<table>
+    <thead><tr><th>题号</th><th>标题</th><th>题型</th><th>难度</th><th>尝试</th><th>状态</th><th>最近</th></tr></thead>
+    <tbody>
+    ${done.map((r) => {
+      const status = r.ac ? `<span class="badge ac">通过</span>` : `<span class="badge wa">未通过</span>`;
+      const when = r.lastTs ? new Date(r.lastTs).toLocaleDateString("zh-CN") : "—";
+      return `<tr>
+        <td>${r.id}</td>
+        <td><a href="/static/practice/?id=${r.id}">${r.title}</a></td>
+        <td>${r.topic}</td>
+        <td>${r.difficulty}</td>
+        <td>${r.attempts}</td>
+        <td>${status}</td>
+        <td>${when}</td>
+      </tr>`;
+    }).join("")}
+    </tbody></table>`;
+}
+
+// ===== 导出 / 导入 =====
+function exportData() {
+  const probs = INDEX.problems || [];
+  const data = { exportedAt: Date.now(), version: 1, progress: {}, attempts: {}, code: {} };
+  for (const p of probs) {
+    const prog = localStorage.getItem(`lc100:progress:${p.id}`);
+    const att = localStorage.getItem(`lc100:attempts:${p.id}`);
+    const code = localStorage.getItem(`lc100:code:${p.id}`);
+    if (prog) data.progress[p.id] = JSON.parse(prog);
+    if (att) data.attempts[p.id] = JSON.parse(att);
+    if (code) data.code[p.id] = code;
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lc100-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  setStatus("已导出进度文件");
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      let n = 0;
+      if (data.progress) for (const [id, v] of Object.entries(data.progress)) {
+        localStorage.setItem(`lc100:progress:${id}`, JSON.stringify(v)); n++;
+      }
+      if (data.attempts) for (const [id, v] of Object.entries(data.attempts)) {
+        localStorage.setItem(`lc100:attempts:${id}`, JSON.stringify(v));
+      }
+      if (data.code) for (const [id, v] of Object.entries(data.code)) {
+        localStorage.setItem(`lc100:code:${id}`, v);
+      }
+      setStatus(`已导入 ${n} 题进度，刷新中…`);
+      renderAll();
+    } catch (e) {
+      setStatus("导入失败：文件格式不对");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function setStatus(msg) {
+  document.getElementById("status-hint").textContent = msg;
+}
+
+// ===== 主渲染 =====
+function renderAll() {
+  const rows = gatherAll();
+  renderOverview(rows);
+  renderDiff(rows);
+  const byTopic = renderTopics(rows);
+  renderWeak(byTopic, rows);
+  renderRecent(rows);
+}
+
+async function init() {
+  try {
+    const r = await fetch(PROBLEMS_URL);
+    if (r.ok) INDEX = await r.json();
+  } catch {}
+  renderAll();
+  document.getElementById("export-btn").addEventListener("click", exportData);
+  document.getElementById("import-btn").addEventListener("click", () => document.getElementById("import-file").click());
+  document.getElementById("import-file").addEventListener("change", (e) => {
+    if (e.target.files[0]) importData(e.target.files[0]);
+  });
+  document.getElementById("refresh-btn").addEventListener("click", renderAll);
+}
+
+init();
+</script>
+</body>
+</html>

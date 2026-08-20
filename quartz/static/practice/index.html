@@ -200,6 +200,27 @@ function getProblemId() {
 
 function progressKey(id) { return `lc100:progress:${id}`; }
 function codeKey(id) { return `lc100:code:${id}`; }
+function attemptsKey(id) { return `lc100:attempts:${id}`; }
+
+// 题型级薄弱点追踪：每次判题结束记录尝试次数 + 错误类型计数
+// 存储结构：{ attempts: n, errors: {WA:n, RE:n, CE:n}, firstWATs: ts, lastTs: ts }
+function recordAttempt(id, judgeResult) {
+  const key = attemptsKey(id);
+  let rec;
+  try { rec = JSON.parse(localStorage.getItem(key) || "null"); } catch { rec = null; }
+  if (!rec) rec = { attempts: 0, errors: {}, firstWATs: 0, lastTs: 0 };
+  rec.attempts = (rec.attempts || 0) + 1;
+  rec.errors = rec.errors || {};
+  // 统计本次判题里的错误类型（WA/RE/CE）
+  const results = (judgeResult && judgeResult.results) || [];
+  for (const r of results) {
+    if (r.status === "pass") continue;
+    rec.errors[r.status] = (rec.errors[r.status] || 0) + 1;
+    if (!rec.firstWATs) rec.firstWATs = Date.now();
+  }
+  rec.lastTs = Date.now();
+  localStorage.setItem(key, JSON.stringify(rec));
+}
 
 function loadProgress(id) {
   try { return JSON.parse(localStorage.getItem(progressKey(id)) || "null"); } catch { return null; }
@@ -358,6 +379,8 @@ function renderResult(m) {
   const area = document.getElementById("result-area");
   const ac = m.allPass;
   lastJudgeSummary = summarizeJudge(m);
+  // 记录本次尝试（用于薄弱点追踪；AC 也记，便于算尝试次数）
+  recordAttempt(getProblemId(), m);
   let html = `<div class="verdict ${ac ? "AC" : "FAIL"}">${ac ? "✓ 通过" : "✗ 未通过"}</div>`;
   // 状态码 → 中文
   const statusLabel = { pass: "通过", WA: "答案错误", RE: "运行出错", CE: "代码有误", skip: "已跳过" };

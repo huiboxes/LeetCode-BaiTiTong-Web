@@ -54,6 +54,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 首页进度卡片：读 localStorage 在首页渲染迷你看板（仅在首页有挂载点时生效）
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/home-progress.js",
+    spaPreserve: true,
+  })
+
   return staticResources
 }
 
