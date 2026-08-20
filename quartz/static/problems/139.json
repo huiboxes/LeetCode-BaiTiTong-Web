@@ -1,0 +1,57 @@
+{
+  "slug": "word-break",
+  "title": "单词拆分",
+  "difficulty": "Medium",
+  "topic": "动态规划",
+  "signature": "def wordBreak(s, wordDict):",
+  "functionName": "wordBreak",
+  "paramTypes": [
+    "str",
+    "list"
+  ],
+  "returnType": "bool",
+  "inputType": "array",
+  "template": "def wordBreak(s, wordDict):\n    pass",
+  "reference": "def wordBreak(s, wordDict):\n    ws = set(wordDict)\n    dp = [True] + [False] * len(s)\n    for i in range(1, len(s)+1):\n        for j in range(i):\n            if dp[j] and s[j:i] in ws: dp[i]=True; break\n    return dp[-1]",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    s = ''.join(random.choice('abc') for _ in range(n))\n    wd = [''.join(random.choice('abc') for _ in range(random.randint(1,3))) for _ in range(random.randint(1,6))]\n    return [s, wd]",
+  "fixedCases": [
+    {
+      "args": [
+        "leetcode",
+        [
+          "leet",
+          "code"
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "applepenapple",
+        [
+          "apple",
+          "pen"
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "catsandog",
+        [
+          "cats",
+          "dog",
+          "sand",
+          "and",
+          "cat"
+        ]
+      ],
+      "expected": false
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 139,
+  "leetcodeCn": "https://leetcode.cn/problems/word-break/",
+  "leetcodeCom": "https://leetcode.com/problems/word-break/"
+}

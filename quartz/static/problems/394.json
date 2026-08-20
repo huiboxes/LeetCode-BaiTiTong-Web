@@ -1,0 +1,41 @@
+{
+  "slug": "decode-string",
+  "title": "字符串解码",
+  "difficulty": "Medium",
+  "topic": "栈与堆",
+  "signature": "def decodeString(s):",
+  "functionName": "decodeString",
+  "paramTypes": [
+    "str"
+  ],
+  "returnType": "str",
+  "inputType": "array",
+  "template": "def decodeString(s):\n    pass",
+  "reference": "def decodeString(s):\n    stack = []\n    cur = ''\n    num = 0\n    for c in s:\n        if c.isdigit(): num = num * 10 + int(c)\n        elif c == '[':\n            stack.append((cur, num)); cur = ''; num = 0\n        elif c == ']':\n            prev, k = stack.pop(); cur = prev + cur * k\n        else: cur += c\n    return cur",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gs(d=0):\n    if d>3 or random.random()<0.5: return ''.join(random.choice('abc') for _ in range(random.randint(1,4)))\n    return str(random.randint(1,5))+'['+_gs(d+1)+']'\ndef gen():\n    next(_gen_counter)\n    return [_gs()]",
+  "fixedCases": [
+    {
+      "args": [
+        "3[a]2[bc]"
+      ],
+      "expected": "aaabcbc"
+    },
+    {
+      "args": [
+        "3[a2[c]]"
+      ],
+      "expected": "accaccacc"
+    },
+    {
+      "args": [
+        "2[abc]3[cd]ef"
+      ],
+      "expected": "abcabccdcdcdef"
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 394,
+  "leetcodeCn": "https://leetcode.cn/problems/decode-string/",
+  "leetcodeCom": "https://leetcode.com/problems/decode-string/"
+}

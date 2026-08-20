@@ -1,0 +1,46 @@
+{
+  "slug": "house-robber",
+  "title": "打家劫舍",
+  "difficulty": "Medium",
+  "topic": "动态规划",
+  "signature": "def rob(nums):",
+  "functionName": "rob",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def rob(nums):\n    pass",
+  "reference": "def rob(nums):\n    prev = cur = 0\n    for x in nums: prev, cur = cur, max(cur, prev + x)\n    return cur",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 100) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          1
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          2,
+          7,
+          9,
+          3,
+          1
+        ]
+      ],
+      "expected": 12
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 198,
+  "leetcodeCn": "https://leetcode.cn/problems/house-robber/",
+  "leetcodeCom": "https://leetcode.com/problems/house-robber/"
+}

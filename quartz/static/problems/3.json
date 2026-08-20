@@ -1,0 +1,41 @@
+{
+  "slug": "longest-substring-without-repeating-characters",
+  "title": "无重复字符的最长子串",
+  "difficulty": "Medium",
+  "topic": "双指针与滑动窗口",
+  "signature": "def lengthOfLongestSubstring(s):",
+  "functionName": "lengthOfLongestSubstring",
+  "paramTypes": [
+    "str"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def lengthOfLongestSubstring(s):\n    pass",
+  "reference": "def lengthOfLongestSubstring(s):\n    seen={}; l=ans=0\n    for r,c in enumerate(s):\n        if c in seen and seen[c]>=l: l=seen[c]+1\n        seen[c]=r; ans=max(ans, r-l+1)\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    return [''.join(random.choice('abcd') for _ in range(n))]",
+  "fixedCases": [
+    {
+      "args": [
+        "abcabcbb"
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        "bbbbb"
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        "pwwkew"
+      ],
+      "expected": 3
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 3,
+  "leetcodeCn": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/",
+  "leetcodeCom": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+}

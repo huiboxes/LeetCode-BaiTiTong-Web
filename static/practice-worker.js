@@ -163,7 +163,16 @@ self.onmessage = async (e) => {
         );
         const got = JSON.parse(out);
         // 深度比较（避免 json.dumps 空格差异导致的字符串误判）
-        const pass = deepEqual(got, tc.expected);
+        // 有 comparator 时（答案不唯一题）用 comparator 比较，否则精确比较
+        let pass;
+        if (problem.comparator) {
+          const expPy = JSON.stringify(tc.expected);
+          pass = pyodide.runPython(
+            `import json as _j; _cmp(_j.loads(${JSON.stringify(out)}), _j.loads(${JSON.stringify(expPy)}))`
+          );
+        } else {
+          pass = deepEqual(got, tc.expected);
+        }
         results.push({
           label: "示例测试",
           status: pass ? "pass" : "WA",

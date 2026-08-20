@@ -1,0 +1,53 @@
+{
+  "slug": "valid-parentheses",
+  "title": "有效的括号",
+  "difficulty": "Easy",
+  "topic": "栈与堆",
+  "signature": "def isValid(s):",
+  "functionName": "isValid",
+  "paramTypes": [
+    "str"
+  ],
+  "returnType": "bool",
+  "inputType": "array",
+  "template": "def isValid(s):\n    pass",
+  "reference": "def isValid(s):\n    pair = {')':'(', ']':'[', '}':'{'}\n    stack = []\n    for c in s:\n        if c in pair:\n            if not stack or stack[-1] != pair[c]: return False\n            stack.pop()\n        else: stack.append(c)\n    return not stack",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20\n    return [''.join(random.choice('()[]{}') for _ in range(n))]",
+  "fixedCases": [
+    {
+      "args": [
+        "()"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "()[]{}"
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        "(]"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "([)]"
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        "{[]}"
+      ],
+      "expected": true
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 20,
+  "leetcodeCn": "https://leetcode.cn/problems/valid-parentheses/",
+  "leetcodeCom": "https://leetcode.com/problems/valid-parentheses/"
+}
