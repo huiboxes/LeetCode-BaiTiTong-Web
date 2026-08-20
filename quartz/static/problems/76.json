@@ -1,0 +1,46 @@
+{
+  "slug": "minimum-window-substring",
+  "title": "最小覆盖子串",
+  "difficulty": "Hard",
+  "topic": "双指针与滑动窗口",
+  "signature": "def minWindow(s, t):",
+  "functionName": "minWindow",
+  "paramTypes": [
+    "str",
+    "str"
+  ],
+  "returnType": "str",
+  "inputType": "array",
+  "template": "def minWindow(s, t):\n    pass",
+  "reference": "def minWindow(s, t):\n    from collections import Counter\n    need = Counter(t); miss = len(t)\n    l = 0; ans = ''\n    for r, c in enumerate(s):\n        if need[c] > 0: miss -= 1\n        need[c] -= 1\n        while miss == 0:\n            if not ans or r - l + 1 < len(ans): ans = s[l:r+1]\n            need[s[l]] += 1\n            if need[s[l]] > 0: miss += 1\n            l += 1\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    s = ''.join(random.choice('abc') for _ in range(n))\n    t = ''.join(random.choice('abc') for _ in range(random.randint(1, min(3,n))))\n    return [s, t]",
+  "comparator": "def cmp(a, b):\n    if a == b: return True\n    if not a or not b: return a == b\n    return len(a) == len(b)",
+  "fixedCases": [
+    {
+      "args": [
+        "ADOBECODEBANC",
+        "ABC"
+      ],
+      "expected": "BANC"
+    },
+    {
+      "args": [
+        "a",
+        "a"
+      ],
+      "expected": "a"
+    },
+    {
+      "args": [
+        "a",
+        "aa"
+      ],
+      "expected": ""
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 76,
+  "leetcodeCn": "https://leetcode.cn/problems/minimum-window-substring/",
+  "leetcodeCom": "https://leetcode.com/problems/minimum-window-substring/"
+}

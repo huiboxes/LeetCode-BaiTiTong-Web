@@ -1,0 +1,56 @@
+{
+  "slug": "first-missing-positive",
+  "title": "缺失的第一个正数",
+  "difficulty": "Hard",
+  "topic": "数组",
+  "signature": "def firstMissingPositive(nums):",
+  "functionName": "firstMissingPositive",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def firstMissingPositive(nums):\n    pass",
+  "reference": "def firstMissingPositive(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i]-1] != nums[i]:\n            nums[nums[i]-1], nums[i] = nums[i], nums[nums[i]-1]\n    for i in range(n):\n        if nums[i] != i + 1: return i + 1\n    return n + 1",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    return [[random.randint(-5, 15) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          3,
+          4,
+          -1,
+          1
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          7,
+          8,
+          9,
+          11,
+          12
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 41,
+  "leetcodeCn": "https://leetcode.cn/problems/first-missing-positive/",
+  "leetcodeCom": "https://leetcode.com/problems/first-missing-positive/"
+}

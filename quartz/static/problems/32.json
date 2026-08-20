@@ -1,0 +1,41 @@
+{
+  "slug": "longest-valid-parentheses",
+  "title": "最长有效括号",
+  "difficulty": "Hard",
+  "topic": "动态规划",
+  "signature": "def longestValidParentheses(s):",
+  "functionName": "longestValidParentheses",
+  "paramTypes": [
+    "str"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def longestValidParentheses(s):\n    pass",
+  "reference": "def longestValidParentheses(s):\n    stack = [-1]; ans = 0\n    for i, c in enumerate(s):\n        if c == '(': stack.append(i)\n        else:\n            stack.pop()\n            if not stack: stack.append(i)\n            else: ans = max(ans, i - stack[-1])\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20\n    return [''.join(random.choice('()') for _ in range(n))]",
+  "fixedCases": [
+    {
+      "args": [
+        "(()"
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        ")()())"
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        ""
+      ],
+      "expected": 0
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 32,
+  "leetcodeCn": "https://leetcode.cn/problems/longest-valid-parentheses/",
+  "leetcodeCom": "https://leetcode.com/problems/longest-valid-parentheses/"
+}

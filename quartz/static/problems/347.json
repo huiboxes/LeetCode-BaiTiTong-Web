@@ -1,0 +1,53 @@
+{
+  "slug": "top-k-frequent-elements",
+  "title": "前K个高频元素",
+  "difficulty": "Medium",
+  "topic": "栈与堆",
+  "signature": "def topKFrequent(nums, k):",
+  "functionName": "topKFrequent",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def topKFrequent(nums, k):\n    pass",
+  "reference": "def topKFrequent(nums, k):\n    from collections import Counter\n    c = Counter(nums)\n    return [x for x, _ in c.most_common(k)]",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    nums = [random.randint(0, 10) for _ in range(n)]\n    uniq = sorted(set(nums), key=lambda x: -nums.count(x))\n    k = random.randint(1, len(uniq))\n    return [nums, k]",
+  "comparator": "def cmp(a, b):\n    return set(a) == set(b)",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        1
+      ],
+      "expected": [
+        1
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 347,
+  "leetcodeCn": "https://leetcode.cn/problems/top-k-frequent-elements/",
+  "leetcodeCom": "https://leetcode.com/problems/top-k-frequent-elements/"
+}
