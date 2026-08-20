@@ -35,10 +35,11 @@
   header a { color: #fff; text-decoration: none; opacity: 0.85; }
   header a:hover { opacity: 1; }
   header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .container { max-width: 1500px; margin: 0 auto; padding: 1.5rem; }
 
-  /* 双栏：左列表 + 右编辑器 */
-  .notes-layout { display: grid; grid-template-columns: 320px 1fr; gap: 1.2rem; min-height: 70vh; }
+  /* 双栏：左列表 + 右编辑器。宽屏给列表 300px，编辑器占余；窄屏堆叠 */
+  .notes-layout { display: grid; grid-template-columns: 300px 1fr; gap: 1.2rem; min-height: 78vh; }
+  @media (max-width: 1100px) { .notes-layout { grid-template-columns: 260px 1fr; } }
   @media (max-width: 820px) { .notes-layout { grid-template-columns: 1fr; } }
 
   /* 左侧列表 */
@@ -61,7 +62,7 @@
   button:hover { opacity: 0.9; }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .note-list { flex: 1; overflow-y: auto; max-height: 70vh; }
+  .note-list { flex: 1; overflow-y: auto; max-height: 78vh; }
   .note-item { padding: 0.7rem 0.9rem; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
   .note-item:hover { background: #f7f9fb; }
   .note-item.active { background: #eef3f7; border-left: 3px solid var(--accent); }
@@ -111,7 +112,7 @@
   .editor-toolbar { display: flex; gap: 0.4rem; padding: 0.4rem 0.8rem; border-bottom: 1px solid var(--border); background: #fafafa; }
   .editor-tab { padding: 0.3rem 0.8rem; font-size: 0.82rem; cursor: pointer; border-radius: 5px; color: #777; font-weight: 500; }
   .editor-tab.active { background: var(--accent); color: #fff; }
-  .editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; min-height: 420px; }
+  .editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; min-height: 560px; }
   .editor-split.single { grid-template-columns: 1fr; }
   .editor-split textarea {
     border: none; outline: none; resize: none;
@@ -586,21 +587,15 @@ function deleteCurrent() {
   if (!currentId) return;
   const note = loadNote(currentId);
   if (!note) return;
-  // 每日预置笔记不真删，只清空内容（保留骨架可重写）
+  const typeName = note.type === "day" ? `Day ${note.dayNo} 笔记` : note.type === "problem" ? `#${note.problemId} 题目笔记` : "这篇笔记";
+  if (!confirm(`删除「${typeName}」？此操作不可撤销。（删除后仍可从「新建笔记」重新用模板创建）`)) return;
+  // 清理关联的 feel 和 done 键
   if (note.type === "day") {
-    if (!confirm("清空这篇每日笔记的内容？（模板骨架会保留，可重新填写）")) return;
-    note.body = DAY_TEMPLATES[note.dayNo] || "";
-    note.feel = null;
-    saveNote(note);
-    const feelKey = `lc100:feel:day:${note.dayNo}`;
-    localStorage.removeItem(feelKey);
-    openNote(currentId);
-    renderList();
-    return;
+    localStorage.removeItem(`lc100:feel:day:${note.dayNo}`);
+    localStorage.removeItem(`lc100:done:day:${note.dayNo}`);
+  } else if (note.type === "problem") {
+    localStorage.removeItem(`lc100:feel:problem:${note.problemId}`);
   }
-  if (!confirm("删除这篇笔记？此操作不可撤销。")) return;
-  // 清理 feel 键
-  if (note.type === "problem") localStorage.removeItem(`lc100:feel:problem:${note.problemId}`);
   deleteNote(currentId);
   currentId = null;
   document.getElementById("editor-area").style.display = "none";
