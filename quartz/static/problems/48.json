@@ -1,0 +1,76 @@
+{
+  "slug": "rotate-image",
+  "title": "旋转图像",
+  "difficulty": "Medium",
+  "topic": "矩阵",
+  "signature": "def rotate(matrix):",
+  "functionName": "rotate",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "None",
+  "inputType": "array",
+  "mutatesInput": true,
+  "template": "def rotate(matrix):\n    pass",
+  "reference": "def rotate(matrix):\n    n = len(matrix)\n    for i in range(n):\n        for j in range(i, n):\n            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]\n    for row in matrix: row.reverse()",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 5 + 1\n    return [[[random.randint(0, 99) for _ in range(n)] for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          7,
+          4,
+          1
+        ],
+        [
+          8,
+          5,
+          2
+        ],
+        [
+          9,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          5
+        ]
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 48,
+  "leetcodeCn": "https://leetcode.cn/problems/rotate-image/",
+  "leetcodeCom": "https://leetcode.com/problems/rotate-image/"
+}

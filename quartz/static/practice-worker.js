@@ -172,11 +172,22 @@ self.onmessage = async (e) => {
     // 3. 固定用例（文档示例，sanity check）
     for (const tc of problem.fixedCases) {
       try {
-        const callArgs = buildCallArgs(tc.args, problem.inputType);
-        const out = pyodide.runPython(
-          `__import__("json").dumps(_serialize(${fn}(${callArgs})))`
-        );
-        const got = JSON.parse(out);
+        let got;
+        if (problem.mutatesInput) {
+          // 原地修改题：函数返回 None，比修改后的第一个参数
+          // 第一个参数用 _arg0 变量传入（引用），调用后序列化 _arg0
+          const arg0Py = toPyLiteral(tc.args[0]);
+          const restArgs = tc.args.slice(1).map(toPyLiteral).join(", ");
+          const callStr = restArgs ? `_arg0, ${restArgs}` : "_arg0";
+          got = JSON.parse(pyodide.runPython(
+            `import json as _j\n_arg0 = ${arg0Py}\n${fn}(${callStr})\n_j.dumps(_serialize(_arg0))`
+          ));
+        } else {
+          const callArgs = buildCallArgs(tc.args, problem.inputType);
+          got = JSON.parse(pyodide.runPython(
+            `__import__("json").dumps(_serialize(${fn}(${callArgs})))`
+          ));
+        }
         // 深度比较（避免 json.dumps 空格差异导致的字符串误判）
         // 有 comparator 时（答案不唯一题）用 comparator 比较，否则精确比较
         let pass;
@@ -230,10 +241,20 @@ self.onmessage = async (e) => {
         // 参考解
         let refOut;
         try {
-          const callArgs = buildCallArgs(args, problem.inputType);
-          refOut = pyodide.runPython(
-            `__import__("json").dumps(_serialize(_ref_${fn}(${callArgs})))`
-          );
+          if (problem.mutatesInput) {
+            // 原地修改题：深拷贝输入给参考解，调用后序列化修改后的 _arg0
+            const arg0Py = toPyLiteral(args[0]);
+            const restArgs = args.slice(1).map(toPyLiteral).join(", ");
+            const callStr = restArgs ? `_arg0, ${restArgs}` : "_arg0";
+            refOut = pyodide.runPython(
+              `import json as _j, copy as _c\n_arg0 = _c.deepcopy(${arg0Py})\n_ref_${fn}(${callStr})\n_j.dumps(_serialize(_arg0))`
+            );
+          } else {
+            const callArgs = buildCallArgs(args, problem.inputType);
+            refOut = pyodide.runPython(
+              `__import__("json").dumps(_serialize(_ref_${fn}(${callArgs})))`
+            );
+          }
         } catch (err) {
           continue; // 参考解失败 → 输入非法，跳过
         }
@@ -241,10 +262,19 @@ self.onmessage = async (e) => {
         // 用户代码
         let userOut;
         try {
-          const callArgs = buildCallArgs(args, problem.inputType);
-          userOut = pyodide.runPython(
-            `__import__("json").dumps(_serialize(${fn}(${callArgs})))`
-          );
+          if (problem.mutatesInput) {
+            const arg0Py = toPyLiteral(args[0]);
+            const restArgs = args.slice(1).map(toPyLiteral).join(", ");
+            const callStr = restArgs ? `_arg0, ${restArgs}` : "_arg0";
+            userOut = pyodide.runPython(
+              `import json as _j, copy as _c\n_arg0 = _c.deepcopy(${arg0Py})\n${fn}(${callStr})\n_j.dumps(_serialize(_arg0))`
+            );
+          } else {
+            const callArgs = buildCallArgs(args, problem.inputType);
+            userOut = pyodide.runPython(
+              `__import__("json").dumps(_serialize(${fn}(${callArgs})))`
+            );
+          }
         } catch (err) {
           results.push({
             label: `随机测试 #${i + 1}`,

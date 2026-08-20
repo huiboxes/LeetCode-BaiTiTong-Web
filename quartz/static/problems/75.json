@@ -1,0 +1,44 @@
+{
+  "slug": "sort-colors",
+  "title": "颜色分类",
+  "difficulty": "Medium",
+  "topic": "双指针与滑动窗口",
+  "signature": "def sortColors(nums):",
+  "functionName": "sortColors",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "None",
+  "inputType": "array",
+  "mutatesInput": true,
+  "template": "def sortColors(nums):\n    pass",
+  "reference": "def sortColors(nums):\n    l, r, i = 0, len(nums)-1, 0\n    while i <= r:\n        if nums[i] == 0: nums[l], nums[i] = nums[i], nums[l]; l += 1; i += 1\n        elif nums[i] == 2: nums[r], nums[i] = nums[i], nums[r]; r -= 1\n        else: i += 1",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 2) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          2,
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 75,
+  "leetcodeCn": "https://leetcode.cn/problems/sort-colors/",
+  "leetcodeCom": "https://leetcode.com/problems/sort-colors/"
+}

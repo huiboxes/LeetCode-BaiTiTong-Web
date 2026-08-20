@@ -1,0 +1,93 @@
+{
+  "slug": "spiral-matrix",
+  "title": "螺旋矩阵",
+  "difficulty": "Medium",
+  "topic": "矩阵",
+  "signature": "def spiralOrder(matrix):",
+  "functionName": "spiralOrder",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def spiralOrder(matrix):\n    pass",
+  "reference": "def spiralOrder(matrix):\n    res = []\n    while matrix:\n        res += matrix.pop(0)\n        if matrix and matrix[0]:\n            for row in matrix:\n                res.append(row.pop())\n        if matrix:\n            res += matrix.pop()[::-1]\n        if matrix and matrix[0]:\n            for row in matrix[::-1]:\n                res.append(row.pop(0))\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 5 + 1\n    n = next(_gen_counter) % 5 + 1\n    return [[[random.randint(0, 99) for _ in range(n)] for _ in range(m)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        8,
+        7,
+        4,
+        5
+      ]
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ],
+          [
+            9,
+            10,
+            11,
+            12
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        12,
+        11,
+        10,
+        9,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 54,
+  "leetcodeCn": "https://leetcode.cn/problems/spiral-matrix/",
+  "leetcodeCom": "https://leetcode.com/problems/spiral-matrix/"
+}

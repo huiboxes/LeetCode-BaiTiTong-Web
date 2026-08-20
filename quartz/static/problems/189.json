@@ -1,0 +1,65 @@
+{
+  "slug": "rotate-array",
+  "title": "轮转数组",
+  "difficulty": "Medium",
+  "topic": "数组",
+  "signature": "def rotate(nums, k):",
+  "functionName": "rotate",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "None",
+  "inputType": "array",
+  "mutatesInput": true,
+  "template": "def rotate(nums, k):\n    pass",
+  "reference": "def rotate(nums, k):\n    n = len(nums); k %= n\n    def rev(l, r):\n        while l < r: nums[l], nums[r] = nums[r], nums[l]; l += 1; r -= 1\n    rev(0, n-1); rev(0, k-1); rev(k, n-1)",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    k = random.randint(0, n)\n    return [[random.randint(-20, 20) for _ in range(n)], k]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        3
+      ],
+      "expected": [
+        5,
+        6,
+        7,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          -1,
+          -100,
+          3,
+          99
+        ],
+        2
+      ],
+      "expected": [
+        3,
+        99,
+        -1,
+        -100
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 189,
+  "leetcodeCn": "https://leetcode.cn/problems/rotate-array/",
+  "leetcodeCom": "https://leetcode.com/problems/rotate-array/"
+}
