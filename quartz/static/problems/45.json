@@ -1,0 +1,47 @@
+{
+  "slug": "jump-game-ii",
+  "title": "跳跃游戏II",
+  "difficulty": "Medium",
+  "topic": "贪心算法",
+  "signature": "def jump(nums):",
+  "functionName": "jump",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def jump(nums):\n    pass",
+  "reference": "def jump(nums):\n    ans = 0\n    end = 0\n    far = 0\n    for i in range(len(nums) - 1):\n        far = max(far, i + nums[i])\n        if i == end:\n            ans += 1\n            end = far\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    # 保证可达：每个位置至少能跳1\n    return [[random.randint(1, 5) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          1,
+          1,
+          4
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          3,
+          0,
+          1,
+          4
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 45,
+  "leetcodeCn": "https://leetcode.cn/problems/jump-game-ii/",
+  "leetcodeCom": "https://leetcode.com/problems/jump-game-ii/"
+}

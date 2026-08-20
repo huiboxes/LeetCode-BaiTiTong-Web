@@ -1,0 +1,68 @@
+{
+  "slug": "find-first-and-last-position-of-element-in-sorted-array",
+  "title": "在排序数组中查找元素的首末位置",
+  "difficulty": "Medium",
+  "topic": "二分查找",
+  "signature": "def searchRange(nums, target):",
+  "functionName": "searchRange",
+  "paramTypes": [
+    "list",
+    "int"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def searchRange(nums, target):\n    pass",
+  "reference": "def searchRange(nums, target):\n    def find(t, leftmost):\n        l, r = 0, len(nums)\n        while l < r:\n            m = (l + r) // 2\n            if (leftmost and nums[m] < t) or (not leftmost and nums[m] <= t): l = m + 1\n            else: r = m\n        return l\n    a = find(target, True)\n    if a == len(nums) or nums[a] != target: return [-1, -1]\n    b = find(target, False) - 1\n    return [a, b]",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    nums = sorted(random.randint(-10, 10) for _ in range(n))\n    target = random.randint(-10, 10)\n    return [nums, target]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          5,
+          7,
+          7,
+          8,
+          8,
+          10
+        ],
+        8
+      ],
+      "expected": [
+        3,
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          5,
+          7,
+          7,
+          8,
+          8,
+          10
+        ],
+        6
+      ],
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "args": [
+        [],
+        0
+      ],
+      "expected": [
+        -1,
+        -1
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 34,
+  "leetcodeCn": "https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/",
+  "leetcodeCom": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+}

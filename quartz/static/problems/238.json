@@ -1,0 +1,57 @@
+{
+  "slug": "product-of-array-except-self",
+  "title": "除自身以外数组的乘积",
+  "difficulty": "Medium",
+  "topic": "数组",
+  "signature": "def productExceptSelf(nums):",
+  "functionName": "productExceptSelf",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def productExceptSelf(nums):\n    pass",
+  "reference": "def productExceptSelf(nums):\n    n = len(nums)\n    res = [1] * n\n    p = 1\n    for i in range(n):\n        res[i] = p\n        p *= nums[i]\n    p = 1\n    for i in range(n - 1, -1, -1):\n        res[i] *= p\n        p *= nums[i]\n    return res",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 2\n    return [[random.randint(-5, 5) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        24,
+        12,
+        8,
+        6
+      ]
+    },
+    {
+      "args": [
+        [
+          -1,
+          1,
+          0,
+          -3,
+          3
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        9,
+        0,
+        0
+      ]
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 238,
+  "leetcodeCn": "https://leetcode.cn/problems/product-of-array-except-self/",
+  "leetcodeCom": "https://leetcode.com/problems/product-of-array-except-self/"
+}

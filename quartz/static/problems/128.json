@@ -1,0 +1,59 @@
+{
+  "slug": "longest-consecutive-sequence",
+  "title": "最长连续序列",
+  "difficulty": "Medium",
+  "topic": "哈希表",
+  "signature": "def longestConsecutive(nums):",
+  "functionName": "longestConsecutive",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def longestConsecutive(nums):\n    pass",
+  "reference": "def longestConsecutive(nums):\n    s = set(nums)\n    ans = 0\n    for x in s:\n        if x - 1 not in s:\n            cur = 1\n            while x + cur in s: cur += 1\n            ans = max(ans, cur)\n    return ans",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 30 + 1\n    return [[random.randint(-50, 50) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          100,
+          4,
+          200,
+          1,
+          3,
+          2
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "args": [
+        [
+          0,
+          3,
+          7,
+          2,
+          5,
+          8,
+          4,
+          6,
+          0,
+          1
+        ]
+      ],
+      "expected": 9
+    },
+    {
+      "args": [
+        []
+      ],
+      "expected": 0
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 128,
+  "leetcodeCn": "https://leetcode.cn/problems/longest-consecutive-sequence/",
+  "leetcodeCom": "https://leetcode.com/problems/longest-consecutive-sequence/"
+}

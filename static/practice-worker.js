@@ -232,12 +232,17 @@ self.onmessage = async (e) => {
           break;
         }
 
-        // 比对：在 Python 端用 == 深度比较，避免 JSON 字符串空格差异
+        // 比对：在 Python 端用 == 深度比较，避免 JSON 字符串空格/bool 大小写差异
+        // refOut/userOut 是 JSON 字符串，用 json.loads 还原成 Python 对象再比较
         let pass;
         if (problem.comparator) {
-          pass = pyodide.runPython(`_cmp(${refOut}, ${userOut})`);
+          pass = pyodide.runPython(
+            `import json as _j; _cmp(_j.loads(${JSON.stringify(refOut)}), _j.loads(${JSON.stringify(userOut)}))`
+          );
         } else {
-          pass = pyodide.runPython(`${refOut} == ${userOut}`);
+          pass = pyodide.runPython(
+            `import json as _j; _j.loads(${JSON.stringify(refOut)}) == _j.loads(${JSON.stringify(userOut)})`
+          );
         }
 
         if (!pass) {

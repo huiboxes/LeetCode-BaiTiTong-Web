@@ -1,0 +1,47 @@
+{
+  "slug": "jump-game",
+  "title": "跳跃游戏",
+  "difficulty": "Medium",
+  "topic": "贪心算法",
+  "signature": "def canJump(nums):",
+  "functionName": "canJump",
+  "paramTypes": [
+    "list"
+  ],
+  "returnType": "bool",
+  "inputType": "array",
+  "template": "def canJump(nums):\n    pass",
+  "reference": "def canJump(nums):\n    far = 0\n    for i, x in enumerate(nums):\n        if i > far: return False\n        far = max(far, i + x)\n    return True",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 5) for _ in range(n)]]",
+  "fixedCases": [
+    {
+      "args": [
+        [
+          2,
+          3,
+          1,
+          1,
+          4
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          3,
+          2,
+          1,
+          0,
+          4
+        ]
+      ],
+      "expected": false
+    }
+  ],
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "id": 55,
+  "leetcodeCn": "https://leetcode.cn/problems/jump-game/",
+  "leetcodeCom": "https://leetcode.com/problems/jump-game/"
+}
