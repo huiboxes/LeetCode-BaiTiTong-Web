@@ -82,8 +82,8 @@
 
   function boot() {
     render();
-    // SPA 切页后重新渲染
-    window.addEventListener("spa-navigate", render);
+    // SPA 切页后重新渲染（Quartz 在 document 上派发 "nav"，bubbles=false）
+    document.addEventListener("nav", render);
     window.addEventListener("popstate", render);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

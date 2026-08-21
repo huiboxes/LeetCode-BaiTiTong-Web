@@ -68,7 +68,8 @@
   } else {
     syncDoneToGraph();
   }
-  window.addEventListener("spa-navigate", syncDoneToGraph);
-  // 文档页操作条点「标记学完」时立刻同步（同页内操作，不会触发 spa-navigate）
+  // Quartz 在 document 上派发 "nav" 事件（bubbles=false，必须 document 监听）
+  document.addEventListener("nav", syncDoneToGraph);
+  // 文档页操作条点「标记学完」时立刻同步（同页内操作，不会触发 nav）
   window.addEventListener("lc100:done-changed", syncDoneToGraph);
 })();

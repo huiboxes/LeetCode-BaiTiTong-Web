@@ -138,7 +138,8 @@
     render();
     // SPA 首屏 DOM 可能晚于脚本就绪，延迟补一次
     setTimeout(render, 800);
-    window.addEventListener("spa-navigate", () => render());
+    // Quartz 在 document 上派发 "nav"（bubbles=false，必须 document 监听）
+    document.addEventListener("nav", () => render());
     window.addEventListener("popstate", () => render());
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

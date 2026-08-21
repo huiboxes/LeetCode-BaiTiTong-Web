@@ -31,8 +31,8 @@
     fixLinks();
   }
 
-  // SPA 切页后重新扫描（Quartz 用 spa-navigate 事件 + 也可能用普通 popstate）
-  window.addEventListener('spa-navigate', () => fixLinks());
+  // SPA 切页后重新扫描（Quartz 在 document 上派发 "nav"，bubbles=false；popstate 兜底）
+  document.addEventListener('nav', () => fixLinks());
   window.addEventListener('popstate', () => fixLinks());
 
   // 兜底：DOM 变化时扫描（防止某些 Quartz 版本事件名不同）

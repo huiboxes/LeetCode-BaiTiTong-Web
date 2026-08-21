@@ -93,6 +93,7 @@
 
   // 插入到页面最顶部（body 第一个子节点之前），保证在所有内容之上
   function mountNav() {
+    injectStyle(); // 重新注入样式（Quartz 切页会清掉 head 里非 persist 的 style）
     const nav = buildNav();
     if (nav.parentElement === document.body) {
       // 已挂载，仅刷新高亮
@@ -113,8 +114,8 @@
     mountNav();
   }
 
-  // SPA 切页后重新挂载/刷新高亮
-  window.addEventListener("spa-navigate", mountNav);
+  // SPA 切页后重新挂载/刷新高亮（Quartz 在 document 上派发 "nav"，bubbles=false）
+  document.addEventListener("nav", mountNav);
   window.addEventListener("popstate", mountNav);
 
   // 兜底：DOM 变化时确认顶栏仍在（防止被 Quartz 重渲染冲掉）

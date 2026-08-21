@@ -1,15 +1,47 @@
-// 力扣百题通 · 文档页操作条（标记学完 / 去做题 / 记笔记）
+// 力扣百题通 · 文档页操作条（标记学完 / 去做题 / 记笔记 / 上一题下一题）
 // 背景：文档页（/wiki/题目详解/N-xxx）只能看，没法标记学完 → 进度追不上、关系图谱灰显；
-//       也没有"去这题做题""记笔记"入口，用户看完详解想操作得自己拼 URL。
-// 解法：在题目详解页 h1 下方注入操作条：
-//   ①「标记为已学完 / 已学完」→ 写 lc100:done:problem:{id}，触发 nav 事件让 progress-sync + 图谱刷新
-//   ②「去这题做题」→ 跳 /static/practice/#id（hash 形式，绕开 Quartz 吞 ?query）
-//   ③「记笔记」→ 跳 /static/notes/#problem=id
-//   题号从 URL pathname（/wiki/题目详解/1-两数之和）提取，data-practice-id 兜底。
-//   仅在题目详解页生效，其他页（专题总结/首页）不注入。
+//       也没有"去这题做题""记笔记"入口。且操作条只在顶部，用户读完得往上翻才能标记。
+// 解法：题目详解页注入两处操作条：
+//   ① 顶部：h1 下方（标记学完 / 去做题 / 记笔记）
+//   ② 底部：正文末尾（上一题 / 标记学完 / 去做题 / 记笔记 / 下一题）—— 用户读完直接操作
+//   「标记为已学完」→ 写 lc100:done:problem:{id}，触发 progress-sync 让图谱高亮
+//   「上一题/下一题」→ 从 index.json 题单顺序取相邻题，跳 /wiki/题目详解/N-标题
+//   题号从 URL pathname 提取，data-practice-id 兜底。仅题目详解页生效。
 (function () {
   if (window.__docActionBarInjected) return;
   window.__docActionBarInjected = true;
+
+  const INDEX_URL = "/static/problems/index.json";
+  let PROBLEM_LIST = null; // [{id, slug, title, ...}] 按 id 升序的题单
+
+  async function loadProblemList() {
+    if (PROBLEM_LIST) return PROBLEM_LIST;
+    try {
+      const r = await fetch(INDEX_URL);
+      if (r.ok) {
+        const d = await r.json();
+        PROBLEM_LIST = (d && d.problems) || [];
+      }
+    } catch {}
+    return PROBLEM_LIST || [];
+  }
+
+  // 取相邻题：返回 {prev:{id,title}, next:{id,title}}
+  function getNeighbors(id) {
+    if (!PROBLEM_LIST || !PROBLEM_LIST.length) return { prev: null, next: null };
+    const idx = PROBLEM_LIST.findIndex((p) => String(p.id) === String(id));
+    if (idx < 0) return { prev: null, next: null };
+    return {
+      prev: idx > 0 ? PROBLEM_LIST[idx - 1] : null,
+      next: idx < PROBLEM_LIST.length - 1 ? PROBLEM_LIST[idx + 1] : null,
+    };
+  }
+
+  // 文档页 URL：/wiki/题目详解/{id}-{title}
+  function docUrl(p) {
+    if (!p) return null;
+    return `/wiki/题目详解/${p.id}-${p.title}`;
+  }
 
   const STYLE = `
     .lc-doc-actions {
@@ -18,6 +50,7 @@
       background: #f0f4f8; border: 1px solid #d4e0ea; border-radius: 8px;
       font-family: -apple-system, "Source Sans Pro", "PingFang SC", sans-serif;
     }
+    .lc-doc-actions.bottom { margin: 1.6rem 0 0.8rem; }
     .lc-doc-actions .lc-da-label { font-size: 0.82rem; color: #555; margin-right: 0.3rem; }
     .lc-doc-actions .lc-da-btn {
       padding: 0.35rem 0.9rem; border-radius: 6px; cursor: pointer;
@@ -37,6 +70,16 @@
     .lc-doc-actions .lc-da-btn.primary:hover { background: #1f3d52; }
     .lc-doc-actions .lc-da-spacer { flex: 1; }
     .lc-doc-actions .lc-da-hint { font-size: 0.78rem; color: #888; }
+    .lc-doc-actions .lc-da-nav {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.82rem; color: #555;
+    }
+    .lc-doc-actions .lc-da-nav a {
+      color: #284b63; text-decoration: none; font-weight: 600;
+      padding: 0.2rem 0.5rem; border-radius: 5px; border: 1px solid #d4e0ea; background: #fff;
+    }
+    .lc-doc-actions .lc-da-nav a:hover { background: #e2ecf4; }
+    .lc-doc-actions .lc-da-nav a.disabled { color: #bbb; pointer-events: none; background: #f7f7f7; }
   `;
 
   function injectStyle() {
@@ -47,8 +90,7 @@
     document.head.appendChild(s);
   }
 
-  // 从 URL pathname 提取题号：/wiki/题目详解/1-两数之和 → 1
-  // 兼容 /wiki/题目详解/128-最长连续序列；pathname 中文会被编码，先 decode
+  // 从 URL pathname 提取题号：/wiki/题目详解/1-两数之和 → 1（pathname 中文会被编码，先 decode）
   function getProblemIdFromPath() {
     let p = location.pathname;
     try { p = decodeURIComponent(p); } catch {}
@@ -67,8 +109,7 @@
     return null;
   }
 
-  // 是否题目详解页（而非专题总结/首页）
-  // 注意：location.pathname 里的中文会被 URL 编码（%E9%A2%98...），需先 decode 再匹配
+  // 是否题目详解页（pathname 中文被 URL 编码，需先 decode 再匹配）
   function isProblemDoc() {
     try {
       return /\/wiki\/题目详解\//.test(decodeURIComponent(location.pathname));
@@ -78,17 +119,18 @@
   }
 
   function doneKey(id) { return `lc100:done:problem:${id}`; }
-
   function isDone(id) { return !!localStorage.getItem(doneKey(id)); }
 
   function toggleDone(id, btn) {
     const was = isDone(id);
     if (was) localStorage.removeItem(doneKey(id));
     else localStorage.setItem(doneKey(id), String(Date.now()));
-    refreshDoneBtn(id, btn);
+    // 同步刷新所有操作条上的「标记学完」按钮（顶部+底部）
+    document.querySelectorAll(".lc-da-btn.lc-da-done").forEach((b) => {
+      if (String(b.dataset.id) === String(id)) refreshDoneBtn(id, b);
+    });
     // 触发 progress-sync 重新合并 graph-visited，并通知 graph 重渲染
     window.dispatchEvent(new CustomEvent("nav", { detail: { url: window.location.pathname } }));
-    // 也派发一个自定义事件，供 progress-sync 监听（若它未监听 nav）
     window.dispatchEvent(new CustomEvent("lc100:done-changed"));
   }
 
@@ -98,20 +140,23 @@
     btn.textContent = done ? "已学完（点击取消）" : "标记为已学完";
   }
 
-  function buildBar(id) {
+  // 构建操作条。opts: {bottom:bool, neighbors:{prev,next}}
+  function buildBar(id, opts) {
+    opts = opts || {};
     injectStyle();
     const bar = document.createElement("div");
-    bar.className = "lc-doc-actions";
-    bar.id = "lc-doc-actions";
+    bar.className = "lc-doc-actions" + (opts.bottom ? " bottom" : "");
+    bar.id = opts.bottom ? "lc-doc-actions-bottom" : "lc-doc-actions-top";
 
     const label = document.createElement("span");
     label.className = "lc-da-label";
-    label.textContent = "这题：";
+    label.textContent = opts.bottom ? "学完了？" : "这题：";
     bar.appendChild(label);
 
     // 标记学完
     const doneBtn = document.createElement("button");
-    doneBtn.className = "lc-da-btn";
+    doneBtn.className = "lc-da-btn lc-da-done";
+    doneBtn.dataset.id = String(id);
     refreshDoneBtn(id, doneBtn);
     doneBtn.addEventListener("click", () => toggleDone(id, doneBtn));
     bar.appendChild(doneBtn);
@@ -136,42 +181,69 @@
     spacer.className = "lc-da-spacer";
     bar.appendChild(spacer);
 
-    const hint = document.createElement("span");
-    hint.className = "lc-da-hint";
-    hint.textContent = "标记后关系图谱会高亮此题，看板进度自动更新";
-    bar.appendChild(hint);
+    if (opts.bottom && opts.neighbors) {
+      // 上一题 / 下一题
+      const nav = document.createElement("span");
+      nav.className = "lc-da-nav";
+      const prev = opts.neighbors.prev;
+      const next = opts.neighbors.next;
+      nav.innerHTML = `<span>题单：</span>` +
+        `<a class="${prev ? "" : "disabled"}" href="${prev ? docUrl(prev) : "#"}" ${prev ? "" : "aria-disabled=\"true\""}>${prev ? "‹ 上一题" : "‹ 上一题"}</a>` +
+        `<a class="${next ? "" : "disabled"}" href="${next ? docUrl(next) : "#"}" ${next ? "" : "aria-disabled=\"true\""}>${next ? "下一题 ›" : "下一题 ›"}</a>`;
+      // 文档页之间走 Quartz SPA（不加 data-router-ignore），切页更快且保留状态
+      bar.appendChild(nav);
+    } else {
+      // 顶部只放提示
+      const hint = document.createElement("span");
+      hint.className = "lc-da-hint";
+      hint.textContent = "标记后关系图谱会高亮此题，看板进度自动更新";
+      bar.appendChild(hint);
+    }
 
     return bar;
   }
 
-  function mount() {
-    // 仅题目详解页注入
+  async function mount() {
     if (!isProblemDoc()) return;
     const id = getProblemIdFromPath() || getProblemIdFromLink();
-    if (!id) return; // 题目详解 index 页无题号，不注入
+    if (!id) return;
 
-    // 已挂载则跳过（SPA 切页可能重跑）
-    if (document.getElementById("lc-doc-actions")) {
-      // 但题号可能变了（SPA 切到另一题），重建
-      const existing = document.getElementById("lc-doc-actions");
-      const newBar = buildBar(id);
-      existing.replaceWith(newBar);
-      return;
+    // 加载题单（算上下题用）
+    await loadProblemList();
+    const neighbors = getNeighbors(id);
+
+    // —— 顶部操作条 ——
+    const topExisting = document.getElementById("lc-doc-actions-top");
+    const topBar = buildBar(id, { bottom: false });
+    if (topExisting) {
+      topExisting.replaceWith(topBar);
+    } else {
+      const h1 = document.querySelector(".page-header h1") || document.querySelector("h1");
+      if (h1) h1.insertAdjacentElement("afterend", topBar);
     }
 
-    // 插入到 h1 之后（.page-header h1 或正文 h1）
-    const h1 = document.querySelector(".page-header h1") || document.querySelector("h1");
-    if (!h1) return;
-    const bar = buildBar(id);
-    h1.insertAdjacentElement("afterend", bar);
+    // —— 底部操作条（含上下题）——
+    const bottomExisting = document.getElementById("lc-doc-actions-bottom");
+    const bottomBar = buildBar(id, { bottom: true, neighbors });
+    if (bottomExisting) {
+      bottomExisting.replaceWith(bottomBar);
+    } else {
+      // 插入到正文末尾：优先 .page-footer 之前，其次 hr 之前，最后 content 容器末尾
+      const footer = document.querySelector(".page-footer");
+      const hr = document.querySelector(".center > hr, hr");
+      const content = document.querySelector(".center") || document.querySelector("#quartz-body") || document.body;
+      if (footer) footer.insertAdjacentElement("beforebegin", bottomBar);
+      else if (hr) hr.insertAdjacentElement("beforebegin", bottomBar);
+      else content.appendChild(bottomBar);
+    }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
+    document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(mount));
   } else {
-    // 延迟一帧，确保 Quartz 渲染完 h1
     requestAnimationFrame(mount);
   }
-  window.addEventListener("spa-navigate", () => requestAnimationFrame(mount));
+  // Quartz 在 document 上派发 "nav" 事件（bubbles=false，必须 document 监听）
+  document.addEventListener("nav", () => requestAnimationFrame(mount));
   window.addEventListener("popstate", () => requestAnimationFrame(mount));
 })();

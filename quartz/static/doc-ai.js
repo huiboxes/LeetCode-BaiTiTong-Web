@@ -239,6 +239,7 @@
 
   // 注入样式
   function injectStyles() {
+    if (document.getElementById("docai-style")) return; // 已注入（避免重复）
     const css = `
     .docai-fab {
       position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 90;
@@ -300,19 +301,25 @@
       .docai-panel { right: 0.5rem; left: 0.5rem; width: auto; bottom: 4.4rem; }
     }`;
     const style = document.createElement("style");
+    style.id = "docai-style";
     style.textContent = css;
     document.head.appendChild(style);
   }
 
   function init() {
     injectStyles();
-    buildButton();
+    // FAB 可能被 Quartz SPA 重渲染冲掉，先检查再建
+    if (!document.querySelector(".docai-fab")) buildButton();
   }
 
-  // Quartz SPA 切页时重置对话历史，让新页面上下文干净
-  window.addEventListener("spa-navigate", () => {
+  // Quartz SPA 切页时重置对话历史 + 确认 FAB 还在（不在则重建）
+  // Quartz 在 document 上派发 "nav" 事件（bubbles=false，必须 document 监听）
+  // 注意：Quartz 切页会清掉 head 里非 data-persist 的 <style>，故需重新注入样式
+  document.addEventListener("nav", () => {
     chatHistory = [];
     if (panel) renderChat();
+    injectStyles(); // 重新注入样式（被 Quartz head 清理掉了）
+    if (!document.querySelector(".docai-fab")) buildButton();
   });
 
   if (document.readyState === "loading") {

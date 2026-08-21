@@ -28,8 +28,8 @@
     fixLinks();
   }
 
-  // SPA 切页后重新扫描
-  window.addEventListener("spa-navigate", () => fixLinks());
+  // SPA 切页后重新扫描（Quartz 在 document 上派发 "nav"，bubbles=false）
+  document.addEventListener("nav", () => fixLinks());
   window.addEventListener("popstate", () => fixLinks());
 
   // 兜底：DOM 变化时扫描
