@@ -94,6 +94,22 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 全站统一顶栏：5 个主入口常驻（首页/知识库/做题/笔记/看板），跨页存活，解决文档页"出不来"、各页回路断裂
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/site-nav.js",
+    spaPreserve: true,
+  })
+
+  // 文档页操作条：题目详解页注入「标记学完/去做题/记笔记」，把文档页从只能看变成可操作，进度可追踪、图谱可高亮
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/doc-action-bar.js",
+    spaPreserve: true,
+  })
+
   return staticResources
 }
 

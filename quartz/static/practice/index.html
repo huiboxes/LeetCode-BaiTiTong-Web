@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/static/site-nav.js"></script>
 <script src="/static/ai-coach.js"></script>
 <style>
   :root {
@@ -29,17 +30,18 @@
     line-height: 1.6;
   }
   header {
-    background: var(--accent);
-    color: #fff;
-    padding: 0.8rem 1.5rem;
+    background: #fff;
+    color: var(--accent);
+    padding: 0.9rem 1.5rem;
     display: flex;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
   }
-  header a { color: #fff; text-decoration: none; opacity: 0.85; }
+  header a { color: var(--accent); text-decoration: none; opacity: 0.85; }
   header a:hover { opacity: 1; }
-  header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+  header h1 { font-size: 1.2rem; margin: 0; font-weight: 700; }
   .layout {
     display: grid;
     grid-template-columns: 1fr 420px;
@@ -154,10 +156,7 @@
 </head>
 <body>
 <header>
-  <h1>力扣百题通 · 在线刷题</h1>
-  <a href="/">← 返回首页</a>
-  <a href="/static/dashboard/">学习看板</a>
-  <a href="/static/notes/">我的笔记</a>
+  <h1>在线刷题</h1>
   <span id="problem-title" style="opacity:0.9"></span>
 </header>
 
