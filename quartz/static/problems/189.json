@@ -13,6 +13,7 @@
   "inputType": "array",
   "mutatesInput": true,
   "template": "def rotate(nums, k):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {void}\n */\nfunction rotate(nums, k) {\n  // 在这里写你的代码\n}",
   "reference": "def rotate(nums, k):\n    n = len(nums); k %= n\n    def rev(l, r):\n        while l < r: nums[l], nums[r] = nums[r], nums[l]; l += 1; r -= 1\n    rev(0, n-1); rev(0, k-1); rev(k, n-1)",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    k = random.randint(0, n)\n    return [[random.randint(-20, 20) for _ in range(n)], k]",
   "fixedCases": [

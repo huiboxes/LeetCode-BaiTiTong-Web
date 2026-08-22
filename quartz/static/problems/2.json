@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "linkedlist",
   "template": "def addTwoNumbers(l1, l2):\n    pass",
+  "templateJs": "// ListNode 节点已由运行环境构造：node.val / node.next\n/**\n * @param {ListNode} l1\n * @param {ListNode} l2\n * @return {ListNode}\n */\nfunction addTwoNumbers(l1, l2) {\n  // 在这里写你的代码\n}",
   "reference": "def addTwoNumbers(l1, l2):\n    dummy = ListNode(0); cur = dummy; carry = 0\n    while l1 or l2 or carry:\n        v = (l1.val if l1 else 0) + (l2.val if l2 else 0) + carry\n        carry, d = divmod(v, 10)\n        cur.next = ListNode(d); cur = cur.next\n        l1 = l1.next if l1 else None\n        l2 = l2.next if l2 else None\n    return dummy.next",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n1 = next(_gen_counter) % 8 + 1\n    n2 = next(_gen_counter) % 8 + 1\n    return [[random.randint(0, 9) for _ in range(n1)], [random.randint(0, 9) for _ in range(n2)]]",
   "fixedCases": [

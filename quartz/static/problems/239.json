@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def maxSlidingWindow(nums, k):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number[]}\n */\nfunction maxSlidingWindow(nums, k) {\n  // 在这里写你的代码\n}",
   "reference": "def maxSlidingWindow(nums, k):\n    from collections import deque\n    dq = deque(); res = []\n    for i, x in enumerate(nums):\n        while dq and nums[dq[-1]] <= x: dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k: dq.popleft()\n        if i >= k - 1: res.append(nums[dq[0]])\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    k = random.randint(1, n)\n    return [[random.randint(-50, 50) for _ in range(n)], k]",
   "fixedCases": [

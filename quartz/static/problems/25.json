@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "linkedlist",
   "template": "def reverseKGroup(head, k):\n    pass",
+  "templateJs": "// ListNode 节点已由运行环境构造：node.val / node.next\n/**\n * @param {ListNode} head\n * @param {number} k\n * @return {ListNode}\n */\nfunction reverseKGroup(head, k) {\n  // 在这里写你的代码\n}",
   "reference": "def reverseKGroup(head, k):\n    def reverse(h):\n        prev = None\n        while h: nxt = h.next; h.next = prev; prev = h; h = nxt\n        return prev\n    dummy = ListNode(0); dummy.next = head; pre = dummy\n    while True:\n        tail = pre\n        for _ in range(k):\n            tail = tail.next\n            if not tail: return dummy.next\n        nxt = tail.next\n        tail.next = None\n        h = reverse(pre.next)\n        t = pre.next\n        pre.next = h\n        t.next = nxt\n        pre = t",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    k = random.randint(1, max(1,n))\n    return [[random.randint(0, 99) for _ in range(n)], k]",
   "fixedCases": [

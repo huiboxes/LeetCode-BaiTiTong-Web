@@ -4,11 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>力扣百题通 · 在线刷题</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/dracula.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<link rel="stylesheet" href="/static/vendor/codemirror@5.65.16/lib/codemirror.min.css" />
+<link rel="stylesheet" href="/static/vendor/codemirror@5.65.16/theme/dracula.min.css" />
+<script src="/static/vendor/codemirror@5.65.16/lib/codemirror.min.js"></script>
+<script src="/static/vendor/codemirror@5.65.16/mode/python/python.min.js"></script>
+<script src="/static/vendor/codemirror@5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="/static/vendor/marked@12.0.2/marked.min.js"></script>
 <script src="/static/site-nav.js"></script>
 <script src="/static/ai-coach.js"></script>
 <style>
@@ -60,7 +61,16 @@
   .badge.easy { background: #e8f5e9; color: var(--pass); }
   .badge.medium { background: #fff3e0; color: var(--warn); }
   .badge.hard { background: #ffebee; color: var(--fail); }
-  .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.8rem; align-items: center; }
+  /* 语言切换 */
+  .lang-switch {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-left: auto;
+  }
+  .lang-switch button {
+    padding: 0.35rem 0.8rem; border: none; background: #fff; color: #888;
+    cursor: pointer; font-size: 0.82rem; font-weight: 500; border-radius: 0;
+  }
+  .lang-switch button.active { background: var(--accent); color: #fff; }
   button {
     padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer;
     font-size: 0.9rem; font-weight: 500;
@@ -171,6 +181,10 @@
       <button class="primary" id="run-btn">运行</button>
       <button class="secondary" id="reset-btn">重置代码</button>
       <button class="secondary" id="note-btn">记笔记</button>
+      <div class="lang-switch" id="lang-switch" title="切换编程语言">
+        <button data-lang="python" class="active">Python</button>
+        <button data-lang="javascript">JavaScript</button>
+      </div>
     </div>
     <div class="editor-loading" id="editor-loading">
       <div class="spinner"></div>
@@ -215,6 +229,7 @@ let problem = null;
 let editor = null;
 let worker = null;
 let judging = false;
+let currentLang = "python"; // 当前做题语言：python | javascript
 let lastJudgeSummary = ""; // 最近一次判题结果摘要，供 AI 诊断用
 let chatHistory = []; // [{role, content}]
 
@@ -227,7 +242,7 @@ function getProblemId() {
 }
 
 function progressKey(id) { return `lc100:progress:${id}`; }
-function codeKey(id) { return `lc100:code:${id}`; }
+function codeKey(id, lang) { return `lc100:code:${id}:${lang || currentLang}`; }
 function attemptsKey(id) { return `lc100:attempts:${id}`; }
 
 // 题型级薄弱点追踪：每次判题结束记录尝试次数 + 错误类型计数
@@ -342,10 +357,15 @@ async function init() {
   // 编辑器已接管，隐藏 loading 骨架屏
   const loadingEl = document.getElementById("editor-loading");
   if (loadingEl) loadingEl.style.display = "none";
-  // 恢复草稿 or 模板
-  const saved = localStorage.getItem(codeKey(id));
+  // 恢复草稿 or 模板（默认 Python；若用户之前在本题存过 JS 草稿，仍先展示 Python）
+  const saved = localStorage.getItem(codeKey(id, "python"));
   editor.setValue(saved || problem.template);
-  editor.on("change", () => localStorage.setItem(codeKey(id), editor.getValue()));
+  editor.on("change", () => localStorage.setItem(codeKey(id, currentLang), editor.getValue()));
+
+  // 语言切换按钮
+  document.querySelectorAll("#lang-switch button").forEach((b) => {
+    b.addEventListener("click", () => switchLang(b.dataset.lang));
+  });
 
   // LeetCode 跳转（Java 用）
   renderLeetCodeJump();
@@ -355,8 +375,11 @@ async function init() {
   document.getElementById("run-btn").addEventListener("click", runJudge);
   document.getElementById("reset-btn").addEventListener("click", () => {
     if (confirm("重置为初始模板？当前代码会丢失。")) {
-      editor.setValue(problem.template);
-      localStorage.setItem(codeKey(id), problem.template);
+      const tpl = currentLang === "javascript"
+        ? (problem.templateJs || fallbackTemplateJs(problem))
+        : problem.template;
+      editor.setValue(tpl);
+      localStorage.setItem(codeKey(getProblemId(), currentLang), tpl);
     }
   });
   document.getElementById("note-btn").addEventListener("click", () => {
@@ -367,6 +390,57 @@ async function init() {
   initAI();
 }
 
+// 根据 Python signature 自动生成 JS 降级模板（problem.templateJs 缺失时用）
+// 精细模板由题目 JSON 的 templateJs 字段提供；这里只是兜底，保证任何题都能切到 JS
+function fallbackTemplateJs(p) {
+  const fn = p.functionName;
+  if (p.inputType === "design") {
+    // 设计题：生成 class 骨架（构造函数 + 占位方法）
+    // 从 Python template 抽方法名（def xxx）——简单解析，够用
+    const methods = (p.template || "").match(/def\s+(\w+)\s*\(/g) || [];
+    const names = methods.map((m) => m.replace(/def\s+/, "").replace(/\s*\($/, ""));
+    const ctor = names[0] || fn;
+    const body = names.slice(1).map((n) =>
+ `  ${n}(...args) {\n    // 在这里写你的代码\n  }`).join("\n\n");
+    return `class ${ctor} {\n  constructor(...args) {\n    // 在这里初始化\n  }\n\n${body}\n}`;
+  }
+  // 函数题：从 paramTypes 推参数名
+  const paramNames = (p.paramTypes || []).map((t, i) => {
+    if (t === "list") return ["nums", "lists", "arr", "matrix"][i] || `arg${i}`;
+    if (t === "int") return ["target", "k", "n", "val"][i] || `arg${i}`;
+    if (t === "string") return ["s", "str", "text"][i] || `arg${i}`;
+    if (t === "tree") return ["root"][i] || `arg${i}`;
+    return `arg${i}`;
+  });
+  const params = paramNames.join(", ");
+  const predef = p.inputType === "linkedlist"
+    ? "// 链表节点已构造好（ListNode），直接用 head.next / head.val\n"
+    : p.inputType === "tree"
+    ? "// 树节点已构造好（TreeNode），直接用 node.left / node.right / node.val\n"
+    : "";
+  return `${predef}function ${fn}(${params}) {\n  // 在这里写你的代码\n}`;
+}
+
+// 切换做题语言：存当前草稿 → 切 CodeMirror mode → 加载目标语言草稿/模板
+function switchLang(lang) {
+  if (lang === currentLang || !editor) return;
+  // 存当前草稿
+  localStorage.setItem(codeKey(getProblemId(), currentLang), editor.getValue());
+  currentLang = lang;
+  // 切 mode
+  editor.setOption("mode", lang === "javascript" ? "javascript" : "python");
+  // 加载目标语言草稿 or 模板
+  const id = getProblemId();
+  const saved = localStorage.getItem(codeKey(id, lang));
+  editor.setValue(saved || (lang === "javascript"
+    ? (problem.templateJs || fallbackTemplateJs(problem))
+    : problem.template));
+  // 更新切换按钮态
+  document.querySelectorAll("#lang-switch button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
+}
+
 function renderLeetCodeJump() {
   // 按浏览器语言/时区选 leetcode.cn 或 leetcode.com
   const isCN = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Shanghai"
@@ -374,7 +448,7 @@ function renderLeetCodeJump() {
   const url = isCN ? problem.leetcodeCn : problem.leetcodeCom;
   const host = isCN ? "leetcode.cn" : "leetcode.com";
   document.getElementById("leetcode-jump").innerHTML =
-    `<strong>Java 用户：</strong>本站在线运行支持 Python。Java 请前往 ` +
+    `<strong>Java 用户：</strong>本站在线运行支持 Python 与 JavaScript。Java 请前往 ` +
     `<a href="${url}" target="_blank" rel="noopener">${host}</a> 做题，做完后可回此页标记完成。` +
     `<br><button class="secondary" style="margin-top:0.5rem" onclick="markDone()">标记本题已完成</button>`;
 }
@@ -415,6 +489,7 @@ async function runJudge() {
 
   worker.postMessage({
     type: "judge",
+    lang: currentLang,
     problem,
     userCode: editor.getValue(),
     roundLimit: problem.rounds || 30,
@@ -509,16 +584,27 @@ async function askAI(userText) {
   input.value = "";
   sendBtn.disabled = true;
   sendBtn.textContent = "思考中…";
-  chatHistory.push({ role: "assistant", content: "正在思考…" });
+  // 先插入一条空的 assistant 消息，流式增量填充
+  chatHistory.push({ role: "assistant", content: "" });
+  const msgIdx = chatHistory.length - 1;
   renderChat();
   try {
-    const reply = await AICoach.chat({ problem, messages: chatHistory.slice(0, -1) });
-    chatHistory[chatHistory.length - 1].content = reply;
-    renderChat();
+    await AICoach.chatStream({
+      problem,
+      messages: chatHistory.slice(0, msgIdx),
+      onDelta: (_delta, full) => {
+        chatHistory[msgIdx].content = full;
+        renderChat();
+      },
+    });
+    // 流结束兜底：若内容为空给个提示
+    if (!chatHistory[msgIdx].content) {
+      chatHistory[msgIdx].content = "（AI 没有返回内容，请再试一次）";
+      renderChat();
+    }
   } catch (e) {
-    chatHistory.pop();
+    chatHistory[msgIdx].content = "出错了：" + e.message;
     renderChat();
-    appendMsg("assistant", "出错了：" + e.message);
   } finally {
     sendBtn.disabled = false;
     sendBtn.textContent = "发送";
@@ -528,24 +614,25 @@ async function askAI(userText) {
 // 快捷动作：构造带上下文的提问
 function quickAction(action) {
   const code = editor ? editor.getValue() : "";
+  const lang = currentLang === "javascript" ? "javascript" : "python";
   let q = "";
   if (action === "hint") {
     q = code
-      ? `我正在做这道题，目前的代码是：\n\`\`\`python\n${code}\n\`\`\`\n我卡住了，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`
+      ? `我正在做这道题，目前的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n我卡住了，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`
       : `我正在做这道题，还没开始写代码，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`;
   } else if (action === "diagnose") {
     if (!lastJudgeSummary) {
       q = code
-        ? `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我审查一下有没有潜在问题。`
+        ? `我的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n请帮我审查一下有没有潜在问题。`
         : `请帮我讲讲这道题常见的易错点和边界情况。`;
     } else {
-      q = `我的代码运行后结果如下：\n${lastJudgeSummary}\n\n我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请帮我分析错在哪里、怎么改。`;
+      q = `我的代码运行后结果如下：\n${lastJudgeSummary}\n\n我的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n请帮我分析错在哪里、怎么改。`;
     }
   } else if (action === "explain") {
     q = `请帮我讲讲这道题：核心套路是什么、属于哪个模板、关键思路和易错点。先给思路框架，我试着自己写。`;
   } else if (action === "review") {
     q = code
-      ? `我的代码是：\n\`\`\`python\n${code}\n\`\`\`\n请审查：时空复杂度、可优化点、代码风格、有没有更优解法。`
+      ? `我的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n请审查：时空复杂度、可优化点、代码风格、有没有更优解法。`
       : `请讲讲这道题的最优解法、时空复杂度分析。`;
   }
   askAI(q);
@@ -570,6 +657,8 @@ function switchAITab(which) {
     cfgView.style.display = "none";
     chatView.style.display = "block";
     tabChat.classList.add("active"); tabCfg.classList.remove("active");
+    // 切回对话时重新检测配置状态，清掉"尚未配置"引导条
+    refreshAIPanel();
   }
 }
 

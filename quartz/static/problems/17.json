@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def letterCombinations(digits):\n    pass",
+  "templateJs": "/**\n * @param {string} digits\n * @return {string[]}\n */\nfunction letterCombinations(digits) {\n  // 在这里写你的代码\n}",
   "reference": "def letterCombinations(digits):\n    if not digits: return []\n    m = {'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'}\n    res = []\n    def dfs(i, path):\n        if i == len(digits): res.append(''.join(path)); return\n        for c in m[digits[i]]: dfs(i+1, path+[c])\n    dfs(0, [])\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 4\n    return [''.join(random.choice('23456789') for _ in range(n))]",
   "fixedCases": [

@@ -12,6 +12,7 @@
   "returnType": "bool",
   "inputType": "array",
   "template": "def searchMatrix(matrix, target):\n    pass",
+  "templateJs": "/**\n * @param {number[][]} matrix\n * @param {number} target\n * @return {boolean}\n */\nfunction searchMatrix(matrix, target) {\n  // 在这里写你的代码\n}",
   "reference": "def searchMatrix(matrix, target):\n    if not matrix or not matrix[0]: return False\n    m, n = len(matrix), len(matrix[0])\n    l, r = 0, m * n\n    while l < r:\n        mid = (l + r) // 2\n        v = matrix[mid // n][mid % n]\n        if v < target: l = mid + 1\n        elif v > target: r = mid\n        else: return True\n    return False",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 5 + 1\n    n = next(_gen_counter) % 5 + 1\n    vals = sorted(random.sample(range(-100, 100), m * n))\n    matrix = [vals[i*n:(i+1)*n] for i in range(m)]\n    target = random.randint(-100, 100)\n    return [matrix, target]",
   "fixedCases": [

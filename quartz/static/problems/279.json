@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def numSquares(n):\n    pass",
+  "templateJs": "/**\n * @param {number} n\n * @return {number}\n */\nfunction numSquares(n) {\n  // 在这里写你的代码\n}",
   "reference": "def numSquares(n):\n    import math\n    dp = [0] + [float('inf')]*n\n    for i in range(1, n+1):\n        j = 1\n        while j*j <= i:\n            dp[i] = min(dp[i], dp[i-j*j]+1); j += 1\n    return dp[n]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    return [next(_gen_counter) % 100 + 1]",
   "fixedCases": [

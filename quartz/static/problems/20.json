@@ -11,6 +11,7 @@
   "returnType": "bool",
   "inputType": "array",
   "template": "def isValid(s):\n    pass",
+  "templateJs": "/**\n * @param {string} s\n * @return {boolean}\n */\nfunction isValid(s) {\n  // 在这里写你的代码\n}",
   "reference": "def isValid(s):\n    pair = {')':'(', ']':'[', '}':'{'}\n    stack = []\n    for c in s:\n        if c in pair:\n            if not stack or stack[-1] != pair[c]: return False\n            stack.pop()\n        else: stack.append(c)\n    return not stack",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20\n    return [''.join(random.choice('()[]{}') for _ in range(n))]",
   "fixedCases": [

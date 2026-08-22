@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def lengthOfLongestSubstring(s):\n    pass",
+  "templateJs": "/**\n * @param {string} s\n * @return {number}\n */\nfunction lengthOfLongestSubstring(s) {\n  // 在这里写你的代码\n}",
   "reference": "def lengthOfLongestSubstring(s):\n    seen={}; l=ans=0\n    for r,c in enumerate(s):\n        if c in seen and seen[c]>=l: l=seen[c]+1\n        seen[c]=r; ans=max(ans, r-l+1)\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    return [''.join(random.choice('abcd') for _ in range(n))]",
   "fixedCases": [

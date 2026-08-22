@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def longestValidParentheses(s):\n    pass",
+  "templateJs": "/**\n * @param {string} s\n * @return {number}\n */\nfunction longestValidParentheses(s) {\n  // 在这里写你的代码\n}",
   "reference": "def longestValidParentheses(s):\n    stack = [-1]; ans = 0\n    for i, c in enumerate(s):\n        if c == '(': stack.append(i)\n        else:\n            stack.pop()\n            if not stack: stack.append(i)\n            else: ans = max(ans, i - stack[-1])\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20\n    return [''.join(random.choice('()') for _ in range(n))]",
   "fixedCases": [

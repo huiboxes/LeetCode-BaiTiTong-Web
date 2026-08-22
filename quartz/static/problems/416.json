@@ -11,6 +11,7 @@
   "returnType": "bool",
   "inputType": "array",
   "template": "def canPartition(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nfunction canPartition(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def canPartition(nums):\n    s = sum(nums)\n    if s % 2: return False\n    target = s // 2\n    dp = [True] + [False] * target\n    for x in nums:\n        for a in range(target, x - 1, -1):\n            dp[a] = dp[a] or dp[a - x]\n    return dp[target]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    nums = [random.randint(1, 30) for _ in range(n)]\n    return [nums]",
   "fixedCases": [

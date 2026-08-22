@@ -1,0 +1,26 @@
+{
+  "id": 236,
+  "slug": "lowest-common-ancestor-of-a-binary-tree",
+  "title": "二叉树的最近公共祖先",
+  "difficulty": "Medium",
+  "leetcodeCn": "https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/",
+  "leetcodeCom": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+  "topic": "二叉树",
+  "signature": "def lowestCommonAncestor(vals, p, q):",
+  "functionName": "lowestCommonAncestor",
+  "paramTypes": ["list", "int", "int"],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef lowestCommonAncestor(vals, p, q):\n    # vals: 层序数组（None 表示空节点），p/q: 目标节点值\n    # 返回最近公共祖先节点的值\n    # 在这里写你的代码\n    pass",
+  "templateJs": "/**\n * @param {number[]} vals\n * @param {number} p\n * @param {number} q\n * @return {number}\n */\nfunction lowestCommonAncestor(vals, p, q) {\n  // 在这里写你的代码\n}",
+  "reference": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef lowestCommonAncestor(vals, p, q):\n    if not vals:\n        return None\n    nodes = [None] * len(vals)\n    for i, v in enumerate(vals):\n        if v is not None:\n            nodes[i] = TreeNode(v)\n    for i in range(len(vals)):\n        if nodes[i] is not None:\n            li = 2 * i + 1\n            ri = 2 * i + 2\n            if li < len(vals):\n                nodes[i].left = nodes[li]\n            if ri < len(vals):\n                nodes[i].right = nodes[ri]\n    root = nodes[0]\n    def find(node, target):\n        if not node:\n            return None\n        if node.val == target:\n            return node\n        left = find(node.left, target)\n        if left:\n            return left\n        return find(node.right, target)\n    p_node = find(root, p)\n    q_node = find(root, q)\n    def lca(node, a, b):\n        if not node or node == a or node == b:\n            return node\n        left = lca(node.left, a, b)\n        right = lca(node.right, a, b)\n        if left and right:\n            return node\n        return left if left else right\n    ans = lca(root, p_node, q_node)\n    return ans.val if ans else None",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gen_tree_arr(maxn):\n    n = random.randint(3, maxn)\n    vals = random.sample(range(1, 1000), n)\n    arr = [vals[0]]\n    queue = [0]\n    vi = 1\n    while vi < len(vals):\n        if not queue: break\n        idx = queue.pop(0)\n        if vi < len(vals) and random.random() > 0.2:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n        if vi < len(vals) and random.random() > 0.2:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n    return arr\ndef _collect_vals(arr):\n    return [v for v in arr if v is not None]\ndef gen():\n    next(_gen_counter)\n    arr = _gen_tree_arr(12)\n    vals = _collect_vals(arr)\n    if len(vals) < 2:\n        arr = [1, 2, 3]\n        vals = _collect_vals(arr)\n    p, q = random.sample(vals, 2)\n    return [arr, p, q]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[3,5,1,6,2,0,8,null,null,7,4], 5, 1], "expected": 3 },
+    { "args": [[3,5,1,6,2,0,8,null,null,7,4], 5, 4], "expected": 5 },
+    { "args": [[1,2], 1, 2], "expected": 1 }
+  ]
+}

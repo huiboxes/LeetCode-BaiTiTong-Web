@@ -1,0 +1,26 @@
+{
+  "id": 208,
+  "slug": "implement-trie-prefix-tree",
+  "title": "实现 Trie（前缀树）",
+  "difficulty": "Medium",
+  "leetcodeCn": "https://leetcode.cn/problems/implement-trie-prefix-tree/",
+  "leetcodeCom": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+  "topic": "图论",
+  "signature": "class Trie",
+  "functionName": "Trie",
+  "paramTypes": [],
+  "returnType": "void",
+  "inputType": "design",
+  "template": "class Trie:\n    def __init__(self):\n        # 在这里写你的代码\n        pass\n\n    def insert(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n\n    def startsWith(self, prefix: str) -> bool:\n        pass",
+  "templateJs": "class Trie {\n  constructor() {\n    // 在这里初始化\n  }\n\n  insert(word) {\n    // 在这里写你的代码\n  }\n\n  search(word) {\n    // 在这里写你的代码\n  }\n\n  startsWith(prefix) {\n    // 在这里写你的代码\n  }\n}",
+  "reference": "class Trie:\n    def __init__(self):\n        self.children = {}\n        self.is_end = False\n\n    def insert(self, word):\n        node = self\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = Trie()\n            node = node.children[ch]\n        node.is_end = True\n\n    def search(self, word):\n        node = self._find(word)\n        return node is not None and node.is_end\n\n    def startsWith(self, prefix):\n        return self._find(prefix) is not None\n\n    def _find(self, s):\n        node = self\n        for ch in s:\n            if ch not in node.children:\n                return None\n            node = node.children[ch]\n        return node",
+  "generator": "import itertools, random, string\n_gen_counter = itertools.count()\n_charset = string.ascii_lowercase\ndef _rand_word():\n    n = random.randint(1, 8)\n    return \"\".join(random.choice(_charset) for _ in range(n))\ndef gen():\n    k = next(_gen_counter) % 15 + 5\n    ops = [\"Trie\"]\n    args = [[]]\n    words = []\n    for _ in range(k):\n        op = random.choice([\"insert\", \"insert\", \"search\", \"startsWith\"])\n        if op == \"insert\":\n            w = _rand_word()\n            words.append(w)\n            ops.append(op); args.append([w])\n        elif op == \"search\":\n            if words and random.random() < 0.5:\n                w = random.choice(words)\n            else:\n                w = _rand_word()\n            ops.append(op); args.append([w])\n        else:\n            if words and random.random() < 0.5:\n                w = random.choice(words)\n                w = w[:random.randint(1, max(1, len(w)))]\n            else:\n                w = _rand_word()\n            ops.append(op); args.append([w])\n    return [ops, args]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    {"ops": ["Trie", "insert", "search", "search", "startsWith", "insert", "search"], "args": [[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]], "expected": [null, null, true, false, true, null, true]},
+    {"ops": ["Trie", "insert", "startsWith", "search"], "args": [[], ["abc"], ["ab"], ["abcd"]], "expected": [null, null, true, false]},
+    {"ops": ["Trie", "search", "startsWith", "insert", "search", "startsWith"], "args": [[], ["a"], ["a"], ["a"], ["a"], ["a"]], "expected": [null, false, false, null, true, true]}
+  ]
+}

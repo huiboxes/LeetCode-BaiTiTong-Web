@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def merge(intervals):\n    pass",
+  "templateJs": "/**\n * @param {number[][]} intervals\n * @return {number[][]}\n */\nfunction merge(intervals) {\n  // 在这里写你的代码\n}",
   "reference": "def merge(intervals):\n    if not intervals: return []\n    intervals.sort()\n    res = [intervals[0]]\n    for s, e in intervals[1:]:\n        if s <= res[-1][1]: res[-1][1] = max(res[-1][1], e)\n        else: res.append([s, e])\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    ivs = []\n    for _ in range(n):\n        a = random.randint(0, 50)\n        b = a + random.randint(0, 10)\n        ivs.append([a, b])\n    return [ivs]",
   "fixedCases": [

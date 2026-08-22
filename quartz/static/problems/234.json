@@ -11,6 +11,7 @@
   "returnType": "bool",
   "inputType": "linkedlist",
   "template": "def isPalindrome(head):\n    pass",
+  "templateJs": "// ListNode 节点已由运行环境构造：node.val / node.next\n/**\n * @param {ListNode} head\n * @return {boolean}\n */\nfunction isPalindrome(head) {\n  // 在这里写你的代码\n}",
   "reference": "def isPalindrome(head):\n    vals = []\n    while head:\n        vals.append(head.val); head = head.next\n    return vals == vals[::-1]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    return [[random.randint(0, 9) for _ in range(n)]]",
   "fixedCases": [

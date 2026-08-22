@@ -1,0 +1,26 @@
+{
+  "id": 155,
+  "slug": "min-stack",
+  "title": "最小栈",
+  "difficulty": "Medium",
+  "leetcodeCn": "https://leetcode.cn/problems/min-stack/",
+  "leetcodeCom": "https://leetcode.com/problems/min-stack/",
+  "topic": "栈与堆",
+  "signature": "class MinStack",
+  "functionName": "MinStack",
+  "paramTypes": [],
+  "returnType": "void",
+  "inputType": "design",
+  "template": "class MinStack:\n    def __init__(self):\n        # 在这里写你的代码\n        pass\n\n    def push(self, val: int) -> None:\n        pass\n\n    def pop(self) -> None:\n        pass\n\n    def top(self) -> int:\n        pass\n\n    def getMin(self) -> int:\n        pass",
+  "templateJs": "class MinStack {\n  constructor() {\n    // 在这里初始化\n  }\n\n  push(val) {\n    // 在这里写你的代码\n  }\n\n  pop() {\n    // 在这里写你的代码\n  }\n\n  top() {\n    // 在这里写你的代码\n  }\n\n  getMin() {\n    // 在这里写你的代码\n  }\n}",
+  "reference": "class MinStack:\n    def __init__(self):\n        self.stack = []\n        self.min_stack = []\n\n    def push(self, val):\n        self.stack.append(val)\n        if not self.min_stack or val <= self.min_stack[-1]:\n            self.min_stack.append(val)\n\n    def pop(self):\n        val = self.stack.pop()\n        if val == self.min_stack[-1]:\n            self.min_stack.pop()\n\n    def top(self):\n        return self.stack[-1]\n\n    def getMin(self):\n        return self.min_stack[-1]",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 5\n    ops = [\"MinStack\"]\n    args = [[]]\n    for _ in range(n):\n        op = random.choice([\"push\", \"push\", \"pop\", \"top\", \"getMin\"])\n        if op == \"push\":\n            ops.append(op); args.append([random.randint(-100, 100)])\n        elif op == \"pop\":\n            if len(ops) > 1:\n                ops.append(op); args.append([])\n        elif op == \"top\":\n            if len(ops) > 1:\n                ops.append(op); args.append([])\n        else:\n            if len(ops) > 1:\n                ops.append(op); args.append([])\n    return [ops, args]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    {"ops": ["MinStack", "push", "push", "push", "getMin", "pop", "top", "getMin"], "args": [[], [-2], [0], [-3], [], [], [], []], "expected": [null, null, null, null, -3, null, 0, -2]},
+    {"ops": ["MinStack", "push", "getMin", "push", "getMin"], "args": [[], [5], [], [3], []], "expected": [null, null, 5, null, 3]},
+    {"ops": ["MinStack", "push", "push", "pop", "getMin"], "args": [[], [1], [2], [], []], "expected": [null, null, null, null, 1]}
+  ]
+}

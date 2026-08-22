@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def maxSubArray(nums):\n    # 在这里写你的代码\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction maxSubArray(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def maxSubArray(nums):\n    ans = cur = nums[0]\n    for x in nums[1:]:\n        cur = max(x, cur + x)\n        ans = max(ans, cur)\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 30 + 1\n    return [[random.randint(-20, 20) for _ in range(n)]]",
   "fixedCases": [

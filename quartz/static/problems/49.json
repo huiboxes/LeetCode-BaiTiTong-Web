@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def groupAnagrams(strs):\n    pass",
+  "templateJs": "/**\n * @param {string[]} strs\n * @return {string[][]}\n */\nfunction groupAnagrams(strs) {\n  // 在这里写你的代码\n}",
   "reference": "def groupAnagrams(strs):\n    from collections import defaultdict\n    d = defaultdict(list)\n    for s in strs:\n        d[''.join(sorted(s))].append(s)\n    return list(d.values())",
   "generator": "import itertools, random, string\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    return [[''.join(random.choice('abcde') for _ in range(random.randint(1,6))) for _ in range(n)]]",
   "comparator": "def cmp(a, b):\n    # 分组集合比较：每组排序后 frozenset，整体集合相等\n    def norm(x):\n        return set(frozenset(g) for g in x)\n    return norm(a) == norm(b)",

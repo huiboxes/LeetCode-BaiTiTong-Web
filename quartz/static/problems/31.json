@@ -12,6 +12,7 @@
   "inputType": "array",
   "mutatesInput": true,
   "template": "def nextPermutation(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {void}\n */\nfunction nextPermutation(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def nextPermutation(nums):\n    n = len(nums); i = n - 2\n    while i >= 0 and nums[i] >= nums[i+1]: i -= 1\n    if i >= 0:\n        j = n - 1\n        while nums[j] <= nums[i]: j -= 1\n        nums[i], nums[j] = nums[j], nums[i]\n    nums[i+1:] = reversed(nums[i+1:])",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 8 + 1\n    return [[random.randint(1, 9) for _ in range(n)]]",
   "fixedCases": [

@@ -12,6 +12,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def search(nums, target):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nfunction search(nums, target) {\n  // 在这里写你的代码\n}",
   "reference": "def search(nums, target):\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        m = (l + r) // 2\n        if nums[m] == target: return m\n        if nums[l] <= nums[m]:\n            if nums[l] <= target < nums[m]: r = m - 1\n            else: l = m + 1\n        else:\n            if nums[m] < target <= nums[r]: l = m + 1\n            else: r = m - 1\n    return -1",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    nums = sorted(random.sample(range(-30, 30), n))\n    k = random.randint(0, n - 1)\n    nums = nums[k:] + nums[:k]\n    target = random.randint(-30, 30)\n    return [nums, target]",
   "fixedCases": [

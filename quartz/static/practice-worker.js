@@ -1,13 +1,13 @@
 // Pyodide 对拍判题 Worker
 // 职责：加载 Pyodide → 注入参考解 + 用户代码 + 生成器 + 比较器 → 跑固定用例 + 对拍 → 回传结果
-importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js");
+importScripts("/static/vendor/pyodide@0.26.2/pyodide.js");
 
 let pyodideReady = null;
 
 async function getPyodide() {
   if (!pyodideReady) {
     pyodideReady = loadPyodide({
-      indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/",
+      indexURL: "/static/vendor/pyodide@0.26.2/",
     });
   }
   return await pyodideReady;
@@ -128,6 +128,28 @@ def _serialize(x):
     return x`;
 }
 
+// 设计题 harness：跑操作序列 [ops] + [args]，返回每步序列化结果
+// 约定：ops[0] 是构造函数名（== 类名），后续是方法名；args[i] 是该步的参数列表
+// 返回值 None 表示构造/void，其余用 json.dumps 序列化（bool/int/str/list 等）
+function buildDesignHarness() {
+  return `
+import json as _json
+def _run_ops(cls, ops, args):
+    res = []
+    obj = None
+    name = cls.__name__
+    for i, op in enumerate(ops):
+        a = args[i] if i < len(args) else []
+        if i == 0:
+            obj = cls(*a)
+            res.append(None)
+            continue
+        r = getattr(obj, op)(*a)
+        res.append(None if r is None else _json.dumps(_serialize(r)))
+    return res
+`;
+}
+
 // 把 args（JS 参数数组）转成 Python 调用参数串，展开为 fn(arg1, arg2, ...) 形式
 // 约定：gen() 和 fixedCases.args 都返回「参数列表」[参数1, 参数2, ...]，此处展开为逗号分隔的 Python 字面量
 // 链表/树的参数（按 inputType）需用 _make_list/_make_tree 包装
@@ -141,10 +163,149 @@ function buildCallArgs(args, inputType) {
   return args.map(toPyLiteral).join(", ");
 }
 
+// ===== JavaScript 执行器（用户写 JS 时用）=====
+// 在 Worker 内用 new Function 跑用户 JS 代码，提供与 Python harness 对齐的 helper：
+// makeList/makeTree/serialize/runOps，输出格式与 Python _serialize 一致（JSON 可序列化的数组/标量）
+// 参考解仍用 Python（Pyodide），两边吃同一份 JSON 输入，各跑各的，比 JSON 输出。
+
+// JS 端 harness 源码（作为字符串注入到用户代码前）
+function buildJsHarness(inputType) {
+  const shared = `
+// 链表节点
+function ListNode(val, next) { this.val = (val===undefined?0:val); this.next = (next===undefined?null:next); }
+// 树节点
+function TreeNode(val, left, right) { this.val = (val===undefined?0:val); this.left = (left===undefined?null:left); this.right = (right===undefined?null:right); }
+`;
+  let helpers = "";
+  if (inputType === "linkedlist") {
+    helpers = `
+function makeList(vals) {
+  if (!vals || vals.length === 0) return null;
+  const head = new ListNode(vals[0]);
+  let cur = head;
+  for (let i = 1; i < vals.length; i++) { cur.next = new ListNode(vals[i]); cur = cur.next; }
+  return head;
+}
+function serialize(x) {
+  if (x === null || x === undefined) return [];
+  if (x instanceof ListNode) {
+    const vals = [];
+    while (x) { vals.push(x.val); x = x.next; }
+    return vals;
+  }
+  return x;
+}
+`;
+  } else if (inputType === "tree") {
+    helpers = `
+function makeTree(vals) {
+  if (!vals || vals.length === 0) return null;
+  const root = new TreeNode(vals[0]);
+  const queue = [root];
+  let i = 1;
+  while (i < vals.length) {
+    const node = queue.shift();
+    if (i < vals.length && vals[i] !== null && vals[i] !== undefined) { node.left = new TreeNode(vals[i]); queue.push(node.left); }
+    i++;
+    if (i < vals.length && vals[i] !== null && vals[i] !== undefined) { node.right = new TreeNode(vals[i]); queue.push(node.right); }
+    i++;
+  }
+  return root;
+}
+function serialize(x) {
+  if (x === null || x === undefined) return [];
+  if (!(x instanceof TreeNode)) return x;
+  const res = [];
+  const q = [x];
+  while (q.length) {
+    const n = q.shift();
+    if (n === null) { res.push(null); continue; }
+    res.push(n.val);
+    q.push(n.left); q.push(n.right);
+  }
+  while (res.length && res[res.length - 1] === null) res.pop();
+  return res;
+}
+`;
+  } else if (inputType === "design") {
+    helpers = `
+function runOps(Cls, ops, args) {
+  const res = [];
+  let obj = null;
+  for (let i = 0; i < ops.length; i++) {
+    const a = args[i] || [];
+    if (i === 0) { obj = new Cls(...a); res.push(null); continue; }
+    const r = obj[ops[i]](...a);
+    res.push(r === undefined ? null : serialize(r));
+  }
+  return res;
+}
+function serialize(x) { return x; }
+`;
+  } else {
+    helpers = `
+function serialize(x) { return x; }
+`;
+  }
+  return shared + "\n" + helpers;
+}
+
+// 在 Worker 里跑用户 JS 代码并返回结果（JSON 可序列化）
+// userCode: 用户写的 JS（含 function 定义或 class 定义）
+// callCode: 调用片段，如 "serialize(twoSum([2,7,11,15], 9))" —— 由调用方拼接
+// timeoutMs: 超时毫秒，超时抛错
+function runJs(userCode, harnessCode, callCode, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("运行超时")), timeoutMs || 8000);
+    try {
+      // 用 new Function 隔离作用域：harness + 用户代码 + return 调用结果
+      // 用户代码里定义的 function/class 在 new Function 作用域内可见
+      const fn = new Function(harnessCode + "\n" + userCode + "\nreturn (" + callCode + ");");
+      const result = fn();
+      clearTimeout(timer);
+      resolve(result);
+    } catch (e) {
+      clearTimeout(timer);
+      reject(e);
+    }
+  });
+}
+
+// 构造 JS 端调用片段：把 args（JSON 参数）按 inputType 包装后调用用户函数
+// 例如 array: twoSum([2,7,11,15], 9) ；linkedlist: serialize(mergeKLists(makeList([1,4,5]), ...))
+function buildJsCall(fn, args, inputType) {
+  if (inputType === "linkedlist") {
+    const callArgs = args.map((a) => `makeList(${JSON.stringify(a)})`).join(", ");
+    return `serialize(${fn}(${callArgs}))`;
+  }
+  if (inputType === "tree") {
+    const callArgs = args.map((a) => `makeTree(${JSON.stringify(a)})`).join(", ");
+    return `serialize(${fn}(${callArgs}))`;
+  }
+  const callArgs = args.map((a) => JSON.stringify(a)).join(", ");
+  return `serialize(${fn}(${callArgs}))`;
+}
+
+// JS 端原地修改题：返回第一个参数修改后的序列化结果
+function buildJsMutateCall(fn, args, inputType) {
+  const rest = args.slice(1).map((a) => JSON.stringify(a)).join(", ");
+  const callArgs = rest ? `_arg0, ${rest}` : "_arg0";
+  const arg0Init = inputType === "linkedlist" ? `makeList(${JSON.stringify(args[0])})`
+    : inputType === "tree" ? `makeTree(${JSON.stringify(args[0])})`
+    : JSON.stringify(args[0]);
+  return `(() => { let _arg0 = ${arg0Init}; ${fn}(${callArgs}); return serialize(_arg0); })()`;
+}
+
+// JS 端设计题调用：runOps(类名, ops, args)
+function buildJsDesignCall(fn, ops, opArgs) {
+  return `runOps(${fn}, ${JSON.stringify(ops)}, ${JSON.stringify(opArgs)})`;
+}
+
 self.onmessage = async (e) => {
-  const { type, problem, userCode, roundLimit } = e.data;
+  const { type, problem, userCode, roundLimit, lang } = e.data;
   if (type !== "judge") return;
   const fn = problem.functionName;
+  const isJs = lang === "javascript";
 
   try {
     self.postMessage({ type: "progress", stage: "loading" });
@@ -154,6 +315,7 @@ self.onmessage = async (e) => {
     pyodide.runPython(
       [
         buildHarnessCode(problem.inputType),
+        problem.inputType === "design" ? buildDesignHarness() : "",
         problem.reference,
         problem.comparator
           ? problem.comparator.replace(/^def cmp\b/, "def _cmp")
@@ -161,10 +323,18 @@ self.onmessage = async (e) => {
       ].join("\n\n")
     );
     // 保存参考解引用，防止被用户代码覆盖
+    // 函数题：_ref_<fn> = <fn>；设计题：<fn> 是类名，同样保存类引用
     pyodide.runPython(`_ref_${fn} = ${fn}`);
 
-    // 2. 注入用户代码（可能含 class 重复定义，会覆盖同名函数——这正是我们要的）
-    pyodide.runPython(userCode);
+    // 2. 注入用户代码
+    // Python 模式：用户代码注入 Pyodide（class 重复定义会覆盖同名函数——这正是我们要的）
+    // JS 模式：用户代码不进 Pyodide，稍后用 runJs 在 JS 端跑；这里只准备 JS harness
+    let jsHarness = "";
+    if (isJs) {
+      jsHarness = buildJsHarness(problem.inputType);
+    } else {
+      pyodide.runPython(userCode);
+    }
 
     const results = [];
     let allPass = true;
@@ -173,7 +343,27 @@ self.onmessage = async (e) => {
     for (const tc of problem.fixedCases) {
       try {
         let got;
-        if (problem.mutatesInput) {
+        if (isJs) {
+          // JS 模式：用 runJs 跑用户码，expected 直接用 tc.expected
+          let callCode;
+          if (problem.inputType === "design") {
+            callCode = buildJsDesignCall(fn, tc.ops, tc.args);
+          } else if (problem.mutatesInput) {
+            callCode = buildJsMutateCall(fn, tc.args, problem.inputType);
+          } else {
+            callCode = buildJsCall(fn, tc.args, problem.inputType);
+          }
+          got = await runJs(userCode, jsHarness, callCode, problem.timeoutMs);
+        } else if (problem.inputType === "design") {
+          // 设计题：操作序列 [ops]+[args]，跑 _run_ops 得到每步序列化结果列表
+          // None 步（构造/void）在 expected 里对应 null
+          const opsPy = JSON.stringify(tc.ops);
+          const argsPy = JSON.stringify(tc.args);
+          const raw = pyodide.runPython(
+            `import json as _j\n_out = _run_ops(${fn}, _j.loads(${JSON.stringify(opsPy)}), _j.loads(${JSON.stringify(argsPy)}))\n_j.dumps([None if x is None else _j.loads(x) for x in _out])`
+          );
+          got = JSON.parse(raw);
+        } else if (problem.mutatesInput) {
           // 原地修改题：函数返回 None，比修改后的第一个参数
           // 第一个参数用 _arg0 变量传入（引用），调用后序列化 _arg0
           const arg0Py = toPyLiteral(tc.args[0]);
@@ -203,7 +393,7 @@ self.onmessage = async (e) => {
         results.push({
           label: "示例测试",
           status: pass ? "pass" : "WA",
-          input: tc.args,
+          input: problem.inputType === "design" ? { ops: tc.ops, args: tc.args } : tc.args,
           expected: tc.expected,
           got,
         });
@@ -213,7 +403,7 @@ self.onmessage = async (e) => {
           label: "示例测试",
           status: "RE",
           error: err.message,
-          input: tc.args,
+          input: problem.inputType === "design" ? { ops: tc.ops, args: tc.args } : tc.args,
         });
         allPass = false;
       }
@@ -239,10 +429,18 @@ self.onmessage = async (e) => {
           continue; // 生成器偶发失败，跳过该轮
         }
 
+        // 设计题：args = [ops, args]；标准题：args = [参数1, 参数2, ...]
+        const isDesign = problem.inputType === "design";
+
         // 参考解
         let refOut;
         try {
-          if (problem.mutatesInput) {
+          if (isDesign) {
+            const [ops, opArgs] = args;
+            refOut = pyodide.runPython(
+              `import json as _j\n_out = _run_ops(_ref_${fn}, _j.loads(${JSON.stringify(JSON.stringify(ops))}), _j.loads(${JSON.stringify(JSON.stringify(opArgs))}))\n_j.dumps([None if x is None else _j.loads(x) for x in _out])`
+            );
+          } else if (problem.mutatesInput) {
             // 原地修改题：深拷贝输入给参考解，调用后序列化修改后的 _arg0
             const arg0Py = toPyLiteral(args[0]);
             const restArgs = args.slice(1).map(toPyLiteral).join(", ");
@@ -263,7 +461,25 @@ self.onmessage = async (e) => {
         // 用户代码
         let userOut;
         try {
-          if (problem.mutatesInput) {
+          if (isJs) {
+            // JS 模式：用 runJs 跑用户码，返回 JSON 可序列化值
+            let callCode;
+            if (isDesign) {
+              const [ops, opArgs] = args;
+              callCode = buildJsDesignCall(fn, ops, opArgs);
+            } else if (problem.mutatesInput) {
+              callCode = buildJsMutateCall(fn, args, problem.inputType);
+            } else {
+              callCode = buildJsCall(fn, args, problem.inputType);
+            }
+            const jsResult = await runJs(userCode, jsHarness, callCode, problem.timeoutMs);
+            userOut = JSON.stringify(jsResult);
+          } else if (isDesign) {
+            const [ops, opArgs] = args;
+            userOut = pyodide.runPython(
+              `import json as _j\n_out = _run_ops(${fn}, _j.loads(${JSON.stringify(JSON.stringify(ops))}), _j.loads(${JSON.stringify(JSON.stringify(opArgs))}))\n_j.dumps([None if x is None else _j.loads(x) for x in _out])`
+            );
+          } else if (problem.mutatesInput) {
             const arg0Py = toPyLiteral(args[0]);
             const restArgs = args.slice(1).map(toPyLiteral).join(", ");
             const callStr = restArgs ? `_arg0, ${restArgs}` : "_arg0";
@@ -281,7 +497,7 @@ self.onmessage = async (e) => {
             label: `随机测试 #${i + 1}`,
             status: "RE",
             error: err.message,
-            input: args,
+            input: isDesign ? { ops: args[0], args: args[1] } : args,
           });
           allPass = false;
           break;
@@ -304,7 +520,7 @@ self.onmessage = async (e) => {
           results.push({
             label: `随机测试 #${i + 1}`,
             status: "WA",
-            input: args,
+            input: isDesign ? { ops: args[0], args: args[1] } : args,
             expected: JSON.parse(refOut),
             got: JSON.parse(userOut),
           });

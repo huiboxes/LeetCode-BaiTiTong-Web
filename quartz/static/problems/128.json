@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def longestConsecutive(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction longestConsecutive(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def longestConsecutive(nums):\n    s = set(nums)\n    ans = 0\n    for x in s:\n        if x - 1 not in s:\n            cur = 1\n            while x + cur in s: cur += 1\n            ans = max(ans, cur)\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 30 + 1\n    return [[random.randint(-50, 50) for _ in range(n)]]",
   "fixedCases": [

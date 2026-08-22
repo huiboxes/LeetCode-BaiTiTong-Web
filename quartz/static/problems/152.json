@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def maxProduct(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction maxProduct(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def maxProduct(nums):\n    ans = curmax = curmin = nums[0]\n    for x in nums[1:]:\n        candidates = (x, curmax * x, curmin * x)\n        curmax = max(candidates)\n        curmin = min(candidates)\n        ans = max(ans, curmax)\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[[random.choice([-2,-1,0,1,2,3]) for _ in range(n)]]]",
   "fixedCases": [

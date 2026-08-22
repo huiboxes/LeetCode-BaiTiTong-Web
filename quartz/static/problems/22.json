@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def generateParenthesis(n):\n    pass",
+  "templateJs": "/**\n * @param {number} n\n * @return {string[]}\n */\nfunction generateParenthesis(n) {\n  // 在这里写你的代码\n}",
   "reference": "def generateParenthesis(n):\n    res = []\n    def dfs(l, r, path):\n        if len(path) == 2*n: res.append(''.join(path)); return\n        if l < n: dfs(l+1, r, path+['('])\n        if r < l: dfs(l, r+1, path+[')'])\n    dfs(0, 0, [])\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    return [next(_gen_counter) % 6 + 1]",
   "fixedCases": [

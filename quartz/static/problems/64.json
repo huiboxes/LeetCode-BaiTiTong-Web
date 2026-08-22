@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def minPathSum(grid):\n    pass",
+  "templateJs": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nfunction minPathSum(grid) {\n  // 在这里写你的代码\n}",
   "reference": "def minPathSum(grid):\n    m, n = len(grid), len(grid[0])\n    dp = [0] * n\n    dp[0] = grid[0][0]\n    for j in range(1, n): dp[j] = dp[j-1] + grid[0][j]\n    for i in range(1, m):\n        dp[0] += grid[i][0]\n        for j in range(1, n): dp[j] = min(dp[j], dp[j-1]) + grid[i][j]\n    return dp[-1]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 8 + 1\n    n = next(_gen_counter) % 8 + 1\n    return [[[random.randint(0, 20) for _ in range(n)] for _ in range(m)]]",
   "fixedCases": [

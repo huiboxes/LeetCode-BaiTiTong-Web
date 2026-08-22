@@ -59,10 +59,10 @@
 
   function ensureDeps(cb) {
     if (window.AICoach && window.marked) return cb();
-    loadStyle("https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/dracula.min.css");
+    loadStyle("/static/vendor/codemirror@5.65.16/theme/dracula.min.css");
     Promise.all([
       window.AICoach ? Promise.resolve() : loadScript("/static/ai-coach.js"),
-      window.marked ? Promise.resolve() : loadScript("https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"),
+      window.marked ? Promise.resolve() : loadScript("/static/vendor/marked@12.0.2/marked.min.js"),
     ]).then(cb);
   }
 
@@ -108,16 +108,25 @@
     input.value = "";
     sendBtn.disabled = true;
     sendBtn.textContent = "思考中…";
-    chatHistory.push({ role: "assistant", content: "正在思考…" });
+    chatHistory.push({ role: "assistant", content: "" });
+    const msgIdx = chatHistory.length - 1;
     renderChat();
     try {
-      const reply = await window.AICoach.chat({ problem, messages: chatHistory.slice(0, -1) });
-      chatHistory[chatHistory.length - 1].content = reply;
-      renderChat();
+      await window.AICoach.chatStream({
+        problem,
+        messages: chatHistory.slice(0, msgIdx),
+        onDelta: (_delta, full) => {
+          chatHistory[msgIdx].content = full;
+          renderChat();
+        },
+      });
+      if (!chatHistory[msgIdx].content) {
+        chatHistory[msgIdx].content = "（AI 没有返回内容，请再试一次）";
+        renderChat();
+      }
     } catch (e) {
-      chatHistory.pop();
+      chatHistory[msgIdx].content = "出错了：" + e.message;
       renderChat();
-      appendMsg("assistant", "出错了：" + e.message);
     } finally {
       sendBtn.disabled = false;
       sendBtn.textContent = "发送";

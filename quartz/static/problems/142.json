@@ -1,0 +1,27 @@
+{
+  "id": 142,
+  "slug": "linked-list-cycle-ii",
+  "title": "环形链表 II",
+  "difficulty": "Medium",
+  "leetcodeCn": "https://leetcode.cn/problems/linked-list-cycle-ii/",
+  "leetcodeCom": "https://leetcode.com/problems/linked-list-cycle-ii/",
+  "topic": "链表",
+  "signature": "def detectCycle(vals, pos):",
+  "functionName": "detectCycle",
+  "paramTypes": ["list", "int"],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def detectCycle(vals, pos):\n    # 在这里写你的代码\n    # vals: 链表节点值数组\n    # pos: 环入口节点下标，-1 表示无环\n    # 返回环入口节点的值（无环返回 None）\n    pass",
+  "templateJs": "/**\n * @param {number[]} vals\n * @param {number} pos\n * @return {number}\n */\nfunction detectCycle(vals, pos) {\n  // 在这里写你的代码\n}",
+  "reference": "def detectCycle(vals, pos):\n    class ListNode:\n        __slots__ = (\"val\", \"next\")\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n    if not vals:\n        return None\n    nodes = [ListNode(v) for v in vals]\n    for i in range(len(nodes) - 1):\n        nodes[i].next = nodes[i + 1]\n    head = nodes[0]\n    if pos != -1:\n        nodes[-1].next = nodes[pos]\n    slow = fast = head\n    has_cycle = False\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            has_cycle = True\n            break\n    if not has_cycle:\n        return None\n    slow = head\n    while slow is not fast:\n        slow = slow.next\n        fast = fast.next\n    return slow.val",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 2\n    vals = [random.randint(-100, 100) for _ in range(n)]\n    if random.random() < 0.75:\n        pos = random.randint(0, n - 1)\n    else:\n        pos = -1\n    return [vals, pos]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[3, 2, 0, -4], 1], "expected": 2 },
+    { "args": [[1, 2], 0], "expected": 1 },
+    { "args": [[1], -1], "expected": null },
+    { "args": [[3, 2, 0, -4], 0], "expected": 3 }
+  ]
+}

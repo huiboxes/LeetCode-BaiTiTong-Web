@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def majorityElement(nums):\n    # 在这里写你的代码\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction majorityElement(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def majorityElement(nums):\n    cnt = 0\n    cand = None\n    for x in nums:\n        if cnt == 0:\n            cand = x\n        cnt += 1 if x == cand else -1\n    return cand",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    if n % 2 == 0:\n        n += 1\n    maj = random.randint(0, 100)\n    nums = [maj] * (n // 2 + 1)\n    nums += [random.randint(0, 100) for _ in range(n // 2)]\n    random.shuffle(nums)\n    return [nums]",
   "fixedCases": [

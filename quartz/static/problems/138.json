@@ -1,0 +1,27 @@
+{
+  "id": 138,
+  "slug": "copy-list-with-random-pointer",
+  "title": "随机链表的复制",
+  "difficulty": "Medium",
+  "leetcodeCn": "https://leetcode.cn/problems/copy-list-with-random-pointer/",
+  "leetcodeCom": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+  "topic": "链表",
+  "signature": "def copyRandomList(vals, randomIndices):",
+  "functionName": "copyRandomList",
+  "paramTypes": ["list", "list"],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def copyRandomList(vals, randomIndices):\n    # vals: 节点值数组；randomIndices[i] 是第 i 个节点 random 指向的下标（-1 表示 null）\n    # 返回深拷贝链表序列化结果 [vals, randomIndices]\n    pass",
+  "templateJs": "/**\n * @param {number[]} vals\n * @param {number[]} randomIndices\n * @return {number[][]}\n */\nfunction copyRandomList(vals, randomIndices) {\n  // 在这里写你的代码\n}",
+  "reference": "def copyRandomList(vals, randomIndices):\n    n = len(vals)\n    if n == 0:\n        return [[], []]\n    class Node:\n        __slots__ = (\"val\", \"next\", \"random\")\n        def __init__(self, val):\n            self.val = val\n            self.next = None\n            self.random = None\n        def __hash__(self):\n            return id(self)\n        def __eq__(self, other):\n            return self is other\n    nodes = [Node(v) for v in vals]\n    for i in range(n - 1):\n        nodes[i].next = nodes[i + 1]\n    for i, ri in enumerate(randomIndices):\n        if ri != -1:\n            nodes[i].random = nodes[ri]\n    head = nodes[0]\n    node_map = {}\n    def get_node(old):\n        if old is None:\n            return None\n        if old not in node_map:\n            node_map[old] = Node(old.val)\n        return node_map[old]\n    cur = head\n    while cur:\n        get_node(cur)\n        cur = cur.next\n    cur = head\n    while cur:\n        new = node_map[cur]\n        new.next = get_node(cur.next)\n        new.random = get_node(cur.random)\n        cur = cur.next\n    new_head = node_map[head] if head else None\n    new_nodes = []\n    cur = new_head\n    while cur:\n        new_nodes.append(cur)\n        cur = cur.next\n    id_to_idx = {}\n    for idx, nd in enumerate(new_nodes):\n        id_to_idx[id(nd)] = idx\n    out_vals = []\n    out_random = []\n    for nd in new_nodes:\n        out_vals.append(nd.val)\n        if nd.random is None:\n            out_random.append(-1)\n        else:\n            out_random.append(id_to_idx[id(nd.random)])\n    return [out_vals, out_random]",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    vals = [random.randint(-100, 100) for _ in range(n)]\n    randomIndices = [random.randint(-1, n - 1) for _ in range(n)]\n    return [vals, randomIndices]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[7, 13, 11, 10, 1], [-1, 0, 2, 0, 4]], "expected": [[7, 13, 11, 10, 1], [-1, 0, 2, 0, 4]] },
+    { "args": [[1, 2], [1, 1]], "expected": [[1, 2], [1, 1]] },
+    { "args": [[3], [0]], "expected": [[3], [0]] },
+    { "args": [[], []], "expected": [[], []] }
+  ]
+}

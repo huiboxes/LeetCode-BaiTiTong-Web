@@ -1,0 +1,27 @@
+{
+  "id": 114,
+  "slug": "flatten-binary-tree-to-linked-list",
+  "title": "二叉树展开为链表",
+  "difficulty": "Medium",
+  "leetcodeCn": "https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/",
+  "leetcodeCom": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/",
+  "topic": "二叉树",
+  "signature": "def flatten(vals):",
+  "functionName": "flatten",
+  "paramTypes": ["list"],
+  "returnType": "list",
+  "inputType": "array",
+  "template": "def flatten(vals):\n    # 在这里写你的代码\n    # vals 是二叉树的层序数组表示\n    # 展开后返回前序遍历的 val 列表\n    pass",
+  "templateJs": "/**\n * @param {number[]} vals\n * @return {number[]}\n */\nfunction flatten(vals) {\n  // 在这里写你的代码\n}",
+  "reference": "def flatten(vals):\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n    def make_tree(arr):\n        if not arr:\n            return None\n        root = TreeNode(arr[0])\n        queue = [root]\n        i = 1\n        while queue and i < len(arr):\n            node = queue.pop(0)\n            if i < len(arr) and arr[i] is not None:\n                node.left = TreeNode(arr[i])\n                queue.append(node.left)\n            i += 1\n            if i < len(arr) and arr[i] is not None:\n                node.right = TreeNode(arr[i])\n                queue.append(node.right)\n            i += 1\n        return root\n    def do_flatten(root):\n        cur = root\n        while cur:\n            if cur.left:\n                prev = cur.left\n                while prev.right:\n                    prev = prev.right\n                prev.right = cur.right\n                cur.right = cur.left\n                cur.left = None\n            cur = cur.right\n    def preorder(root):\n        res = []\n        cur = root\n        while cur:\n            res.append(cur.val)\n            cur = cur.right\n        return res\n    root = make_tree(vals)\n    do_flatten(root)\n    return preorder(root)",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gen_tree_arr(maxn):\n    n = random.randint(0, maxn)\n    if n == 0:\n        return []\n    vals = [random.randint(-20, 20) for _ in range(n)]\n    arr = [vals[0]]\n    queue = [0]\n    vi = 1\n    while vi < len(vals):\n        if not queue:\n            break\n        idx = queue.pop(0)\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n    return arr\ndef gen():\n    next(_gen_counter)\n    return [_gen_tree_arr(15)]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[1, 2, 5, 3, 4, null, 6]], "expected": [1, 2, 3, 4, 5, 6] },
+    { "args": [[]], "expected": [] },
+    { "args": [[0]], "expected": [0] },
+    { "args": [[1, 2, null, 3]], "expected": [1, 2, 3] }
+  ]
+}

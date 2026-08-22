@@ -171,6 +171,97 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
     return data.choices?.[0]?.message?.content || "（AI 没有返回内容，请再试一次）";
   }
 
+  // 流式对话：onDelta(text) 每收到一段增量就回调，onDone(fullText) 流结束时回调
+  // 兼容标准 OpenAI SSE（data: {choices[0].delta.content}）与某些非标准服务
+  async function chatStream({ problem, messages, onDelta, onDone }) {
+    const cfg = loadConfig();
+    if (!isConfigured()) throw new Error("未配置 AI 服务");
+    const url = chatEndpoint(cfg.baseUrl);
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + (cfg.apiKey || "ollama"),
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [{ role: "system", content: buildSystemPrompt(problem) }, ...messages],
+        temperature: 0.7,
+        stream: true,
+      }),
+    });
+    if (!resp.ok) {
+      const text = await resp.text().catch(() => "");
+      if (resp.status === 401) throw new Error("密钥无效或未授权（401），请检查配置");
+      if (resp.status === 404) throw new Error("端点或模型名错误（404），请检查地址和模型名");
+      if (resp.status === 402 || resp.status === 429) throw new Error("余额不足或被限流（" + resp.status + "）");
+      throw new Error(`AI 服务返回错误（${resp.status}）：${text.slice(0, 150)}`);
+    }
+
+    // 服务端不支持 stream（返回普通 JSON）→ 降级为一次性返回
+    const ctype = resp.headers.get("content-type") || "";
+    if (!ctype.includes("text/event-stream") && !resp.body) {
+      const data = await resp.json();
+      const full = data.choices?.[0]?.message?.content || "（AI 没有返回内容，请再试一次）";
+      if (onDelta) onDelta(full);
+      if (onDone) onDone(full);
+      return full;
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buf = "";
+    let full = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      // SSE 以 \n\n 分隔事件，按行处理
+      const lines = buf.split("\n");
+      buf = lines.pop(); // 保留最后不完整的一行
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith(":")) continue; // 空行 / 注释心跳
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") continue;
+        try {
+          const obj = JSON.parse(payload);
+          // 标准 OpenAI：choices[0].delta.content
+          const delta = obj.choices?.[0]?.delta?.content
+            ?? obj.choices?.[0]?.message?.content // 个别服务塞这里
+            ?? "";
+          if (delta) {
+            full += delta;
+            if (onDelta) onDelta(delta, full);
+          }
+        } catch {
+          // 非 JSON 行（如部分代理直接吐纯文本）→ 当作增量
+          if (payload) {
+            full += payload;
+            if (onDelta) onDelta(payload, full);
+          }
+        }
+      }
+    }
+    // 处理 buf 里残留的最后一段
+    if (buf.trim().startsWith("data:")) {
+      const payload = buf.trim().slice(5).trim();
+      if (payload && payload !== "[DONE]") {
+        try {
+          const obj = JSON.parse(payload);
+          const delta = obj.choices?.[0]?.delta?.content ?? obj.choices?.[0]?.message?.content ?? "";
+          if (delta) { full += delta; if (onDelta) onDelta(delta, full); }
+        } catch {
+          full += payload; if (onDelta) onDelta(payload, full);
+        }
+      }
+    }
+    if (onDone) onDone(full);
+    return full || "（AI 没有返回内容，请再试一次）";
+  }
+
   // ===== 配置表单 UI（可渲染到任意容器，doc-ai 浮层与刷题页共用）=====
   // onSaved: 保存成功后的回调（用于刷新面板状态）
   function renderConfigForm(container, onSaved) {
@@ -297,5 +388,5 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
     document.head.appendChild(style);
   }
 
-  return { loadConfig, saveConfig, isConfigured, chat, testConnection, renderConfigForm, injectStyles, PRESETS };
+  return { loadConfig, saveConfig, isConfigured, chat, chatStream, testConnection, renderConfigForm, injectStyles, PRESETS };
 })();

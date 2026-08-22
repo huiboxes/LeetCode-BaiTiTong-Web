@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def lengthOfLIS(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction lengthOfLIS(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def lengthOfLIS(nums):\n    import bisect\n    tails = []\n    for x in nums:\n        i = bisect.bisect_left(tails, x)\n        if i == len(tails): tails.append(x)\n        else: tails[i] = x\n    return len(tails)",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 25 + 1\n    return [[[random.randint(-30, 30) for _ in range(n)]]]",
   "fixedCases": [

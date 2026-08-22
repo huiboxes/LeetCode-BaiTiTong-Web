@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def searchRange(nums, target):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number[]}\n */\nfunction searchRange(nums, target) {\n  // 在这里写你的代码\n}",
   "reference": "def searchRange(nums, target):\n    def find(t, leftmost):\n        l, r = 0, len(nums)\n        while l < r:\n            m = (l + r) // 2\n            if (leftmost and nums[m] < t) or (not leftmost and nums[m] <= t): l = m + 1\n            else: r = m\n        return l\n    a = find(target, True)\n    if a == len(nums) or nums[a] != target: return [-1, -1]\n    b = find(target, False) - 1\n    return [a, b]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    nums = sorted(random.randint(-10, 10) for _ in range(n))\n    target = random.randint(-10, 10)\n    return [nums, target]",
   "fixedCases": [

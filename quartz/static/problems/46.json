@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def permute(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number[][]}\n */\nfunction permute(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def permute(nums):\n    res = []\n    def dfs(path, used):\n        if len(path) == len(nums): res.append(path[:]); return\n        for i, x in enumerate(nums):\n            if not used[i]: used[i]=True; path.append(x); dfs(path, used); path.pop(); used[i]=False\n    dfs([], [False]*len(nums))\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 6 + 1\n    return [[random.randint(0, 9) for _ in range(n)]]",
   "comparator": "def cmp(a, b):\n    def norm(x):\n        return set(tuple(sorted(t)) for t in x) if all(isinstance(t,list) for t in x) else set(tuple(t) for t in x)\n    return norm(a) == norm(b)",

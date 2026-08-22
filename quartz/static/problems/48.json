@@ -12,6 +12,7 @@
   "inputType": "array",
   "mutatesInput": true,
   "template": "def rotate(matrix):\n    pass",
+  "templateJs": "/**\n * @param {number[][]} matrix\n * @return {void} Do not return anything, modify matrix in-place instead.\n */\nfunction rotate(matrix) {\n  // 在这里写你的代码\n}",
   "reference": "def rotate(matrix):\n    n = len(matrix)\n    for i in range(n):\n        for j in range(i, n):\n            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]\n    for row in matrix: row.reverse()",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 5 + 1\n    return [[[random.randint(0, 99) for _ in range(n)] for _ in range(n)]]",
   "fixedCases": [

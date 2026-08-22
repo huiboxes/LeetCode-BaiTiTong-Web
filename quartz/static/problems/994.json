@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def orangesRotting(grid):\n    pass",
+  "templateJs": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nfunction orangesRotting(grid) {\n  // 在这里写你的代码\n}",
   "reference": "def orangesRotting(grid):\n    from collections import deque\n    m, n = len(grid), len(grid[0])\n    q = deque(); fresh = 0\n    for i in range(m):\n        for j in range(n):\n            if grid[i][j] == 2: q.append((i,j))\n            elif grid[i][j] == 1: fresh += 1\n    t = 0\n    while q and fresh:\n        t += 1\n        for _ in range(len(q)):\n            i, j = q.popleft()\n            for di, dj in [(1,0),(-1,0),(0,1),(0,-1)]:\n                ni, nj = i+di, j+dj\n                if 0<=ni<m and 0<=nj<n and grid[ni][nj] == 1:\n                    grid[ni][nj] = 2; fresh -= 1; q.append((ni,nj))\n    return -1 if fresh else t",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 5 + 1\n    n = next(_gen_counter) % 5 + 1\n    return [[[random.choice('012') for _ in range(n)] for _ in range(m)]]",
   "fixedCases": [

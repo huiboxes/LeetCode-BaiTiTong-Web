@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "linkedlist",
   "template": "def mergeTwoLists(l1, l2):\n    pass",
+  "templateJs": "// ListNode 节点已由运行环境构造：node.val / node.next\n/**\n * @param {ListNode} l1\n * @param {ListNode} l2\n * @return {ListNode}\n */\nfunction mergeTwoLists(l1, l2) {\n  // 在这里写你的代码\n}",
   "reference": "def mergeTwoLists(l1, l2):\n    dummy = ListNode(0)\n    cur = dummy\n    while l1 and l2:\n        if l1.val <= l2.val:\n            cur.next = l1; l1 = l1.next\n        else:\n            cur.next = l2; l2 = l2.next\n        cur = cur.next\n    cur.next = l1 or l2\n    return dummy.next",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n1 = next(_gen_counter) % 10\n    n2 = next(_gen_counter) % 10\n    a = sorted(random.randint(0, 50) for _ in range(n1))\n    b = sorted(random.randint(0, 50) for _ in range(n2))\n    return [a, b]",
   "fixedCases": [

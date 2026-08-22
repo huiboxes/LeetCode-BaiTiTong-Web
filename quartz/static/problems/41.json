@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def firstMissingPositive(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction firstMissingPositive(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def firstMissingPositive(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i]-1] != nums[i]:\n            nums[nums[i]-1], nums[i] = nums[i], nums[nums[i]-1]\n    for i in range(n):\n        if nums[i] != i + 1: return i + 1\n    return n + 1",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    return [[random.randint(-5, 15) for _ in range(n)]]",
   "fixedCases": [

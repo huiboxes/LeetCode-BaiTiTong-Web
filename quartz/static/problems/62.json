@@ -12,6 +12,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def uniquePaths(m, n):\n    pass",
+  "templateJs": "/**\n * @param {number} m\n * @param {number} n\n * @return {number}\n */\nfunction uniquePaths(m, n) {\n  // 在这里写你的代码\n}",
   "reference": "def uniquePaths(m, n):\n    from math import comb\n    return comb(m + n - 2, m - 1)",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 15 + 1\n    n = next(_gen_counter) % 15 + 1\n    return [m, n]",
   "fixedCases": [

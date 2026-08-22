@@ -12,6 +12,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def searchInsert(nums, target):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} target\n * @return {number}\n */\nfunction searchInsert(nums, target) {\n  // 在这里写你的代码\n}",
   "reference": "def searchInsert(nums, target):\n    l, r = 0, len(nums)\n    while l < r:\n        m = (l + r) // 2\n        if nums[m] < target: l = m + 1\n        else: r = m\n    return l",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    nums = sorted(random.sample(range(-50, 50), n))\n    target = random.randint(-50, 50)\n    return [nums, target]",
   "fixedCases": [

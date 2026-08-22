@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "linkedlist",
   "template": "def removeNthFromEnd(head, n):\n    pass",
+  "templateJs": "// ListNode 节点已由运行环境构造：node.val / node.next\n/**\n * @param {ListNode} head\n * @param {number} n\n * @return {ListNode}\n */\nfunction removeNthFromEnd(head, n) {\n  // 在这里写你的代码\n}",
   "reference": "def removeNthFromEnd(head, n):\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n): fast = fast.next\n    while fast.next:\n        fast = fast.next; slow = slow.next\n    slow.next = slow.next.next\n    return dummy.next",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    k = random.randint(1, n)\n    return [[random.randint(0, 100) for _ in range(n)], k]",
   "fixedCases": [

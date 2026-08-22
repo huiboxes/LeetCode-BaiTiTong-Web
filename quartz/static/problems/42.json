@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def trap(height):\n    pass",
+  "templateJs": "/**\n * @param {number[]} height\n * @return {number}\n */\nfunction trap(height) {\n  // 在这里写你的代码\n}",
   "reference": "def trap(height):\n    l, r = 0, len(height) - 1\n    lmax = rmax = ans = 0\n    while l < r:\n        if height[l] < height[r]:\n            lmax = max(lmax, height[l]); ans += lmax - height[l]; l += 1\n        else:\n            rmax = max(rmax, height[r]); ans += rmax - height[r]; r -= 1\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 20) for _ in range(n)]]",
   "fixedCases": [

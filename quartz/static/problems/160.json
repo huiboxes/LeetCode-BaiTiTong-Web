@@ -1,0 +1,28 @@
+{
+  "id": 160,
+  "slug": "intersection-of-two-linked-lists",
+  "title": "相交链表",
+  "difficulty": "Easy",
+  "leetcodeCn": "https://leetcode.cn/problems/intersection-of-two-linked-lists/",
+  "leetcodeCom": "https://leetcode.com/problems/intersection-of-two-linked-lists/",
+  "topic": "链表",
+  "signature": "def getIntersectionNode(listA, listB, intersectVal):",
+  "functionName": "getIntersectionNode",
+  "paramTypes": ["list", "list", "int"],
+  "returnType": "int",
+  "inputType": "array",
+  "template": "def getIntersectionNode(listA, listB, intersectVal):\n    # 在这里写你的代码\n    # listA/listB: 两条链表的节点值数组\n    # intersectVal: 相交节点的 val（0 表示不相交）\n    # 先按 listA/listB 建两条链表，若 intersectVal != 0 则共享以该值为首的公共尾后缀，\n    # 再用双指针找交点，返回交点 val；不相交返回 None\n    pass",
+  "templateJs": "/**\n * @param {number[]} listA\n * @param {number[]} listB\n * @param {number} intersectVal\n * @return {number}\n */\nfunction getIntersectionNode(listA, listB, intersectVal) {\n  // 在这里写你的代码\n}",
+  "reference": "def getIntersectionNode(listA, listB, intersectVal):\n    class ListNode:\n        __slots__ = ('val', 'next')\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n    if not listA or not listB:\n        return None\n    if intersectVal == 0:\n        nodesA = [ListNode(v) for v in listA]\n        for i in range(len(nodesA) - 1):\n            nodesA[i].next = nodesA[i + 1]\n        nodesB = [ListNode(v) for v in listB]\n        for i in range(len(nodesB) - 1):\n            nodesB[i].next = nodesB[i + 1]\n        headA = nodesA[0]\n        headB = nodesB[0]\n    else:\n        ia = -1\n        for i, v in enumerate(listA):\n            if v == intersectVal:\n                ia = i\n                break\n        ib = -1\n        for i, v in enumerate(listB):\n            if v == intersectVal:\n                ib = i\n                break\n        if ia == -1 or ib == -1:\n            nodesA = [ListNode(v) for v in listA]\n            for i in range(len(nodesA) - 1):\n                nodesA[i].next = nodesA[i + 1]\n            nodesB = [ListNode(v) for v in listB]\n            for i in range(len(nodesB) - 1):\n                nodesB[i].next = nodesB[i + 1]\n            headA = nodesA[0]\n            headB = nodesB[0]\n        else:\n            suffixA = listA[ia:]\n            suffixB = listB[ib:]\n            shared = suffixA if len(suffixA) <= len(suffixB) else suffixB\n            shared_nodes = [ListNode(v) for v in shared]\n            for i in range(len(shared_nodes) - 1):\n                shared_nodes[i].next = shared_nodes[i + 1]\n            tail = shared_nodes[0]\n            prefixA = listA[:ia]\n            nodesA = [ListNode(v) for v in prefixA]\n            for i in range(len(nodesA) - 1):\n                nodesA[i].next = nodesA[i + 1]\n            if nodesA:\n                nodesA[-1].next = tail\n                headA = nodesA[0]\n            else:\n                headA = tail\n            prefixB = listB[:ib]\n            nodesB = [ListNode(v) for v in prefixB]\n            for i in range(len(nodesB) - 1):\n                nodesB[i].next = nodesB[i + 1]\n            if nodesB:\n                nodesB[-1].next = tail\n                headB = nodesB[0]\n            else:\n                headB = tail\n    pa, pb = headA, headB\n    steps = 0\n    limit = (len(listA) + len(listB)) * 2 + 5\n    while pa is not pb:\n        pa = pa.next if pa else headB\n        pb = pb.next if pb else headA\n        steps += 1\n        if steps > limit:\n            return None\n    return pa.val if pa else None",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 10 + 1\n    intersect = random.random() < 0.7\n    if intersect:\n        common = [random.randint(1, 100) for _ in range(random.randint(1, 5))]\n        intersectVal = common[0]\n        preA = [random.randint(1, 100) for _ in range(random.randint(0, 6))]\n        preB = [random.randint(1, 100) for _ in range(random.randint(0, 6))]\n        listA = preA + common\n        listB = preB + common\n    else:\n        intersectVal = 0\n        listA = [random.randint(1, 100) for _ in range(random.randint(1, 8))]\n        listB = [random.randint(1, 100) for _ in range(random.randint(1, 8))]\n    return [listA, listB, intersectVal]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[4, 1, 8, 4, 5], [5, 6, 1, 8, 4, 5], 8], "expected": 8 },
+    { "args": [[1, 9, 1, 2, 4], [3, 2, 4], 2], "expected": 2 },
+    { "args": [[2, 6, 4], [1, 5], 0], "expected": null },
+    { "args": [[1, 2, 3], [4, 5, 1, 2, 3], 1], "expected": 1 },
+    { "args": [[8], [8], 8], "expected": 8 }
+  ]
+}

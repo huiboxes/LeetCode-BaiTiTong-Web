@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "linkedlist",
   "template": "def sortList(head):\n    pass",
+  "templateJs": "// ListNode 节点已由运行环境构造：node.val / node.next\n/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nfunction sortList(head) {\n  // 在这里写你的代码\n}",
   "reference": "def sortList(head):\n    if not head or not head.next: return head\n    def split(head):\n        slow = fast = head\n        prev = None\n        while fast and fast.next:\n            prev = slow; slow = slow.next; fast = fast.next.next\n        prev.next = None\n        return head, slow\n    def merge(a, b):\n        dummy = ListNode(0); cur = dummy\n        while a and b:\n            if a.val <= b.val: cur.next = a; a = a.next\n            else: cur.next = b; b = b.next\n            cur = cur.next\n        cur.next = a or b\n        return dummy.next\n    def _sort(head):\n        if not head or not head.next: return head\n        left, right = split(head)\n        return merge(_sort(left), _sort(right))\n    return _sort(head)",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15\n    return [[random.randint(-50, 50) for _ in range(n)]]",
   "fixedCases": [

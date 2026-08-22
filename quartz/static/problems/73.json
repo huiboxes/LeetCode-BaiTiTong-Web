@@ -12,6 +12,7 @@
   "inputType": "array",
   "mutatesInput": true,
   "template": "def setZeroes(matrix):\n    pass",
+  "templateJs": "/**\n * @param {number[][]} matrix\n * @return {void}\n */\nfunction setZeroes(matrix) {\n  // 在这里写你的代码\n}",
   "reference": "def setZeroes(matrix):\n    m, n = len(matrix), len(matrix[0])\n    rows, cols = set(), set()\n    for i in range(m):\n        for j in range(n):\n            if matrix[i][j] == 0: rows.add(i); cols.add(j)\n    for i in rows:\n        for j in range(n): matrix[i][j] = 0\n    for j in cols:\n        for i in range(m): matrix[i][j] = 0",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 5 + 1\n    n = next(_gen_counter) % 5 + 1\n    return [[[random.randint(0, 9) for _ in range(n)] for _ in range(m)]]",
   "fixedCases": [

@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def productExceptSelf(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nfunction productExceptSelf(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def productExceptSelf(nums):\n    n = len(nums)\n    res = [1] * n\n    p = 1\n    for i in range(n):\n        res[i] = p\n        p *= nums[i]\n    p = 1\n    for i in range(n - 1, -1, -1):\n        res[i] *= p\n        p *= nums[i]\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 2\n    return [[random.randint(-5, 5) for _ in range(n)]]",
   "fixedCases": [

@@ -94,11 +94,19 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
-  // 全站统一顶栏：5 个主入口常驻（首页/知识库/做题/笔记/看板），跨页存活，解决文档页"出不来"、各页回路断裂
+  // 全站统一顶栏：4 个主入口常驻（知识库/做题/笔记/看板）+「上次浏览」快捷入口，跨页存活，解决文档页"出不来"、各页回路断裂
   staticResources.js.push({
     loadTime: "afterDOMReady",
     contentType: "external",
     src: "/static/site-nav.js",
+    spaPreserve: true,
+  })
+
+  // 侧栏首次访问默认全展开：Quartz Explorer 默认折叠所有文件夹，首次进站要手动点开才能看题目，这里改为默认展开（尊重用户手动折叠偏好）
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/explorer-default-open.js",
     spaPreserve: true,
   })
 

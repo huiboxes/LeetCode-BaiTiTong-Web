@@ -11,6 +11,7 @@
   "returnType": "tree",
   "inputType": "tree",
   "template": "def invertTree(root):\n    pass",
+  "templateJs": "// TreeNode 节点已由运行环境构造：node.val / node.left / node.right\n/**\n * @param {TreeNode} root\n * @return {TreeNode}\n */\nfunction invertTree(root) {\n  // 在这里写你的代码\n}",
   "reference": "def invertTree(root):\n    if not root: return None\n    root.left, root.right = invertTree(root.right), invertTree(root.left)\n    return root",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef _gen_tree_arr(maxn):\n    # 生成一棵随机二叉树的层序数组（合法：None 节点的子节点也是 None）\n    n = random.randint(0, maxn)\n    if n == 0: return []\n    vals = [random.randint(-20, 20) for _ in range(n)]\n    arr = [vals[0]]\n    queue = [0]  # 待分配子节点的值索引\n    vi = 1\n    while vi < len(vals):\n        if not queue: break\n        idx = queue.pop(0)\n        # 左子\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n        # 右子\n        if vi < len(vals) and random.random() > 0.25:\n            arr.append(vals[vi]); queue.append(vi); vi += 1\n        else:\n            arr.append(None)\n    return arr\ndef gen():\n    next(_gen_counter)\n    return [_gen_tree_arr(10)]\n",
   "fixedCases": [

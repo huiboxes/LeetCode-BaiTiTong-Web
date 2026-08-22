@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def solveNQueens(n):\n    pass",
+  "templateJs": "/**\n * @param {number} n\n * @return {string[][]}\n */\nfunction solveNQueens(n) {\n  // 在这里写你的代码\n}",
   "reference": "def solveNQueens(n):\n    res = []\n    def dfs(row, cols, diag1, diag2, board):\n        if row == n: res.append([''.join(r) for r in board]); return\n        for c in range(n):\n            if c in cols or row-c in diag1 or row+c in diag2: continue\n            board[row][c] = 'Q'\n            dfs(row+1, cols|{c}, diag1|{row-c}, diag2|{row+c}, board)\n            board[row][c] = '.'\n    dfs(0, set(), set(), set(), [['.']*n for _ in range(n)])\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    return [next(_gen_counter) % 5 + 4]",
   "comparator": "def cmp(a, b):\n    return set(tuple(t) for t in a) == set(tuple(t) for t in b)",

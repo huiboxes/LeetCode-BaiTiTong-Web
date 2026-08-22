@@ -11,6 +11,7 @@
   "returnType": "bool",
   "inputType": "array",
   "template": "def canJump(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {boolean}\n */\nfunction canJump(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def canJump(nums):\n    far = 0\n    for i, x in enumerate(nums):\n        if i > far: return False\n        far = max(far, i + x)\n    return True",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 5) for _ in range(n)]]",
   "fixedCases": [

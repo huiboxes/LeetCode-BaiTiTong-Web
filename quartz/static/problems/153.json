@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def findMin(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction findMin(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def findMin(nums):\n    l, r = 0, len(nums) - 1\n    while l < r:\n        m = (l + r) // 2\n        if nums[m] < nums[r]: r = m\n        else: l = m + 1\n    return nums[l]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    nums = sorted(random.sample(range(-30, 30), n))\n    k = random.randint(0, n - 1)\n    nums = nums[k:] + nums[:k]\n    return [nums]",
   "fixedCases": [

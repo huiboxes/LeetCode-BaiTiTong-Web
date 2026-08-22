@@ -12,6 +12,7 @@
   "inputType": "array",
   "mutatesInput": true,
   "template": "def sortColors(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {void}\n */\nfunction sortColors(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def sortColors(nums):\n    l, r, i = 0, len(nums)-1, 0\n    while i <= r:\n        if nums[i] == 0: nums[l], nums[i] = nums[i], nums[l]; l += 1; i += 1\n        elif nums[i] == 2: nums[r], nums[i] = nums[i], nums[r]; r -= 1\n        else: i += 1",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 2) for _ in range(n)]]",
   "fixedCases": [

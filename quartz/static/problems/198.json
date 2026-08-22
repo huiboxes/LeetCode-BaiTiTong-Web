@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def rob(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction rob(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def rob(nums):\n    prev = cur = 0\n    for x in nums: prev, cur = cur, max(cur, prev + x)\n    return cur",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 100) for _ in range(n)]]",
   "fixedCases": [

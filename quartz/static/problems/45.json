@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def jump(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction jump(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def jump(nums):\n    ans = 0\n    end = 0\n    far = 0\n    for i in range(len(nums) - 1):\n        far = max(far, i + nums[i])\n        if i == end:\n            ans += 1\n            end = far\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 15 + 1\n    # 保证可达：每个位置至少能跳1\n    return [[random.randint(1, 5) for _ in range(n)]]",
   "fixedCases": [

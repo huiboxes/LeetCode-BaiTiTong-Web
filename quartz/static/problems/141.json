@@ -1,0 +1,28 @@
+{
+  "id": 141,
+  "slug": "linked-list-cycle",
+  "title": "环形链表",
+  "difficulty": "Easy",
+  "leetcodeCn": "https://leetcode.cn/problems/linked-list-cycle/",
+  "leetcodeCom": "https://leetcode.com/problems/linked-list-cycle/",
+  "topic": "链表",
+  "signature": "def hasCycle(vals, pos):",
+  "functionName": "hasCycle",
+  "paramTypes": ["list", "int"],
+  "returnType": "bool",
+  "inputType": "array",
+  "template": "def hasCycle(vals, pos):\n    # 在这里写你的代码\n    # vals: 链表节点值数组, pos: 环入口下标 (-1 表示无环)\n    # 先按 vals 建链表，再按 pos 连环，再用快慢指针判断是否有环\n    pass",
+  "templateJs": "/**\n * @param {number[]} vals\n * @param {number} pos\n * @return {boolean}\n */\nfunction hasCycle(vals, pos) {\n  // 在这里写你的代码\n}",
+  "reference": "def hasCycle(vals, pos):\n    class ListNode:\n        __slots__ = ('val', 'next')\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n    if not vals:\n        return False\n    nodes = [ListNode(v) for v in vals]\n    for i in range(len(nodes) - 1):\n        nodes[i].next = nodes[i + 1]\n    if pos != -1:\n        nodes[-1].next = nodes[pos]\n    head = nodes[0]\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False",
+  "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 10 + 1\n    vals = [random.randint(-100, 100) for _ in range(n)]\n    if n == 1:\n        pos = random.choice([-1, 0])\n    else:\n        pos = random.randint(-1, n - 1)\n    return [vals, pos]",
+  "comparator": null,
+  "rounds": 30,
+  "timeoutMs": 8000,
+  "fixedCases": [
+    { "args": [[3, 2, 0, -4], 1], "expected": true },
+    { "args": [[1, 2], 0], "expected": true },
+    { "args": [[1], -1], "expected": false },
+    { "args": [[1, 2, 3, 4, 5], -1], "expected": false },
+    { "args": [[1, 2, 3, 4, 5], 2], "expected": true }
+  ]
+}

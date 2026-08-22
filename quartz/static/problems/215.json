@@ -12,6 +12,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def findKthLargest(nums, k):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nfunction findKthLargest(nums, k) {\n  // 在这里写你的代码\n}",
   "reference": "def findKthLargest(nums, k):\n    import heapq\n    return heapq.nlargest(k, nums)[-1]",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    k = random.randint(1, n)\n    return [[random.randint(-50, 50) for _ in range(n)], k]",
   "fixedCases": [

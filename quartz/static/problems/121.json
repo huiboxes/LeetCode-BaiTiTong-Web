@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def maxProfit(prices):\n    # 在这里写你的代码\n    pass",
+  "templateJs": "/**\n * @param {number[]} prices\n * @return {number}\n */\nfunction maxProfit(prices) {\n  // 在这里写你的代码\n}",
   "reference": "def maxProfit(prices):\n    minp = float('inf')\n    ans = 0\n    for p in prices:\n        minp = min(minp, p)\n        ans = max(ans, p - minp)\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 30 + 1\n    return [[random.randint(1, 100) for _ in range(n)]]",
   "fixedCases": [

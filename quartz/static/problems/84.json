@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def largestRectangleArea(heights):\n    pass",
+  "templateJs": "/**\n * @param {number[]} heights\n * @return {number}\n */\nfunction largestRectangleArea(heights) {\n  // 在这里写你的代码\n}",
   "reference": "def largestRectangleArea(heights):\n    stack = []; ans = 0\n    heights = heights + [0]\n    for i, h in enumerate(heights):\n        while stack and heights[stack[-1]] > h:\n            height = heights[stack.pop()]\n            width = i if not stack else i - stack[-1] - 1\n            ans = max(ans, height * width)\n        stack.append(i)\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(0, 20) for _ in range(n)]]",
   "fixedCases": [

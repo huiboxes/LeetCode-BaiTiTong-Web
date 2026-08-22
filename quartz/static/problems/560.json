@@ -12,6 +12,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def subarraySum(nums, k):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nfunction subarraySum(nums, k) {\n  // 在这里写你的代码\n}",
   "reference": "def subarraySum(nums, k):\n    from collections import defaultdict\n    prefix = defaultdict(int)\n    prefix[0] = 1\n    cur = ans = 0\n    for x in nums:\n        cur += x\n        ans += prefix[cur - k]\n        prefix[cur] += 1\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [[random.randint(-10, 10) for _ in range(n)], random.randint(-10, 10)]",
   "fixedCases": [

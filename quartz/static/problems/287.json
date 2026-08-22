@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def findDuplicate(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction findDuplicate(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def findDuplicate(nums):\n    slow = fast = nums[0]\n    while True:\n        slow = nums[slow]\n        fast = nums[nums[fast]]\n        if slow == fast: break\n    slow = nums[0]\n    while slow != fast:\n        slow = nums[slow]\n        fast = nums[fast]\n    return slow",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 2\n    # 1..n-1 各一个 + 一个重复值在 1..n-1\n    nums = list(range(1, n))\n    nums.append(random.randint(1, n - 1))\n    random.shuffle(nums)\n    return [nums]",
   "fixedCases": [

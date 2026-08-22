@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def partitionLabels(s):\n    pass",
+  "templateJs": "/**\n * @param {string} s\n * @return {number[]}\n */\nfunction partitionLabels(s) {\n  // 在这里写你的代码\n}",
   "reference": "def partitionLabels(s):\n    last = {c: i for i, c in enumerate(s)}\n    res = []\n    start = end = 0\n    for i, c in enumerate(s):\n        end = max(end, last[c])\n        if i == end:\n            res.append(i - start + 1)\n            start = i + 1\n    return res",
   "generator": "import itertools, random, string\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    return [''.join(random.choice('abcde') for _ in range(n))]",
   "fixedCases": [

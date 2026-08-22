@@ -12,6 +12,7 @@
   "returnType": "bool",
   "inputType": "array",
   "template": "def exist(board, word):\n    pass",
+  "templateJs": "/**\n * @param {character[][]} board\n * @param {string} word\n * @return {boolean}\n */\nfunction exist(board, word) {\n  // 在这里写你的代码\n}",
   "reference": "def exist(board, word):\n    m, n = len(board), len(board[0])\n    def dfs(i, j, k):\n        if k == len(word): return True\n        if i<0 or i>=m or j<0 or j>=n or board[i][j] != word[k]: return False\n        t, board[i][j] = board[i][j], '#'\n        found = dfs(i+1,j,k+1) or dfs(i-1,j,k+1) or dfs(i,j+1,k+1) or dfs(i,j-1,k+1)\n        board[i][j] = t\n        return found\n    for i in range(m):\n        for j in range(n):\n            if dfs(i, j, 0): return True\n    return False",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 4 + 1\n    n = next(_gen_counter) % 4 + 1\n    board = [[random.choice('abc') for _ in range(n)] for _ in range(m)]\n    word = ''.join(random.choice('abc') for _ in range(random.randint(1,4)))\n    return [board, word]",
   "fixedCases": [

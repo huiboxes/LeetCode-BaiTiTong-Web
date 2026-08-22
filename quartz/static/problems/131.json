@@ -11,6 +11,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def partition(s):\n    pass",
+  "templateJs": "/**\n * @param {string} s\n * @return {string[][]}\n */\nfunction partition(s) {\n  // 在这里写你的代码\n}",
   "reference": "def partition(s):\n    res = []\n    def dfs(i, path):\n        if i == len(s): res.append(path[:]); return\n        for j in range(i+1, len(s)+1):\n            t = s[i:j]\n            if t == t[::-1]: path.append(t); dfs(j, path); path.pop()\n    dfs(0, [])\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 8 + 1\n    return [''.join(random.choice('abc') for _ in range(n))]",
   "comparator": "def cmp(a, b):\n    return set(tuple(t) for t in a) == set(tuple(t) for t in b)",

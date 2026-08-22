@@ -12,6 +12,7 @@
   "returnType": "list",
   "inputType": "array",
   "template": "def findAnagrams(s, p):\n    pass",
+  "templateJs": "/**\n * @param {string} s\n * @param {string} p\n * @return {number[]}\n */\nfunction findAnagrams(s, p) {\n  // 在这里写你的代码\n}",
   "reference": "def findAnagrams(s, p):\n    from collections import Counter\n    need = Counter(p)\n    window = Counter()\n    res = []\n    for i, c in enumerate(s):\n        window[c] += 1\n        if i >= len(p):\n            left = s[i - len(p)]\n            if window[left] == 1: del window[left]\n            else: window[left] -= 1\n        if window == need: res.append(i - len(p) + 1)\n    return res",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    n = next(_gen_counter) % 20 + 1\n    m = next(_gen_counter) % min(n, 10) + 1\n    s = ''.join(random.choice('abc') for _ in range(n))\n    p = ''.join(random.choice('abc') for _ in range(m))\n    return [s, p]",
   "fixedCases": [

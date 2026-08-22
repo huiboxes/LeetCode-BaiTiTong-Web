@@ -11,6 +11,7 @@
   "returnType": "int",
   "inputType": "array",
   "template": "def singleNumber(nums):\n    pass",
+  "templateJs": "/**\n * @param {number[]} nums\n * @return {number}\n */\nfunction singleNumber(nums) {\n  // 在这里写你的代码\n}",
   "reference": "def singleNumber(nums):\n    ans = 0\n    for x in nums: ans ^= x\n    return ans",
   "generator": "import itertools, random\n_gen_counter = itertools.count()\ndef gen():\n    m = next(_gen_counter) % 10 + 1\n    pairs = [random.randint(1, 50) for _ in range(m)]\n    single = random.randint(1, 50)\n    while single in pairs: single = random.randint(1, 50)\n    nums = pairs + pairs + [single]\n    random.shuffle(nums)\n    return [nums]",
   "fixedCases": [
