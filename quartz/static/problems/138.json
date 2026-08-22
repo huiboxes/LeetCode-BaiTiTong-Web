@@ -8,7 +8,10 @@
   "topic": "链表",
   "signature": "def copyRandomList(vals, randomIndices):",
   "functionName": "copyRandomList",
-  "paramTypes": ["list", "list"],
+  "paramTypes": [
+    "list",
+    "list"
+  ],
   "returnType": "list",
   "inputType": "array",
   "template": "def copyRandomList(vals, randomIndices):\n    # vals: 节点值数组；randomIndices[i] 是第 i 个节点 random 指向的下标（-1 表示 null）\n    # 返回深拷贝链表序列化结果 [vals, randomIndices]\n    pass",
@@ -19,9 +22,91 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    { "args": [[7, 13, 11, 10, 1], [-1, 0, 2, 0, 4]], "expected": [[7, 13, 11, 10, 1], [-1, 0, 2, 0, 4]] },
-    { "args": [[1, 2], [1, 1]], "expected": [[1, 2], [1, 1]] },
-    { "args": [[3], [0]], "expected": [[3], [0]] },
-    { "args": [[], []], "expected": [[], []] }
-  ]
+    {
+      "args": [
+        [
+          7,
+          13,
+          11,
+          10,
+          1
+        ],
+        [
+          -1,
+          0,
+          2,
+          0,
+          4
+        ]
+      ],
+      "expected": [
+        [
+          7,
+          13,
+          11,
+          10,
+          1
+        ],
+        [
+          -1,
+          0,
+          2,
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          3
+        ],
+        [
+          0
+        ]
+      ],
+      "expected": [
+        [
+          3
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "args": [
+        [],
+        []
+      ],
+      "expected": [
+        [],
+        []
+      ]
+    }
+  ],
+  "titleEn": "Copy List with Random Pointer",
+  "topicEn": "Linked List"
 }

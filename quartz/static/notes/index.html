@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>力扣百题通 · 我的笔记</title>
+<title data-i18n="notes.pageTitle">力扣百题通 · 我的笔记</title>
+<script src="/static/i18n.js"></script>
 <script src="/static/site-nav.js"></script>
 <script src="/static/vendor/marked@12.0.2/marked.min.js"></script>
 <style>
@@ -159,7 +160,7 @@
 </head>
 <body>
 <header>
-  <h1>我的笔记</h1>
+  <h1 data-i18n="notes.title">我的笔记</h1>
 </header>
 
 <div class="container">
@@ -168,16 +169,16 @@
     <div class="list-col">
       <div class="list-head">
         <div class="row">
-          <input type="search" id="search-input" placeholder="搜索笔记标题/正文…" />
+          <input type="search" id="search-input" data-i18n-placeholder="notes.searchPlaceholder" placeholder="搜索笔记标题/正文…" />
         </div>
         <div class="row">
           <select id="filter-type">
-            <option value="">全部类型</option>
-            <option value="day">每日笔记</option>
-            <option value="problem">题目笔记</option>
-            <option value="custom">自定义</option>
+            <option value="" data-i18n="notes.filterAll">全部类型</option>
+            <option value="day" data-i18n="notes.filterDay">每日笔记</option>
+            <option value="problem" data-i18n="notes.filterProblem">题目笔记</option>
+            <option value="custom" data-i18n="notes.filterCustom">自定义</option>
           </select>
-          <button class="primary" id="new-btn" style="flex:1">+ 新建笔记</button>
+          <button class="primary" id="new-btn" style="flex:1" data-i18n="notes.new">+ 新建笔记</button>
         </div>
       </div>
       <div class="note-list" id="note-list"></div>
@@ -188,43 +189,43 @@
       <div id="editor-area" style="display:none">
         <div class="editor-head">
           <div class="title-row">
-            <input type="text" id="note-title" placeholder="笔记标题" />
+            <input type="text" id="note-title" data-i18n-placeholder="notes.titlePlaceholder" placeholder="笔记标题" />
           </div>
           <div class="meta-row">
             <span id="note-type-tag"></span>
             <span id="note-date"></span>
             <span class="saved" id="save-status"></span>
             <span style="flex:1"></span>
-            <button class="danger" id="delete-btn">删除</button>
+            <button class="danger" id="delete-btn" data-i18n="notes.delete">删除</button>
           </div>
           <div class="feel-row" id="feel-row">
-            <span class="feel-label">整体感受：</span>
-            <button class="feel-btn smooth" data-feel="smooth">顺畅</button>
-            <button class="feel-btn normal" data-feel="normal">一般</button>
-            <button class="feel-btn hard" data-feel="hard">吃力</button>
+            <span class="feel-label" data-i18n="notes.feelLabel">整体感受：</span>
+            <button class="feel-btn smooth" data-feel="smooth" data-i18n="feel.smooth">顺畅</button>
+            <button class="feel-btn normal" data-feel="normal" data-i18n="feel.normal">一般</button>
+            <button class="feel-btn hard" data-feel="hard" data-i18n="feel.hard">吃力</button>
           </div>
           <div class="feel-row" id="done-row">
-            <span class="feel-label">学习状态：</span>
-            <button class="done-btn" id="done-btn">标记为已学完</button>
+            <span class="feel-label" data-i18n="notes.statusLabel">学习状态：</span>
+            <button class="done-btn" id="done-btn" data-i18n="notes.markDone">标记为已学完</button>
           </div>
         </div>
         <div class="editor-body">
           <div class="editor-toolbar">
-            <span class="editor-tab active" id="tab-edit" data-mode="edit">编辑</span>
-            <span class="editor-tab" id="tab-split" data-mode="split">编辑 + 预览</span>
-            <span class="editor-tab" id="tab-preview" data-mode="preview">预览</span>
+            <span class="editor-tab active" id="tab-edit" data-mode="edit" data-i18n="notes.tabEdit">编辑</span>
+            <span class="editor-tab" id="tab-split" data-mode="split" data-i18n="notes.tabSplit">编辑 + 预览</span>
+            <span class="editor-tab" id="tab-preview" data-mode="preview" data-i18n="notes.tabPreview">预览</span>
           </div>
           <div class="editor-split" id="editor-split">
-            <textarea id="note-body" placeholder="在这里记录你的思路、代码、感悟…支持 Markdown 格式，右侧自动渲染预览。"></textarea>
+            <textarea id="note-body" data-i18n-placeholder="notes.editorPlaceholder" placeholder="在这里记录你的思路、代码、感悟…支持 Markdown 格式，右侧自动渲染预览。"></textarea>
             <div class="editor-preview" id="note-preview"></div>
           </div>
         </div>
       </div>
       <div class="editor-placeholder" id="editor-placeholder">
-        <h3>选一篇笔记开始记录</h3>
-        <p>左侧选择已有笔记，或点「+ 新建笔记」开始。</p>
-        <p>每日笔记会预填当天专题模板（模板回顾、做题记录、今日总结），方便你结构化复盘。</p>
-        <p class="hint">所有笔记自动保存在你的浏览器本地，可随进度一起导出备份。</p>
+        <h3 data-i18n="notes.emptyTitle">选一篇笔记开始记录</h3>
+        <p data-i18n="notes.emptyBody1">左侧选择已有笔记，或点「+ 新建笔记」开始。</p>
+        <p data-i18n="notes.emptyBody2">每日笔记会预填当天专题模板（模板回顾、做题记录、今日总结），方便你结构化复盘。</p>
+        <p class="hint" data-i18n="notes.emptyHint">所有笔记自动保存在你的浏览器本地，可随进度一起导出备份。</p>
       </div>
     </div>
   </div>
@@ -233,20 +234,20 @@
   <div class="modal-mask" id="tpl-modal">
     <div class="modal">
       <button class="modal-close" id="tpl-close">×</button>
-      <h3>新建笔记 · 选择模板</h3>
+      <h3 data-i18n="notes.newDialogTitle">新建笔记 · 选择模板</h3>
       <div class="tpl-section">
-        <h4>空白笔记</h4>
-        <button class="tpl-btn blank" data-tpl="blank">空白笔记（自由记录）</button>
+        <h4 data-i18n="notes.tplBlankTitle">空白笔记</h4>
+        <button class="tpl-btn blank" data-tpl="blank" data-i18n="notes.tplBlank">空白笔记（自由记录）</button>
       </div>
       <div class="tpl-section">
-        <h4>每日笔记模板（14 天）</h4>
+        <h4 data-i18n="notes.tplDayTitle">每日笔记模板（14 天）</h4>
         <div class="tpl-grid" id="day-tpl-grid"></div>
       </div>
       <div class="tpl-section">
-        <h4>题目笔记模板</h4>
-        <p class="hint" style="margin:0.3rem 0">做题时在题目页点「记笔记」会自动用此模板新建；也可在这里手动选一道题：</p>
+        <h4 data-i18n="notes.tplProblemTitle">题目笔记模板</h4>
+        <p class="hint" style="margin:0.3rem 0" data-i18n="notes.tplProblemHint">做题时在题目页点「记笔记」会自动用此模板新建；也可在这里手动选一道题：</p>
         <select id="problem-tpl-select" style="width:100%;padding:0.5rem;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;font-family:inherit;margin-top:0.3rem"></select>
-        <button class="tpl-btn" id="problem-tpl-go" style="margin-top:0.5rem;width:100%">用题目模板新建</button>
+        <button class="tpl-btn" id="problem-tpl-go" style="margin-top:0.5rem;width:100%" data-i18n="notes.tplProblemBtn">用题目模板新建</button>
       </div>
     </div>
   </div>
@@ -264,6 +265,26 @@ let DAY_NAMES = {}; // Day 号 → 专题名（如 1 → "哈希与双指针"）
 let notesIndex = []; // [{id, title, type, dayNo, problemId, ts, feel}]
 let currentId = null;
 let saveTimer = null;
+
+// 静态 HTML 的 data-i18n 文案先生效
+LCI18n.applyStatic(document);
+
+// 语言切换回调：重染列表与编辑器（若有未保存改动则保留编辑器正文，只更新标签）
+LCI18n.onLangChange(() => {
+  renderList();
+  if (currentId) {
+    const note = loadNote(currentId);
+    const dirty = note && (document.getElementById("note-title").value !== (note.title || "") || document.getElementById("note-body").value !== (note.body || ""));
+    if (!dirty) {
+      // 无未保存改动：安全地重染整个编辑器
+      openNote(currentId);
+    } else {
+      // 有未保存改动：只更新类型标签/日期/状态等，不动正文
+      updateEditorLabels(note);
+    }
+  }
+  LCI18n.applyStatic(document);
+});
 
 // ===== 14 天每日笔记模板（预填骨架，保留原项目结构）=====
 function buildDayTemplates() {
@@ -288,44 +309,44 @@ function buildDayTemplates() {
     const probLines = d.probs.map((p, i) => {
       const [pid, pname] = p.split(".");
       return `### ${i+1}. ${pname}（${pid}）
-- **核心思路：**
-- **代码实现：**
-- **复杂度：** O(__) / O(__)
-- **掌握程度：** 已掌握 / 复习中 / 没掌握
-- **感悟/易错点：**`;
+- **${LCI18n.t("tpl.coreIdea")}**
+- **${LCI18n.t("tpl.codeImpl")}**
+- **${LCI18n.t("tpl.complexity")}** O(__) / O(__)
+- **${LCI18n.t("tpl.mastery")}** ${LCI18n.t("tpl.masteryOpts")}
+- **${LCI18n.t("tpl.insight")}**`;
     }).join("\n\n");
     tpls[d.n] = `# Day ${d.n} · ${d.t}
 
-> **日期：** 2026-__-__
-> **学习目标：** ${d.t}
-> **相关知识页：** ${d.topics.map(t => `[[专题总结/${t}|${t}]]`).join(" · ")}
+> **${LCI18n.t("tpl.date")}** 2026-__-__
+> **${LCI18n.t("tpl.goal")}** ${d.t}
+> **${LCI18n.t("tpl.relatedPage")}** ${d.topics.map(t => `[[专题总结/${t}|${t}]]`).join(" · ")}
 
 ---
 
-## 一、今日模板回顾
+## ${LCI18n.t("tpl.dayH2_1")}
 
-（回顾今天专题的核心模板，用自己的话写一遍）
+${LCI18n.t("tpl.dayReviewHint")}
 
 ---
 
-## 二、做题记录
+## ${LCI18n.t("tpl.dayH2_2")}
 
 ${probLines}
 
 ---
 
-## 三、今日总结
+## ${LCI18n.t("tpl.dayH2_3")}
 
-**学到的新模板/技巧：**
+**${LCI18n.t("tpl.dayNewTpl")}**
 -
 
-**遇到的困难：**
+**${LCI18n.t("tpl.dayDifficulty")}**
 -
 
-**遗留问题（需复习）：**
+**${LCI18n.t("tpl.dayLeftover")}**
 -
 
-**整体感受：** 顺畅 / 一般 / 吃力
+**${LCI18n.t("tpl.dayFeel")}** ${LCI18n.t("tpl.dayFeelOpts")}
 `;
     DAY_TEMPLATES[d.n] = tpls[d.n];
     DAY_NAMES[d.n] = d.t; // Day 号 → 专题名，供模板按钮显示
@@ -395,17 +416,17 @@ function renderList() {
 
   const el = document.getElementById("note-list");
   if (arr.length === 0) {
-    el.innerHTML = `<div class="empty-list">没有匹配的笔记。<br>点「+ 新建笔记」开始记录。</div>`;
+    el.innerHTML = `<div class="empty-list">${LCI18n.t("notes.listEmpty")}<br>${LCI18n.t("notes.listEmptyHint")}</div>`;
     return;
   }
   el.innerHTML = arr.map((n) => {
-    const typeTag = n.type === "day" ? `<span class="tag day">每日</span>`
-      : n.type === "problem" ? `<span class="tag problem">题目</span>`
-      : `<span class="tag custom">自定义</span>`;
+    const typeTag = n.type === "day" ? `<span class="tag day">${LCI18n.t("noteType.day")}</span>`
+      : n.type === "problem" ? `<span class="tag problem">${LCI18n.t("noteType.problem")}</span>`
+      : `<span class="tag custom">${LCI18n.t("noteType.custom")}</span>`;
     const feelDot = n.feel ? `<span class="feel-dot ${n.feel}" title="${feelLabel(n.feel)}"></span>` : "";
-    const date = n.ts ? new Date(n.ts).toLocaleDateString("zh-CN") : "未记录";
+    const date = n.ts ? new Date(n.ts).toLocaleDateString(LCI18n.curLang() === "en" ? "en-US" : "zh-CN") : LCI18n.t("notes.dateNone");
     return `<div class="note-item ${n.id===currentId?'active':''}" data-id="${n.id}">
-      <div class="nt-title">${escapeHtml(n.title||"无标题")}</div>
+      <div class="nt-title">${escapeHtml(n.title||LCI18n.t("notes.untitled"))}</div>
       <div class="nt-meta">${typeTag} ${feelDot} <span>${date}</span></div>
     </div>`;
   }).join("");
@@ -416,7 +437,7 @@ function renderList() {
   });
 }
 
-function feelLabel(f) { return { smooth: "顺畅", normal: "一般", hard: "吃力" }[f] || ""; }
+function feelLabel(f) { return { smooth: LCI18n.t("feel.smooth"), normal: LCI18n.t("feel.normal"), hard: LCI18n.t("feel.hard") }[f] || ""; }
 
 function escapeHtml(s) {
   return String(s||"").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -435,10 +456,8 @@ function openNote(id) {
   renderPreview(); // 渲染 Markdown 预览
   setEditorMode(editorMode); // 按当前模式刷新布局
 
-  // 类型标签 + 日期
-  const typeText = note.type === "day" ? `每日笔记 · Day ${note.dayNo}` : note.type === "problem" ? `题目笔记 · #${note.problemId}` : "自定义笔记";
-  document.getElementById("note-type-tag").innerHTML = `<span class="tag ${note.type}">${typeText}</span>`;
-  document.getElementById("note-date").textContent = note.ts ? "更新于 " + new Date(note.ts).toLocaleString("zh-CN") : "未保存";
+  // 类型标签 + 日期 + 已学完按钮（抽取为函数，供语言切换复用）
+  updateEditorLabels(note);
   document.getElementById("save-status").textContent = "";
 
   // 感受按钮高亮
@@ -446,16 +465,23 @@ function openNote(id) {
     b.classList.toggle("active", b.dataset.feel === note.feel);
   });
 
+  renderList(); // 高亮当前项
+}
+
+// 更新编辑器区的类型标签 / 日期 / 已学完按钮（不触碰正文，供语言切换安全调用）
+function updateEditorLabels(note) {
+  const typeText = note.type === "day" ? `${LCI18n.t("noteType.dayLabel")} ${note.dayNo}` : note.type === "problem" ? `${LCI18n.t("noteType.problemLabel")}${note.problemId}` : LCI18n.t("noteType.customLabel");
+  document.getElementById("note-type-tag").innerHTML = `<span class="tag ${note.type}">${typeText}</span>`;
+  document.getElementById("note-date").textContent = note.ts ? LCI18n.t("notes.updatedAt") + new Date(note.ts).toLocaleString(LCI18n.curLang() === "en" ? "en-US" : "zh-CN") : LCI18n.t("notes.unsaved");
+
   // 已学完按钮状态同步
   const doneBtn = document.getElementById("done-btn");
   if (doneBtn) {
     const dk = doneKeyForNote(note);
     const isDone = dk ? !!localStorage.getItem(dk) : false;
     doneBtn.classList.toggle("active", isDone);
-    doneBtn.textContent = isDone ? "已学完（点击取消）" : "标记为已学完";
+    doneBtn.textContent = isDone ? LCI18n.t("notes.markDoneCancel") : LCI18n.t("notes.markDone");
   }
-
-  renderList(); // 高亮当前项
 }
 
 // 笔记 → done 标记键（每日用 dayNo，题目用 problemId，自定义用 note id）
@@ -480,7 +506,7 @@ function toggleDone() {
   const doneBtn = document.getElementById("done-btn");
   const isDone = !wasDone;
   doneBtn.classList.toggle("active", isDone);
-  doneBtn.textContent = isDone ? "已学完（点击取消）" : "标记为已学完";
+  doneBtn.textContent = isDone ? LCI18n.t("notes.markDoneCancel") : LCI18n.t("notes.markDone");
   renderList();
 }
 
@@ -490,7 +516,7 @@ function renderPreview() {
   const preview = document.getElementById("note-preview");
   if (!preview) return;
   try {
-    preview.innerHTML = window.marked ? window.marked.parse(body || "*（暂无内容）*") : (body || "");
+    preview.innerHTML = window.marked ? window.marked.parse(body || `*${LCI18n.t("notes.previewEmpty")}*`) : (body || "");
   } catch {
     preview.textContent = body;
   }
@@ -528,7 +554,7 @@ function newNote(opts) {
   if (notesIndex.some((n) => n.id === id)) { openNote(id); return; }
   const note = {
     id,
-    title: opts.title || "新笔记",
+    title: opts.title || LCI18n.t("notes.newNoteTitle"),
     type: opts.type || "custom",
     dayNo: opts.dayNo || null,
     problemId: opts.problemId || null,
@@ -549,15 +575,15 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   // 输入时立即渲染预览（所见即所得）
   renderPreview();
-  document.getElementById("save-status").textContent = "编辑中…";
+  document.getElementById("save-status").textContent = LCI18n.t("notes.saving");
   saveTimer = setTimeout(() => {
     const note = loadNote(currentId);
     if (!note) return;
-    note.title = document.getElementById("note-title").value || "无标题";
+    note.title = document.getElementById("note-title").value || LCI18n.t("notes.untitled");
     note.body = document.getElementById("note-body").value;
     saveNote(note);
-    document.getElementById("save-status").textContent = "已保存";
-    document.getElementById("note-date").textContent = "更新于 " + new Date(note.ts).toLocaleString("zh-CN");
+    document.getElementById("save-status").textContent = LCI18n.t("notes.saved");
+    document.getElementById("note-date").textContent = LCI18n.t("notes.updatedAt") + new Date(note.ts).toLocaleString(LCI18n.curLang() === "en" ? "en-US" : "zh-CN");
     renderList();
   }, 600);
 }
@@ -587,8 +613,8 @@ function deleteCurrent() {
   if (!currentId) return;
   const note = loadNote(currentId);
   if (!note) return;
-  const typeName = note.type === "day" ? `Day ${note.dayNo} 笔记` : note.type === "problem" ? `#${note.problemId} 题目笔记` : "这篇笔记";
-  if (!confirm(`删除「${typeName}」？此操作不可撤销。（删除后仍可从「新建笔记」重新用模板创建）`)) return;
+  const typeName = note.type === "day" ? `Day ${note.dayNo} ${LCI18n.t("notes.deleteConfirmDay")}` : note.type === "problem" ? `#${note.problemId} ${LCI18n.t("notes.deleteConfirmProblem")}` : LCI18n.t("notes.deleteConfirmCustom");
+  if (!confirm(`${LCI18n.t("notes.deleteConfirmPrefix")}${typeName}${LCI18n.t("notes.deleteConfirmSuffix")}`)) return;
   // 清理关联的 feel 和 done 键
   if (note.type === "day") {
     localStorage.removeItem(`lc100:feel:day:${note.dayNo}`);
@@ -623,19 +649,19 @@ function openTemplateModal() {
   const sel = document.getElementById("problem-tpl-select");
   sel.innerHTML = PROBLEMS.length
     ? PROBLEMS.map((p) => `<option value="${p.id}">#${p.id} ${p.title}（${p.difficulty}）</option>`).join("")
-    : "<option value=''>题库加载中…</option>";
+    : `<option value=''>${LCI18n.t("notes.problemsLoading")}</option>`;
   document.getElementById("problem-tpl-go").onclick = () => {
     const pid = sel.value;
     if (!pid) return;
     const p = PROBLEMS.find((x) => String(x.id) === String(pid));
-    const title = p ? `#${p.id} ${p.title} 笔记` : `#${pid} 题目笔记`;
+    const title = p ? `#${p.id} ${p.title} ${LCI18n.t("notes.problemNoteSuffix")}` : `#${pid} ${LCI18n.t("notes.problemNoteDefault")}`;
     closeModal();
-    newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **核心思路：**\n- **代码实现：**\n- **复杂度：** O(__) / O(__)\n- **感悟/易错点：**\n` });
+    newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **${LCI18n.t("tpl.coreIdea")}**\n- **${LCI18n.t("tpl.codeImpl")}**\n- **${LCI18n.t("tpl.complexity")}** O(__) / O(__)\n- **${LCI18n.t("tpl.insight")}**\n` });
   };
   // 空白笔记
   grid.parentElement.parentElement.querySelector('.tpl-btn.blank').onclick = () => {
     closeModal();
-    newNote({ type: "custom", title: "新笔记", body: "" });
+    newNote({ type: "custom", title: LCI18n.t("notes.newNoteTitle"), body: "" });
   };
   modal.classList.add("show");
 }
@@ -693,8 +719,8 @@ async function init() {
   } else if (probMatch) {
     const pid = probMatch[1];
     const p = PROBLEMS.find((x) => String(x.id) === String(pid));
-    const title = p ? `#${p.id} ${p.title} 笔记` : `#${pid} 题目笔记`;
-    newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **核心思路：**\n- **代码实现：**\n- **复杂度：** O(__) / O(__)\n- **感悟/易错点：**\n` });
+    const title = p ? `#${p.id} ${p.title} ${LCI18n.t("notes.problemNoteSuffix")}` : `#${pid} ${LCI18n.t("notes.problemNoteDefault")}`;
+    newNote({ type: "problem", problemId: pid, title, body: `# ${title}\n\n- **${LCI18n.t("tpl.coreIdea")}**\n- **${LCI18n.t("tpl.codeImpl")}**\n- **${LCI18n.t("tpl.complexity")}** O(__) / O(__)\n- **${LCI18n.t("tpl.insight")}**\n` });
   }
 }
 

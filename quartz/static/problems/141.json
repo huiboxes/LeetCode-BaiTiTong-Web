@@ -8,7 +8,10 @@
   "topic": "链表",
   "signature": "def hasCycle(vals, pos):",
   "functionName": "hasCycle",
-  "paramTypes": ["list", "int"],
+  "paramTypes": [
+    "list",
+    "int"
+  ],
   "returnType": "bool",
   "inputType": "array",
   "template": "def hasCycle(vals, pos):\n    # 在这里写你的代码\n    # vals: 链表节点值数组, pos: 环入口下标 (-1 表示无环)\n    # 先按 vals 建链表，再按 pos 连环，再用快慢指针判断是否有环\n    pass",
@@ -19,10 +22,64 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    { "args": [[3, 2, 0, -4], 1], "expected": true },
-    { "args": [[1, 2], 0], "expected": true },
-    { "args": [[1], -1], "expected": false },
-    { "args": [[1, 2, 3, 4, 5], -1], "expected": false },
-    { "args": [[1, 2, 3, 4, 5], 2], "expected": true }
-  ]
+    {
+      "args": [
+        [
+          3,
+          2,
+          0,
+          -4
+        ],
+        1
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        0
+      ],
+      "expected": true
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        -1
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        -1
+      ],
+      "expected": false
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": true
+    }
+  ],
+  "titleEn": "Linked List Cycle",
+  "topicEn": "Linked List"
 }

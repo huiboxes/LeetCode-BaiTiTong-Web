@@ -73,5 +73,7 @@
   "timeoutMs": 8000,
   "id": 48,
   "leetcodeCn": "https://leetcode.cn/problems/rotate-image/",
-  "leetcodeCom": "https://leetcode.com/problems/rotate-image/"
+  "leetcodeCom": "https://leetcode.com/problems/rotate-image/",
+  "titleEn": "Rotate Image",
+  "topicEn": "Matrix"
 }

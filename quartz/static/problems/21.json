@@ -61,5 +61,7 @@
   "timeoutMs": 8000,
   "id": 21,
   "leetcodeCn": "https://leetcode.cn/problems/merge-two-sorted-lists/",
-  "leetcodeCom": "https://leetcode.com/problems/merge-two-sorted-lists/"
+  "leetcodeCom": "https://leetcode.com/problems/merge-two-sorted-lists/",
+  "titleEn": "Merge Two Sorted Lists",
+  "topicEn": "Linked List"
 }

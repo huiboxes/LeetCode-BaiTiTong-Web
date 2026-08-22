@@ -3,13 +3,19 @@
 // 调用方式：浏览器直连用户自己的 AI 服务（任意 OpenAI 兼容端点：官方/中转站/本地），不经任何第三方服务器
 window.AICoach = (() => {
   const CONFIG_KEY = "lc100:ai:config";
+  // i18n 兜底：未加载 i18n.js 时回退到 key 本身
+  const t = (k, v) => (window.LCI18n ? window.LCI18n.t(k, v) : k);
+  const topic = (n) => (window.LCI18n ? window.LCI18n.topic(n) : n);
+  const difficulty = (d) => (window.LCI18n ? window.LCI18n.difficulty(d) : d);
+  const problemTitle = (p) => (window.LCI18n ? window.LCI18n.problemTitle(p) : (p && p.title) || "");
 
   // 预设端点：一键填充，用户仍可自由修改
+  // name/keyHint 在渲染时按当前语言取 t()，这里只存 i18n key
   const PRESETS = [
-    { id: "deepseek", name: "DeepSeek（官方·国内直连·便宜）", baseUrl: "https://api.deepseek.com", model: "deepseek-chat", keyHint: "sk-...（platform.deepseek.com 获取）" },
-    { id: "openai", name: "OpenAI（官方）", baseUrl: "https://api.openai.com", model: "gpt-4o-mini", keyHint: "sk-...（需海外网络）" },
-    { id: "ollama", name: "本地 Ollama（无需密钥）", baseUrl: "http://localhost:11434", model: "qwen2.5:7b", keyHint: "本地模型可留空" },
-    { id: "custom", name: "自定义 / 中转站（任意 OpenAI 兼容）", baseUrl: "", model: "", keyHint: "按你的服务商填写" },
+    { id: "deepseek", nameKey: "ai.presetDeepSeek", baseUrl: "https://api.deepseek.com", model: "deepseek-chat", keyHintKey: "ai.presetDeepSeekHint" },
+    { id: "openai", nameKey: "ai.presetOpenAI", baseUrl: "https://api.openai.com", model: "gpt-4o-mini", keyHintKey: "ai.presetOpenAIHint" },
+    { id: "ollama", nameKey: "ai.presetOllama", baseUrl: "http://localhost:11434", model: "qwen2.5:7b", keyHintKey: "ai.presetOllamaHint" },
+    { id: "custom", nameKey: "ai.presetCustom", baseUrl: "", model: "", keyHintKey: "ai.presetCustomHint" },
   ];
 
   const DEFAULTS = { baseUrl: "https://api.deepseek.com", model: "deepseek-chat", apiKey: "" };
@@ -56,27 +62,30 @@ window.AICoach = (() => {
   // 读取学员近期学习感受，汇总给 AI 教练做跟进
   // 数据源：lc100:feel:day:{n} 和 lc100:feel:problem:{id}（值为 smooth/normal/hard）
   function buildFeelBlock(problem) {
-    const FEEL_CN = { smooth: "顺畅", normal: "一般", hard: "吃力" };
+    const FEEL_KEYS = { smooth: "feel.smooth", normal: "feel.normal", hard: "feel.hard" };
+    const feelWord = (code) => t(FEEL_KEYS[code] || code);
     const lines = [];
     // 本题感受（若有）
     if (problem && problem.id) {
       const pf = localStorage.getItem(`lc100:feel:problem:${problem.id}`);
-      if (pf && FEEL_CN[pf]) lines.push(`- 本题感受：${FEEL_CN[pf]}（学员自评做这道题的难易度）`);
+      if (pf && FEEL_KEYS[pf]) lines.push(`- ${t("ai.sysFeelCurrent")}${feelWord(pf)}${t("ai.sysFeelExplain")}`);
     }
     // 近 3 天每日感受
     const dayFeels = [];
     for (let n = 14; n >= 1; n--) {
       const f = localStorage.getItem(`lc100:feel:day:${n}`);
-      if (f && FEEL_CN[f]) dayFeels.unshift({ n, f: FEEL_CN[f] });
+      if (f && FEEL_KEYS[f]) dayFeels.unshift({ n, f: feelWord(f) });
     }
     if (dayFeels.length) {
       const recent = dayFeels.slice(-3);
-      lines.push(`- 近期每日感受：${recent.map((d) => `Day${d.n}=${d.f}`).join("、")}`);
+      lines.push(`- ${t("ai.sysFeelRecent")}${recent.map((d) => `Day${d.n}=${d.f}`).join("、")}`);
       // 统计吃力/一般次数
-      const hardCount = dayFeels.filter((d) => d.f === "吃力").length;
-      const normalCount = dayFeels.filter((d) => d.f === "一般").length;
-      if (hardCount >= 2) lines.push(`- 趋势：近期有 ${hardCount} 天标记「吃力」，建议放慢节奏、多复习对应专题模板`);
-      else if (hardCount + normalCount >= 3) lines.push(`- 趋势：近期整体偏吃力/一般，可适当鼓励并帮学员梳理薄弱点`);
+      const hardWord = t("feel.hard");
+      const normalWord = t("feel.normal");
+      const hardCount = dayFeels.filter((d) => d.f === hardWord).length;
+      const normalCount = dayFeels.filter((d) => d.f === normalWord).length;
+      if (hardCount >= 2) lines.push(`- ${t("ai.sysTrendHard")} ${hardCount} ${t("ai.sysTrendHardTail")}`);
+      else if (hardCount + normalCount >= 3) lines.push(`- ${t("ai.sysTrendGeneral")}`);
     }
     return lines.join("\n");
   }
@@ -88,25 +97,28 @@ window.AICoach = (() => {
     let knowledgeBlock = "";
     if (p.knowledge) {
       const k = p.knowledge;
-      const topicsLine = (k.topicNames && k.topicNames.length) ? k.topicNames.join("、") : (p.topic || "");
+      const topicsLine = (k.topicNames && k.topicNames.length) ? k.topicNames.map(topic).join("、") : (p.topic ? topic(p.topic) : "");
       const sibLine = (k.siblings && k.siblings.length) ? k.siblings.join("、") : "";
-      knowledgeBlock = `\n${topicsLine ? `- 知识体系：本题属于「${topicsLine}」专题` : ""}
-${sibLine ? `- 同类题目（同专题，可建议学员横向练习）：${sibLine}` : ""}
+      knowledgeBlock = `\n${topicsLine ? `- ${t("ai.sysKnowledgePrefix")}${topicsLine}${t("ai.sysKnowledgeSuffix")}` : ""}
+${sibLine ? `- ${t("ai.sysKnowledgeSame")}${sibLine}` : ""}
 `;
     }
     // 学员近期学习感受（读 localStorage 的感受标记 + 本题/本日的具体感受）
     const feelBlock = buildFeelBlock(p);
-    return `你是「力扣百题通」的算法教练，正在辅导学员刷 LeetCode Hot 100。
+    const title = problemTitle(p);
+    const diff = p.difficulty ? difficulty(p.difficulty) : "";
+    const top = p.topic ? topic(p.topic) : "";
+    return `${t("ai.sysPersona")}
 
-${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n${p.difficulty ? `- 难度：${p.difficulty}` : ""}\n${p.topic ? `- 专题：${p.topic}` : ""}\n` : ""}${knowledgeBlock ? `【知识体系定位】\n${knowledgeBlock}` : ""}${feelBlock ? `【学员近期状态】\n${feelBlock}` : ""}
-【教学原则】
-1. 用框架思维引导：先判断题目属于哪个模板/套路（滑动窗口、双指针、二分查找、DFS/BFS、动态规划、回溯、单调栈等），再围绕套路展开。
-2. 学员卡壳时分级给提示：先点方向，再给思路框架，最后才给关键步骤。除非学员明确要求完整代码，否则不要直接贴出完整可运行的答案。
-3. 分析错误时：对照输入、期望输出和学员的实际输出，指出具体哪一步错了、为什么错、怎么改，并提醒相关边界条件。
-4. 回答简洁聚焦、条理清晰，代码一律用 Python（除非学员主动用其他语言提问）。
-5. 适当鼓励学员，但不要说空话。用中文回答。
-6. 若提供了「知识体系定位」，可在答疑时点出本题在知识图谱中的位置（属于哪个专题、与哪些同类题共享套路），帮学员建立题与题之间的联系，但不要堆砌题号。
-7. 若提供了「学员近期状态」且学员标记为「吃力」或「一般」，请主动跟进：先简短共情一句，再给出针对性建议（比如帮梳理对应专题的模板、建议先做同类简单题、或拆解本题难点）。若标记为「顺畅」，可给予肯定并适当拔高（如追问能否优化复杂度、有无更优解法）。`;
+${p.id ? `${t("ai.sysCurrentProblem")}\n- ${t("ai.sysFieldId")}${p.id}\n- ${t("ai.sysFieldTitle")}${title}\n${p.difficulty ? `- ${t("ai.sysFieldDifficulty")}${diff}` : ""}\n${p.topic ? `- ${t("ai.sysFieldTopic")}${top}` : ""}\n` : ""}${knowledgeBlock ? `${t("ai.sysKnowledge")}\n${knowledgeBlock}` : ""}${feelBlock ? `${t("ai.sysStudentState")}\n${feelBlock}` : ""}
+${t("ai.sysPrinciples")}
+1. ${t("ai.sysPrinciple1")}
+2. ${t("ai.sysPrinciple2")}
+3. ${t("ai.sysPrinciple3")}
+4. ${t("ai.sysPrinciple4")}
+5. ${t("ai.sysPrinciple5")}
+6. ${t("ai.sysPrinciple6")}
+7. ${t("ai.sysPrinciple7")}`;
   }
 
   // 测试连通性：发最小请求，返回 {ok, message, model}
@@ -127,26 +139,26 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
       });
       if (!resp.ok) {
         const text = await resp.text().catch(() => "");
-        if (resp.status === 401) return { ok: false, message: "密钥无效或未授权（401）" };
-        if (resp.status === 404) return { ok: false, message: "端点路径不对或模型名错误（404）。检查地址是否需要 /v1，模型名是否正确" };
-        if (resp.status === 402 || resp.status === 429) return { ok: false, message: "余额不足或限流（" + resp.status + "）" };
+        if (resp.status === 401) return { ok: false, message: t("ai.err401") };
+        if (resp.status === 404) return { ok: false, message: t("ai.err404") };
+        if (resp.status === 402 || resp.status === 429) return { ok: false, message: t("ai.errRateLimitPre") + resp.status + t("ai.errRateLimitPost") };
         return { ok: false, message: `HTTP ${resp.status}：${text.slice(0, 120)}` };
       }
       const data = await resp.json();
       const model = data.model || cfg.model;
-      return { ok: true, message: `连接成功，模型回显：${model}`, model };
+      return { ok: true, message: t("ai.connSuccess") + model, model };
     } catch (e) {
       if (/Failed to fetch|NetworkError|load failed/i.test(e.message)) {
-        return { ok: false, message: "网络无法连接。本地模型请确认 Ollama 已启动且地址正确；线上服务检查跨域(CORS)是否放行" };
+        return { ok: false, message: t("ai.errNetwork") };
       }
-      return { ok: false, message: "出错：" + e.message };
+      return { ok: false, message: t("ai.errPrefix") + e.message };
     }
   }
 
   // messages: [{role, content}]
   async function chat({ problem, messages }) {
     const cfg = loadConfig();
-    if (!isConfigured()) throw new Error("未配置 AI 服务");
+    if (!isConfigured()) throw new Error(t("ai.notConfigured"));
     const url = chatEndpoint(cfg.baseUrl);
     const resp = await fetch(url, {
       method: "POST",
@@ -162,20 +174,20 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
     });
     if (!resp.ok) {
       const text = await resp.text().catch(() => "");
-      if (resp.status === 401) throw new Error("密钥无效或未授权（401），请检查配置");
-      if (resp.status === 404) throw new Error("端点或模型名错误（404），请检查地址和模型名");
-      if (resp.status === 402 || resp.status === 429) throw new Error("余额不足或被限流（" + resp.status + "）");
-      throw new Error(`AI 服务返回错误（${resp.status}）：${text.slice(0, 150)}`);
+      if (resp.status === 401) throw new Error(t("ai.chatErr401"));
+      if (resp.status === 404) throw new Error(t("ai.chatErr404"));
+      if (resp.status === 402 || resp.status === 429) throw new Error(t("ai.chatErrRateLimitPre") + resp.status + ")");
+      throw new Error(t("ai.chatErrGenericPre") + resp.status + ")：" + text.slice(0, 150));
     }
     const data = await resp.json();
-    return data.choices?.[0]?.message?.content || "（AI 没有返回内容，请再试一次）";
+    return data.choices?.[0]?.message?.content || t("ai.emptyReply");
   }
 
   // 流式对话：onDelta(text) 每收到一段增量就回调，onDone(fullText) 流结束时回调
   // 兼容标准 OpenAI SSE（data: {choices[0].delta.content}）与某些非标准服务
   async function chatStream({ problem, messages, onDelta, onDone }) {
     const cfg = loadConfig();
-    if (!isConfigured()) throw new Error("未配置 AI 服务");
+    if (!isConfigured()) throw new Error(t("ai.notConfigured"));
     const url = chatEndpoint(cfg.baseUrl);
     const resp = await fetch(url, {
       method: "POST",
@@ -192,17 +204,17 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
     });
     if (!resp.ok) {
       const text = await resp.text().catch(() => "");
-      if (resp.status === 401) throw new Error("密钥无效或未授权（401），请检查配置");
-      if (resp.status === 404) throw new Error("端点或模型名错误（404），请检查地址和模型名");
-      if (resp.status === 402 || resp.status === 429) throw new Error("余额不足或被限流（" + resp.status + "）");
-      throw new Error(`AI 服务返回错误（${resp.status}）：${text.slice(0, 150)}`);
+      if (resp.status === 401) throw new Error(t("ai.chatErr401"));
+      if (resp.status === 404) throw new Error(t("ai.chatErr404"));
+      if (resp.status === 402 || resp.status === 429) throw new Error(t("ai.chatErrRateLimitPre") + resp.status + ")");
+      throw new Error(t("ai.chatErrGenericPre") + resp.status + ")：" + text.slice(0, 150));
     }
 
     // 服务端不支持 stream（返回普通 JSON）→ 降级为一次性返回
     const ctype = resp.headers.get("content-type") || "";
     if (!ctype.includes("text/event-stream") && !resp.body) {
       const data = await resp.json();
-      const full = data.choices?.[0]?.message?.content || "（AI 没有返回内容，请再试一次）";
+      const full = data.choices?.[0]?.message?.content || t("ai.emptyReply");
       if (onDelta) onDelta(full);
       if (onDone) onDone(full);
       return full;
@@ -259,7 +271,7 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
       }
     }
     if (onDone) onDone(full);
-    return full || "（AI 没有返回内容，请再试一次）";
+    return full || t("ai.emptyReply");
   }
 
   // ===== 配置表单 UI（可渲染到任意容器，doc-ai 浮层与刷题页共用）=====
@@ -269,29 +281,29 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
     container.innerHTML = `
       <div class="aicfg">
         <div class="aicfg-row">
-          <label>服务商</label>
+          <label>${t("ai.provider")}</label>
           <select id="aicfg-preset">
-            ${PRESETS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("")}
+            ${PRESETS.map((p) => `<option value="${p.id}">${t(p.nameKey)}</option>`).join("")}
           </select>
         </div>
         <div class="aicfg-row">
-          <label>接口地址 <span class="aicfg-hint">OpenAI 兼容，含/不含 /v1 均可</span></label>
+          <label>${t("ai.endpoint")} <span class="aicfg-hint">${t("ai.endpointHint")}</span></label>
           <input id="aicfg-baseurl" type="text" placeholder="https://api.deepseek.com" value="${cfg.baseUrl}" />
         </div>
         <div class="aicfg-row">
-          <label>模型 <span class="aicfg-hint">按你的服务商填写，如 deepseek-chat / gpt-4o-mini / qwen2.5:7b</span></label>
-          <input id="aicfg-model" type="text" placeholder="模型名称" value="${cfg.model}" />
+          <label>${t("ai.model")} <span class="aicfg-hint">${t("ai.modelHint")}</span></label>
+          <input id="aicfg-model" type="text" placeholder="${t("ai.model")}" value="${cfg.model}" />
         </div>
         <div class="aicfg-row">
-          <label>密钥 <span class="aicfg-hint" id="aicfg-keyhint"></span></label>
+          <label>${t("ai.apiKey")} <span class="aicfg-hint" id="aicfg-keyhint"></span></label>
           <input id="aicfg-apikey" type="password" placeholder="sk-..." value="${cfg.apiKey}" />
         </div>
         <div class="aicfg-actions">
-          <button class="aicfg-test" id="aicfg-test-btn">测试连通性</button>
-          <button class="aicfg-save" id="aicfg-save-btn">保存</button>
+          <button class="aicfg-test" id="aicfg-test-btn">${t("ai.testConn")}</button>
+          <button class="aicfg-save" id="aicfg-save-btn">${t("ai.save")}</button>
         </div>
         <div class="aicfg-result" id="aicfg-result"></div>
-        <div class="aicfg-note">密钥仅保存在你当前浏览器，由浏览器直连 AI 服务，不经任何第三方服务器。</div>
+        <div class="aicfg-note">${t("ai.securityHint")}</div>
       </div>`;
 
     const presetSel = container.querySelector("#aicfg-preset");
@@ -308,7 +320,7 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
     function applyPreset(id) {
       const p = PRESETS.find((x) => x.id === id);
       if (!p) return;
-      keyHint.textContent = p.keyHint;
+      keyHint.textContent = t(p.keyHintKey);
       if (id !== "custom") {
         baseUrlInp.value = p.baseUrl;
         if (!modelInp.value || PRESETS.some((x) => x.model === modelInp.value)) {
@@ -329,25 +341,25 @@ ${p.id ? `【当前题目】\n- 题号：${p.id}\n- 标题：${p.title || ""}\n$
 
     container.querySelector("#aicfg-save-btn").addEventListener("click", () => {
       const g = gather();
-      if (!g.model.trim()) { resultEl.innerHTML = '<span class="err">请填写模型名称</span>'; return; }
+      if (!g.model.trim()) { resultEl.innerHTML = '<span class="err">' + t("ai.saveValidateModel") + '</span>'; return; }
       if (!/localhost|127\.0\.0\.1/i.test(g.baseUrl) && !g.apiKey.trim()) {
-        resultEl.innerHTML = '<span class="err">非本地服务需要填写密钥</span>'; return;
+        resultEl.innerHTML = '<span class="err">' + t("ai.saveValidateKey") + '</span>'; return;
       }
       saveConfig(g);
-      resultEl.innerHTML = '<span class="ok">已保存</span>';
+      resultEl.innerHTML = '<span class="ok">' + t("ai.saveSuccess") + '</span>';
       if (onSaved) onSaved();
     });
 
     container.querySelector("#aicfg-test-btn").addEventListener("click", async () => {
       const g = gather();
-      if (!g.model.trim()) { resultEl.innerHTML = '<span class="err">请先填写模型名称</span>'; return; }
+      if (!g.model.trim()) { resultEl.innerHTML = '<span class="err">' + t("ai.testValidateModel") + '</span>'; return; }
       const btn = container.querySelector("#aicfg-test-btn");
       btn.disabled = true;
-      btn.textContent = "测试中…";
-      resultEl.innerHTML = '<span class="muted">正在连接…</span>';
+      btn.textContent = t("ai.testing");
+      resultEl.innerHTML = '<span class="muted">' + t("ai.connecting") + '</span>';
       const r = await testConnection(g);
       btn.disabled = false;
-      btn.textContent = "测试连通性";
+      btn.textContent = t("ai.testConn");
       resultEl.innerHTML = r.ok
         ? `<span class="ok">${r.message}</span>`
         : `<span class="err">${r.message}</span>`;

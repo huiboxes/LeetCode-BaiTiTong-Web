@@ -54,5 +54,7 @@
   "timeoutMs": 8000,
   "id": 139,
   "leetcodeCn": "https://leetcode.cn/problems/word-break/",
-  "leetcodeCom": "https://leetcode.com/problems/word-break/"
+  "leetcodeCom": "https://leetcode.com/problems/word-break/",
+  "titleEn": "Word Break",
+  "topicEn": "Dynamic Programming"
 }

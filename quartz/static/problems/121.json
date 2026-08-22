@@ -45,5 +45,7 @@
   "timeoutMs": 8000,
   "id": 121,
   "leetcodeCn": "https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/",
-  "leetcodeCom": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+  "leetcodeCom": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+  "titleEn": "Best Time to Buy and Sell Stock",
+  "topicEn": "Dynamic Programming"
 }

@@ -52,5 +52,7 @@
   "timeoutMs": 8000,
   "id": 17,
   "leetcodeCn": "https://leetcode.cn/problems/letter-combinations-of-a-phone-number/",
-  "leetcodeCom": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+  "leetcodeCom": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+  "titleEn": "Letter Combinations of a Phone Number",
+  "topicEn": "Backtracking"
 }

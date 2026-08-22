@@ -41,5 +41,7 @@
   "timeoutMs": 8000,
   "id": 152,
   "leetcodeCn": "https://leetcode.cn/problems/maximum-product-subarray/",
-  "leetcodeCom": "https://leetcode.com/problems/maximum-product-subarray/"
+  "leetcodeCom": "https://leetcode.com/problems/maximum-product-subarray/",
+  "titleEn": "Maximum Product Subarray",
+  "topicEn": "Dynamic Programming"
 }

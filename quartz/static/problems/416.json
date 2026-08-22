@@ -42,5 +42,7 @@
   "timeoutMs": 8000,
   "id": 416,
   "leetcodeCn": "https://leetcode.cn/problems/partition-equal-subset-sum/",
-  "leetcodeCom": "https://leetcode.com/problems/partition-equal-subset-sum/"
+  "leetcodeCom": "https://leetcode.com/problems/partition-equal-subset-sum/",
+  "titleEn": "Partition Equal Subset Sum",
+  "topicEn": "Dynamic Programming"
 }

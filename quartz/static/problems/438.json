@@ -42,5 +42,7 @@
   "timeoutMs": 8000,
   "id": 438,
   "leetcodeCn": "https://leetcode.cn/problems/find-all-anagrams-in-a-string/",
-  "leetcodeCom": "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
+  "leetcodeCom": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+  "titleEn": "Find All Anagrams in a String",
+  "topicEn": "Two Pointers & Sliding Window"
 }

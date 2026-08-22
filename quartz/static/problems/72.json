@@ -35,5 +35,7 @@
   "timeoutMs": 8000,
   "id": 72,
   "leetcodeCn": "https://leetcode.cn/problems/edit-distance/",
-  "leetcodeCom": "https://leetcode.com/problems/edit-distance/"
+  "leetcodeCom": "https://leetcode.com/problems/edit-distance/",
+  "titleEn": "Edit Distance",
+  "topicEn": "Dynamic Programming"
 }

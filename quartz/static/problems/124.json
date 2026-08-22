@@ -44,5 +44,7 @@
   "timeoutMs": 8000,
   "id": 124,
   "leetcodeCn": "https://leetcode.cn/problems/binary-tree-maximum-path-sum/",
-  "leetcodeCom": "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+  "leetcodeCom": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+  "titleEn": "Binary Tree Maximum Path Sum",
+  "topicEn": "Binary Tree"
 }

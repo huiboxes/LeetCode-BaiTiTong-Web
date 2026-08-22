@@ -44,5 +44,7 @@
   "timeoutMs": 8000,
   "id": 287,
   "leetcodeCn": "https://leetcode.cn/problems/find-the-duplicate-number/",
-  "leetcodeCom": "https://leetcode.com/problems/find-the-duplicate-number/"
+  "leetcodeCom": "https://leetcode.com/problems/find-the-duplicate-number/",
+  "titleEn": "Find the Duplicate Number",
+  "topicEn": "Techniques"
 }

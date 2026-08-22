@@ -56,5 +56,7 @@
   "timeoutMs": 8000,
   "id": 206,
   "leetcodeCn": "https://leetcode.cn/problems/reverse-linked-list/",
-  "leetcodeCom": "https://leetcode.com/problems/reverse-linked-list/"
+  "leetcodeCom": "https://leetcode.com/problems/reverse-linked-list/",
+  "titleEn": "Reverse Linked List",
+  "topicEn": "Linked List"
 }

@@ -39,5 +39,7 @@
   "timeoutMs": 8000,
   "id": 42,
   "leetcodeCn": "https://leetcode.cn/problems/trapping-rain-water/",
-  "leetcodeCom": "https://leetcode.com/problems/trapping-rain-water/"
+  "leetcodeCom": "https://leetcode.com/problems/trapping-rain-water/",
+  "titleEn": "Trapping Rain Water",
+  "topicEn": "Two Pointers & Sliding Window"
 }

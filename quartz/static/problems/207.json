@@ -101,5 +101,7 @@
       ],
       "expected": true
     }
-  ]
+  ],
+  "titleEn": "Course Schedule",
+  "topicEn": "Graph"
 }

@@ -57,5 +57,7 @@
   "timeoutMs": 8000,
   "id": 199,
   "leetcodeCn": "https://leetcode.cn/problems/binary-tree-right-side-view/",
-  "leetcodeCom": "https://leetcode.com/problems/binary-tree-right-side-view/"
+  "leetcodeCom": "https://leetcode.com/problems/binary-tree-right-side-view/",
+  "titleEn": "Binary Tree Right Side View",
+  "topicEn": "Binary Tree"
 }

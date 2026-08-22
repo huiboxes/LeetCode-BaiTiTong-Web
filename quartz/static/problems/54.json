@@ -90,5 +90,7 @@
   "timeoutMs": 8000,
   "id": 54,
   "leetcodeCn": "https://leetcode.cn/problems/spiral-matrix/",
-  "leetcodeCom": "https://leetcode.com/problems/spiral-matrix/"
+  "leetcodeCom": "https://leetcode.com/problems/spiral-matrix/",
+  "titleEn": "Spiral Matrix",
+  "topicEn": "Matrix"
 }

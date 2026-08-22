@@ -71,5 +71,7 @@
   "timeoutMs": 8000,
   "id": 15,
   "leetcodeCn": "https://leetcode.cn/problems/3sum/",
-  "leetcodeCom": "https://leetcode.com/problems/3sum/"
+  "leetcodeCom": "https://leetcode.com/problems/3sum/",
+  "titleEn": "3Sum",
+  "topicEn": "Two Pointers & Sliding Window"
 }

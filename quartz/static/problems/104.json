@@ -50,5 +50,7 @@
   "timeoutMs": 8000,
   "id": 104,
   "leetcodeCn": "https://leetcode.cn/problems/maximum-depth-of-binary-tree/",
-  "leetcodeCom": "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+  "leetcodeCom": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+  "titleEn": "Maximum Depth of Binary Tree",
+  "topicEn": "Binary Tree"
 }

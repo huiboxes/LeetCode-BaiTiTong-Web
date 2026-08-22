@@ -70,5 +70,7 @@
   "timeoutMs": 8000,
   "id": 39,
   "leetcodeCn": "https://leetcode.cn/problems/combination-sum/",
-  "leetcodeCom": "https://leetcode.com/problems/combination-sum/"
+  "leetcodeCom": "https://leetcode.com/problems/combination-sum/",
+  "titleEn": "Combination Sum",
+  "topicEn": "Backtracking"
 }

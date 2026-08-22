@@ -40,5 +40,7 @@
   "timeoutMs": 8000,
   "id": 234,
   "leetcodeCn": "https://leetcode.cn/problems/palindrome-linked-list/",
-  "leetcodeCom": "https://leetcode.com/problems/palindrome-linked-list/"
+  "leetcodeCom": "https://leetcode.com/problems/palindrome-linked-list/",
+  "titleEn": "Palindrome Linked List",
+  "topicEn": "Linked List"
 }

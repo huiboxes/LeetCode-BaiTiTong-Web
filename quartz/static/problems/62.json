@@ -35,5 +35,7 @@
   "timeoutMs": 8000,
   "id": 62,
   "leetcodeCn": "https://leetcode.cn/problems/unique-paths/",
-  "leetcodeCom": "https://leetcode.com/problems/unique-paths/"
+  "leetcodeCom": "https://leetcode.com/problems/unique-paths/",
+  "titleEn": "Unique Paths",
+  "topicEn": "Dynamic Programming"
 }

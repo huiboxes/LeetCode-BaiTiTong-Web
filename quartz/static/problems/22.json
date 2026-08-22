@@ -40,5 +40,7 @@
   "timeoutMs": 8000,
   "id": 22,
   "leetcodeCn": "https://leetcode.cn/problems/generate-parentheses/",
-  "leetcodeCom": "https://leetcode.com/problems/generate-parentheses/"
+  "leetcodeCom": "https://leetcode.com/problems/generate-parentheses/",
+  "titleEn": "Generate Parentheses",
+  "topicEn": "Backtracking"
 }

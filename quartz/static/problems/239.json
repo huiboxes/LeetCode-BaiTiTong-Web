@@ -55,5 +55,7 @@
   "timeoutMs": 8000,
   "id": 239,
   "leetcodeCn": "https://leetcode.cn/problems/sliding-window-maximum/",
-  "leetcodeCom": "https://leetcode.com/problems/sliding-window-maximum/"
+  "leetcodeCom": "https://leetcode.com/problems/sliding-window-maximum/",
+  "titleEn": "Sliding Window Maximum",
+  "topicEn": "Two Pointers & Sliding Window"
 }

@@ -94,6 +94,14 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     spaPreserve: true,
   })
 
+  // 多语言字典 + 语言切换：必须在 site-nav.js 之前加载，顶栏 label 与切换器依赖 LCI18n
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/i18n.js",
+    spaPreserve: true,
+  })
+
   // 全站统一顶栏：4 个主入口常驻（知识库/做题/笔记/看板）+「上次浏览」快捷入口，跨页存活，解决文档页"出不来"、各页回路断裂
   staticResources.js.push({
     loadTime: "afterDOMReady",
@@ -115,6 +123,22 @@ export function getStaticResourcesFromPlugins(ctx: BuildCtx) {
     loadTime: "afterDOMReady",
     contentType: "external",
     src: "/static/doc-action-bar.js",
+    spaPreserve: true,
+  })
+
+  // 正文翻译：文档页左下角「翻译正文」按钮，新标签打开 Google 翻译整页；目标语言自动跟随浏览器语言（navigator.languages），不受 IP/代理影响
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/page-translate.js",
+    spaPreserve: true,
+  })
+
+  // 性能优化：图片懒加载（loading=lazy）+ 站内链接 hover 预取（<link rel=prefetch>，补 Quartz v5 缺失的切页预加载）
+  staticResources.js.push({
+    loadTime: "afterDOMReady",
+    contentType: "external",
+    src: "/static/perf-optimizer.js",
     spaPreserve: true,
   })
 

@@ -76,5 +76,7 @@
   "timeoutMs": 8000,
   "id": 56,
   "leetcodeCn": "https://leetcode.cn/problems/merge-intervals/",
-  "leetcodeCom": "https://leetcode.com/problems/merge-intervals/"
+  "leetcodeCom": "https://leetcode.com/problems/merge-intervals/",
+  "titleEn": "Merge Intervals",
+  "topicEn": "Array"
 }

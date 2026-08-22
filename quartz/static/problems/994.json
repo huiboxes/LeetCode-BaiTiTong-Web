@@ -75,5 +75,7 @@
   "timeoutMs": 8000,
   "id": 994,
   "leetcodeCn": "https://leetcode.cn/problems/rotting-oranges/",
-  "leetcodeCom": "https://leetcode.com/problems/rotting-oranges/"
+  "leetcodeCom": "https://leetcode.com/problems/rotting-oranges/",
+  "titleEn": "Rotting Oranges",
+  "topicEn": "Graph"
 }

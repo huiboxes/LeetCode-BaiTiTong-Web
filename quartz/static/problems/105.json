@@ -62,5 +62,7 @@
   "timeoutMs": 8000,
   "id": 105,
   "leetcodeCn": "https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
-  "leetcodeCom": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/"
+  "leetcodeCom": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+  "titleEn": "Construct Binary Tree from Preorder and Inorder Traversal",
+  "topicEn": "Binary Tree"
 }

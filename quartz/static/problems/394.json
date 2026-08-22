@@ -38,5 +38,7 @@
   "timeoutMs": 8000,
   "id": 394,
   "leetcodeCn": "https://leetcode.cn/problems/decode-string/",
-  "leetcodeCom": "https://leetcode.com/problems/decode-string/"
+  "leetcodeCom": "https://leetcode.com/problems/decode-string/",
+  "titleEn": "Decode String",
+  "topicEn": "Stack & Heap"
 }

@@ -69,5 +69,7 @@
   "timeoutMs": 8000,
   "id": 35,
   "leetcodeCn": "https://leetcode.cn/problems/search-insert-position/",
-  "leetcodeCom": "https://leetcode.com/problems/search-insert-position/"
+  "leetcodeCom": "https://leetcode.com/problems/search-insert-position/",
+  "titleEn": "Search Insert Position",
+  "topicEn": "Binary Search"
 }

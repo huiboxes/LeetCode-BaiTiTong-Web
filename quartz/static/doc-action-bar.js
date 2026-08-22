@@ -136,21 +136,23 @@
 
   function refreshDoneBtn(id, btn) {
     const done = isDone(id);
+    const t = (k) => (window.LCI18n ? window.LCI18n.t(k) : k);
     btn.classList.toggle("done", done);
-    btn.textContent = done ? "已学完（点击取消）" : "标记为已学完";
+    btn.textContent = done ? t("docbar.doneCancel") : t("docbar.markDone");
   }
 
   // 构建操作条。opts: {bottom:bool, neighbors:{prev,next}}
   function buildBar(id, opts) {
     opts = opts || {};
     injectStyle();
+    const t = (k) => (window.LCI18n ? window.LCI18n.t(k) : k);
     const bar = document.createElement("div");
     bar.className = "lc-doc-actions" + (opts.bottom ? " bottom" : "");
     bar.id = opts.bottom ? "lc-doc-actions-bottom" : "lc-doc-actions-top";
 
     const label = document.createElement("span");
     label.className = "lc-da-label";
-    label.textContent = opts.bottom ? "学完了？" : "这题：";
+    label.textContent = opts.bottom ? t("docbar.bottomLabel") : t("docbar.topLabel");
     bar.appendChild(label);
 
     // 标记学完
@@ -166,7 +168,7 @@
     practiceBtn.className = "lc-da-btn primary";
     practiceBtn.href = `/static/practice/#${id}`;
     practiceBtn.setAttribute("data-router-ignore", "");
-    practiceBtn.textContent = "去这题做题";
+    practiceBtn.textContent = t("docbar.practice");
     bar.appendChild(practiceBtn);
 
     // 记笔记
@@ -174,7 +176,7 @@
     noteBtn.className = "lc-da-btn";
     noteBtn.href = `/static/notes/#problem=${id}`;
     noteBtn.setAttribute("data-router-ignore", "");
-    noteBtn.textContent = "记笔记";
+    noteBtn.textContent = t("docbar.note");
     bar.appendChild(noteBtn);
 
     const spacer = document.createElement("span");
@@ -187,16 +189,16 @@
       nav.className = "lc-da-nav";
       const prev = opts.neighbors.prev;
       const next = opts.neighbors.next;
-      nav.innerHTML = `<span>题单：</span>` +
-        `<a class="${prev ? "" : "disabled"}" href="${prev ? docUrl(prev) : "#"}" ${prev ? "" : "aria-disabled=\"true\""}>${prev ? "‹ 上一题" : "‹ 上一题"}</a>` +
-        `<a class="${next ? "" : "disabled"}" href="${next ? docUrl(next) : "#"}" ${next ? "" : "aria-disabled=\"true\""}>${next ? "下一题 ›" : "下一题 ›"}</a>`;
+      nav.innerHTML = `<span>${t("docbar.listLabel")}</span>` +
+        `<a class="${prev ? "" : "disabled"}" href="${prev ? docUrl(prev) : "#"}" ${prev ? "" : "aria-disabled=\"true\""}>${t("docbar.prev")}</a>` +
+        `<a class="${next ? "" : "disabled"}" href="${next ? docUrl(next) : "#"}" ${next ? "" : "aria-disabled=\"true\""}>${t("docbar.next")}</a>`;
       // 文档页之间走 Quartz SPA（不加 data-router-ignore），切页更快且保留状态
       bar.appendChild(nav);
     } else {
       // 顶部只放提示
       const hint = document.createElement("span");
       hint.className = "lc-da-hint";
-      hint.textContent = "标记后关系图谱会高亮此题，看板进度自动更新";
+      hint.textContent = t("docbar.hint");
       bar.appendChild(hint);
     }
 
@@ -246,4 +248,6 @@
   // Quartz 在 document 上派发 "nav" 事件（bubbles=false，必须 document 监听）
   document.addEventListener("nav", () => requestAnimationFrame(mount));
   window.addEventListener("popstate", () => requestAnimationFrame(mount));
+  // 语言切换后重渲染操作条（文案随语言刷新）
+  if (window.LCI18n) window.LCI18n.onLangChange(() => requestAnimationFrame(mount));
 })();

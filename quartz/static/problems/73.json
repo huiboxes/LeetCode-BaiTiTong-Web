@@ -103,5 +103,7 @@
   "timeoutMs": 8000,
   "id": 73,
   "leetcodeCn": "https://leetcode.cn/problems/set-matrix-zeroes/",
-  "leetcodeCom": "https://leetcode.com/problems/set-matrix-zeroes/"
+  "leetcodeCom": "https://leetcode.com/problems/set-matrix-zeroes/",
+  "titleEn": "Set Matrix Zeroes",
+  "topicEn": "Matrix"
 }

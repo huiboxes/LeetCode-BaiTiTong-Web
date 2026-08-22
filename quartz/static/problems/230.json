@@ -50,5 +50,7 @@
   "timeoutMs": 8000,
   "id": 230,
   "leetcodeCn": "https://leetcode.cn/problems/kth-smallest-element-in-a-bst/",
-  "leetcodeCom": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/"
+  "leetcodeCom": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+  "titleEn": "Kth Smallest Element in a BST",
+  "topicEn": "Binary Tree"
 }

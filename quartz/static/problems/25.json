@@ -59,5 +59,7 @@
   "timeoutMs": 8000,
   "id": 25,
   "leetcodeCn": "https://leetcode.cn/problems/reverse-nodes-in-k-group/",
-  "leetcodeCom": "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+  "leetcodeCom": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+  "titleEn": "Reverse Nodes in k-Group",
+  "topicEn": "Linked List"
 }

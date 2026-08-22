@@ -44,5 +44,7 @@
   "timeoutMs": 8000,
   "id": 98,
   "leetcodeCn": "https://leetcode.cn/problems/validate-binary-search-tree/",
-  "leetcodeCom": "https://leetcode.com/problems/validate-binary-search-tree/"
+  "leetcodeCom": "https://leetcode.com/problems/validate-binary-search-tree/",
+  "titleEn": "Validate Binary Search Tree",
+  "topicEn": "Binary Tree"
 }

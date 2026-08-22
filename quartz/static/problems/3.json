@@ -38,5 +38,7 @@
   "timeoutMs": 8000,
   "id": 3,
   "leetcodeCn": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/",
-  "leetcodeCom": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+  "leetcodeCom": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+  "titleEn": "Longest Substring Without Repeating Characters",
+  "topicEn": "Two Pointers & Sliding Window"
 }

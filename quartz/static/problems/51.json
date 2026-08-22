@@ -40,5 +40,7 @@
   "timeoutMs": 8000,
   "id": 51,
   "leetcodeCn": "https://leetcode.cn/problems/n-queens/",
-  "leetcodeCom": "https://leetcode.com/problems/n-queens/"
+  "leetcodeCom": "https://leetcode.com/problems/n-queens/",
+  "titleEn": "N-Queens",
+  "topicEn": "Backtracking"
 }

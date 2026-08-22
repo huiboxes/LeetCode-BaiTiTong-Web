@@ -48,5 +48,7 @@
   "timeoutMs": 8000,
   "id": 19,
   "leetcodeCn": "https://leetcode.cn/problems/remove-nth-node-from-end-of-list/",
-  "leetcodeCom": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+  "leetcodeCom": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+  "titleEn": "Remove Nth Node From End of List",
+  "topicEn": "Linked List"
 }

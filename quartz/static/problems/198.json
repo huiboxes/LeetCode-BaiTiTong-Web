@@ -43,5 +43,7 @@
   "timeoutMs": 8000,
   "id": 198,
   "leetcodeCn": "https://leetcode.cn/problems/house-robber/",
-  "leetcodeCom": "https://leetcode.com/problems/house-robber/"
+  "leetcodeCom": "https://leetcode.com/problems/house-robber/",
+  "titleEn": "House Robber",
+  "topicEn": "Dynamic Programming"
 }

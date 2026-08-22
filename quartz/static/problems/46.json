@@ -62,5 +62,7 @@
   "timeoutMs": 8000,
   "id": 46,
   "leetcodeCn": "https://leetcode.cn/problems/permutations/",
-  "leetcodeCom": "https://leetcode.com/problems/permutations/"
+  "leetcodeCom": "https://leetcode.com/problems/permutations/",
+  "titleEn": "Permutations",
+  "topicEn": "Backtracking"
 }

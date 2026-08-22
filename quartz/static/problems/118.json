@@ -62,5 +62,7 @@
   "timeoutMs": 8000,
   "id": 118,
   "leetcodeCn": "https://leetcode.cn/problems/pascals-triangle/",
-  "leetcodeCom": "https://leetcode.com/problems/pascals-triangle/"
+  "leetcodeCom": "https://leetcode.com/problems/pascals-triangle/",
+  "titleEn": "Pascal's Triangle",
+  "topicEn": "Dynamic Programming"
 }

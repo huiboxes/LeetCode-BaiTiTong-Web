@@ -8,7 +8,10 @@
   "topic": "链表",
   "signature": "def detectCycle(vals, pos):",
   "functionName": "detectCycle",
-  "paramTypes": ["list", "int"],
+  "paramTypes": [
+    "list",
+    "int"
+  ],
   "returnType": "int",
   "inputType": "array",
   "template": "def detectCycle(vals, pos):\n    # 在这里写你的代码\n    # vals: 链表节点值数组\n    # pos: 环入口节点下标，-1 表示无环\n    # 返回环入口节点的值（无环返回 None）\n    pass",
@@ -19,9 +22,50 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    { "args": [[3, 2, 0, -4], 1], "expected": 2 },
-    { "args": [[1, 2], 0], "expected": 1 },
-    { "args": [[1], -1], "expected": null },
-    { "args": [[3, 2, 0, -4], 0], "expected": 3 }
-  ]
+    {
+      "args": [
+        [
+          3,
+          2,
+          0,
+          -4
+        ],
+        1
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        0
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          1
+        ],
+        -1
+      ],
+      "expected": null
+    },
+    {
+      "args": [
+        [
+          3,
+          2,
+          0,
+          -4
+        ],
+        0
+      ],
+      "expected": 3
+    }
+  ],
+  "titleEn": "Linked List Cycle II",
+  "topicEn": "Linked List"
 }

@@ -30,9 +30,12 @@ jobs:
       - name: Build Quartz site
         run: npx quartz build
 
+      - name: Copy root-level assets (robots.txt etc.)
+        run: node scripts/copy-root-assets.mjs public
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy public --project-name=leetcode-baititong
+          command: pages deploy public --project-name=lctong

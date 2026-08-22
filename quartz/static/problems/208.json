@@ -19,8 +19,110 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    {"ops": ["Trie", "insert", "search", "search", "startsWith", "insert", "search"], "args": [[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]], "expected": [null, null, true, false, true, null, true]},
-    {"ops": ["Trie", "insert", "startsWith", "search"], "args": [[], ["abc"], ["ab"], ["abcd"]], "expected": [null, null, true, false]},
-    {"ops": ["Trie", "search", "startsWith", "insert", "search", "startsWith"], "args": [[], ["a"], ["a"], ["a"], ["a"], ["a"]], "expected": [null, false, false, null, true, true]}
-  ]
+    {
+      "ops": [
+        "Trie",
+        "insert",
+        "search",
+        "search",
+        "startsWith",
+        "insert",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "apple"
+        ],
+        [
+          "apple"
+        ],
+        [
+          "app"
+        ],
+        [
+          "app"
+        ],
+        [
+          "app"
+        ],
+        [
+          "app"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        true,
+        false,
+        true,
+        null,
+        true
+      ]
+    },
+    {
+      "ops": [
+        "Trie",
+        "insert",
+        "startsWith",
+        "search"
+      ],
+      "args": [
+        [],
+        [
+          "abc"
+        ],
+        [
+          "ab"
+        ],
+        [
+          "abcd"
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        true,
+        false
+      ]
+    },
+    {
+      "ops": [
+        "Trie",
+        "search",
+        "startsWith",
+        "insert",
+        "search",
+        "startsWith"
+      ],
+      "args": [
+        [],
+        [
+          "a"
+        ],
+        [
+          "a"
+        ],
+        [
+          "a"
+        ],
+        [
+          "a"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        null,
+        false,
+        false,
+        null,
+        true,
+        true
+      ]
+    }
+  ],
+  "titleEn": "Implement Trie (Prefix Tree)",
+  "topicEn": "Graph"
 }

@@ -45,5 +45,7 @@
   "timeoutMs": 8000,
   "id": 11,
   "leetcodeCn": "https://leetcode.cn/problems/container-with-most-water/",
-  "leetcodeCom": "https://leetcode.com/problems/container-with-most-water/"
+  "leetcodeCom": "https://leetcode.com/problems/container-with-most-water/",
+  "titleEn": "Container With Most Water",
+  "topicEn": "Two Pointers & Sliding Window"
 }

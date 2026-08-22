@@ -43,5 +43,7 @@
   "timeoutMs": 8000,
   "id": 76,
   "leetcodeCn": "https://leetcode.cn/problems/minimum-window-substring/",
-  "leetcodeCom": "https://leetcode.com/problems/minimum-window-substring/"
+  "leetcodeCom": "https://leetcode.com/problems/minimum-window-substring/",
+  "titleEn": "Minimum Window Substring",
+  "topicEn": "Two Pointers & Sliding Window"
 }

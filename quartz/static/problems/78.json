@@ -59,5 +59,7 @@
   "timeoutMs": 8000,
   "id": 78,
   "leetcodeCn": "https://leetcode.cn/problems/subsets/",
-  "leetcodeCom": "https://leetcode.com/problems/subsets/"
+  "leetcodeCom": "https://leetcode.com/problems/subsets/",
+  "titleEn": "Subsets",
+  "topicEn": "Backtracking"
 }

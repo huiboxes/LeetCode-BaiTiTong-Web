@@ -107,5 +107,7 @@
   "timeoutMs": 8000,
   "id": 240,
   "leetcodeCn": "https://leetcode.cn/problems/search-a-2d-matrix-ii/",
-  "leetcodeCom": "https://leetcode.com/problems/search-a-2d-matrix-ii/"
+  "leetcodeCom": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
+  "titleEn": "Search a 2D Matrix II",
+  "topicEn": "Matrix"
 }

@@ -38,5 +38,7 @@
   "timeoutMs": 8000,
   "id": 32,
   "leetcodeCn": "https://leetcode.cn/problems/longest-valid-parentheses/",
-  "leetcodeCom": "https://leetcode.com/problems/longest-valid-parentheses/"
+  "leetcodeCom": "https://leetcode.com/problems/longest-valid-parentheses/",
+  "titleEn": "Longest Valid Parentheses",
+  "topicEn": "Dynamic Programming"
 }

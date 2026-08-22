@@ -32,5 +32,7 @@
   "timeoutMs": 8000,
   "id": 279,
   "leetcodeCn": "https://leetcode.cn/problems/perfect-squares/",
-  "leetcodeCom": "https://leetcode.com/problems/perfect-squares/"
+  "leetcodeCom": "https://leetcode.com/problems/perfect-squares/",
+  "titleEn": "Perfect Squares",
+  "topicEn": "Dynamic Programming"
 }

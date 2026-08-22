@@ -50,5 +50,7 @@
   "timeoutMs": 8000,
   "id": 347,
   "leetcodeCn": "https://leetcode.cn/problems/top-k-frequent-elements/",
-  "leetcodeCom": "https://leetcode.com/problems/top-k-frequent-elements/"
+  "leetcodeCom": "https://leetcode.com/problems/top-k-frequent-elements/",
+  "titleEn": "Top K Frequent Elements",
+  "topicEn": "Stack & Heap"
 }

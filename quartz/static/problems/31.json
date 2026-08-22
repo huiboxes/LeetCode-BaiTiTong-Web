@@ -63,5 +63,7 @@
   "timeoutMs": 8000,
   "id": 31,
   "leetcodeCn": "https://leetcode.cn/problems/next-permutation/",
-  "leetcodeCom": "https://leetcode.com/problems/next-permutation/"
+  "leetcodeCom": "https://leetcode.com/problems/next-permutation/",
+  "titleEn": "Next Permutation",
+  "topicEn": "Array"
 }

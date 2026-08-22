@@ -8,7 +8,11 @@
   "topic": "链表",
   "signature": "def getIntersectionNode(listA, listB, intersectVal):",
   "functionName": "getIntersectionNode",
-  "paramTypes": ["list", "list", "int"],
+  "paramTypes": [
+    "list",
+    "list",
+    "int"
+  ],
   "returnType": "int",
   "inputType": "array",
   "template": "def getIntersectionNode(listA, listB, intersectVal):\n    # 在这里写你的代码\n    # listA/listB: 两条链表的节点值数组\n    # intersectVal: 相交节点的 val（0 表示不相交）\n    # 先按 listA/listB 建两条链表，若 intersectVal != 0 则共享以该值为首的公共尾后缀，\n    # 再用双指针找交点，返回交点 val；不相交返回 None\n    pass",
@@ -19,10 +23,91 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    { "args": [[4, 1, 8, 4, 5], [5, 6, 1, 8, 4, 5], 8], "expected": 8 },
-    { "args": [[1, 9, 1, 2, 4], [3, 2, 4], 2], "expected": 2 },
-    { "args": [[2, 6, 4], [1, 5], 0], "expected": null },
-    { "args": [[1, 2, 3], [4, 5, 1, 2, 3], 1], "expected": 1 },
-    { "args": [[8], [8], 8], "expected": 8 }
-  ]
+    {
+      "args": [
+        [
+          4,
+          1,
+          8,
+          4,
+          5
+        ],
+        [
+          5,
+          6,
+          1,
+          8,
+          4,
+          5
+        ],
+        8
+      ],
+      "expected": 8
+    },
+    {
+      "args": [
+        [
+          1,
+          9,
+          1,
+          2,
+          4
+        ],
+        [
+          3,
+          2,
+          4
+        ],
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "args": [
+        [
+          2,
+          6,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        0
+      ],
+      "expected": null
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          1,
+          2,
+          3
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "args": [
+        [
+          8
+        ],
+        [
+          8
+        ],
+        8
+      ],
+      "expected": 8
+    }
+  ],
+  "titleEn": "Intersection of Two Linked Lists",
+  "topicEn": "Linked List"
 }

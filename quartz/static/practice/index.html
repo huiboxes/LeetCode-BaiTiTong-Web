@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>力扣百题通 · 在线刷题</title>
+<title data-i18n="practice.pageTitle">力扣百题通 · 在线刷题</title>
 <link rel="stylesheet" href="/static/vendor/codemirror@5.65.16/lib/codemirror.min.css" />
 <link rel="stylesheet" href="/static/vendor/codemirror@5.65.16/theme/dracula.min.css" />
 <script src="/static/vendor/codemirror@5.65.16/lib/codemirror.min.js"></script>
 <script src="/static/vendor/codemirror@5.65.16/mode/python/python.min.js"></script>
 <script src="/static/vendor/codemirror@5.65.16/mode/javascript/javascript.min.js"></script>
 <script src="/static/vendor/marked@12.0.2/marked.min.js"></script>
+<script src="/static/i18n.js"></script>
 <script src="/static/site-nav.js"></script>
 <script src="/static/ai-coach.js"></script>
 <style>
@@ -145,7 +146,7 @@
     border-radius: 6px; padding: 0.6rem; margin-bottom: 0.6rem; background: #fafafa;
     font-size: 0.85rem;
   }
-  .chat-messages:empty::before { content: "卡住了？点上面的快捷按钮，或直接输入问题。"; color: #999; font-size: 0.8rem; }
+  .chat-messages:empty::before { content: var(--chat-empty, "卡住了？点上面的快捷按钮，或直接输入问题。"); color: #999; font-size: 0.8rem; }
   .msg { margin-bottom: 0.7rem; }
   .msg .role { font-size: 0.72rem; font-weight: 600; color: #888; margin-bottom: 0.15rem; }
   .msg.user .role { color: var(--accent); }
@@ -166,7 +167,7 @@
 </head>
 <body>
 <header>
-  <h1>在线刷题</h1>
+  <h1 data-i18n="practice.title">在线刷题</h1>
   <span id="problem-title" style="opacity:0.9"></span>
 </header>
 
@@ -178,44 +179,44 @@
       <span class="saved-indicator" id="saved-indicator"></span>
     </div>
     <div class="toolbar">
-      <button class="primary" id="run-btn">运行</button>
-      <button class="secondary" id="reset-btn">重置代码</button>
-      <button class="secondary" id="note-btn">记笔记</button>
-      <div class="lang-switch" id="lang-switch" title="切换编程语言">
+      <button class="primary" id="run-btn" data-i18n="practice.run">运行</button>
+      <button class="secondary" id="reset-btn" data-i18n="practice.reset">重置代码</button>
+      <button class="secondary" id="note-btn" data-i18n="practice.note">记笔记</button>
+      <div class="lang-switch" id="lang-switch" data-i18n-title="practice.langSwitchTitle" title="切换编程语言">
         <button data-lang="python" class="active">Python</button>
         <button data-lang="javascript">JavaScript</button>
       </div>
     </div>
     <div class="editor-loading" id="editor-loading">
       <div class="spinner"></div>
-      <div>正在加载代码编辑器…</div>
+      <div data-i18n="practice.editorLoading">正在加载代码编辑器…</div>
     </div>
     <textarea id="editor"></textarea>
   </div>
 
   <div class="side-col">
     <div class="panel result-panel">
-      <h3>运行结果</h3>
-      <div id="result-area"><p style="color:#888">写好代码后点「运行」，自动生成测试用例验证你的解法是否正确。</p></div>
+      <h3 data-i18n="practice.resultTitle">运行结果</h3>
+      <div id="result-area"><p style="color:#888" data-i18n="practice.resultPlaceholder">写好代码后点「运行」，自动生成测试用例验证你的解法是否正确。</p></div>
       <div class="leetcode-jump" id="leetcode-jump"></div>
     </div>
 
     <div class="panel ai-panel">
       <div class="ai-tabs">
-        <span class="ai-tab ai-tab-chat active" id="tab-chat">对话</span>
-        <span class="ai-tab ai-tab-cfg" id="tab-cfg">设置</span>
+        <span class="ai-tab ai-tab-chat active" id="tab-chat" data-i18n="practice.tabChat">对话</span>
+        <span class="ai-tab ai-tab-cfg" id="tab-cfg" data-i18n="practice.tabConfig">设置</span>
       </div>
       <div id="ai-main">
         <div class="quick-actions">
-          <button data-action="hint">思路点拨</button>
-          <button data-action="diagnose">分析我的错误</button>
-          <button data-action="explain">讲讲这道题</button>
-          <button data-action="review">审查我的代码</button>
+          <button data-action="hint" data-i18n="practice.hint">思路点拨</button>
+          <button data-action="diagnose" data-i18n="practice.diagnose">分析我的错误</button>
+          <button data-action="explain" data-i18n="practice.explain">讲讲这道题</button>
+          <button data-action="review" data-i18n="practice.review">审查我的代码</button>
         </div>
         <div class="chat-messages" id="chat-messages"></div>
         <div class="chat-input-row">
-          <textarea id="chat-input" placeholder="向教练提问…（Enter 发送）"></textarea>
-          <button class="primary" id="send-btn">发送</button>
+          <textarea id="chat-input" data-i18n-placeholder="practice.chatPlaceholder" placeholder="向教练提问…（Enter 发送）"></textarea>
+          <button class="primary" id="send-btn" data-i18n="practice.send">发送</button>
         </div>
       </div>
       <div id="ai-config-wrap" style="display:none;padding:0.6rem 0.8rem;overflow-y:auto;max-height:420px"></div>
@@ -275,7 +276,7 @@ function saveProgress(id, ac) {
 function updateSavedIndicator(id) {
   const p = loadProgress(id);
   const el = document.getElementById("saved-indicator");
-  if (p && p.ac) el.textContent = "✓ 已通过";
+  if (p && p.ac) el.textContent = LCI18n.t("practice.passed");
   else el.textContent = "";
 }
 
@@ -290,9 +291,9 @@ async function renderUnsupported(id) {
       meta = (idx.problems || []).find((p) => p.id === id);
     }
   } catch {}
-  const title = meta ? `${id}. ${meta.title}` : `第 ${id} 题`;
-  const isCN = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Shanghai"
-    || navigator.language.startsWith("zh");
+  const title = meta ? `${id}. ${LCI18n.problemTitle(meta)}` : LCI18n.t("practice.problemFallback", { id });
+  const isCN = LCI18n.curLang() === "zh"
+    || Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Shanghai";
   const leetcodeUrl = meta
     ? (isCN ? "https://leetcode.cn/problems/" + meta.slug + "/" : "https://leetcode.com/problems/" + meta.slug + "/")
     : (isCN ? "https://leetcode.cn" : "https://leetcode.com");
@@ -305,11 +306,11 @@ async function renderUnsupported(id) {
   const result = document.getElementById("result-area");
   result.innerHTML = `
     <div style="padding:1rem 0.4rem">
-      <div style="font-size:1rem;font-weight:600;color:#284b63;margin-bottom:0.6rem">这题暂未开放在线判题</div>
-      <p style="color:#555;line-height:1.6;margin:0.4rem 0">本站在线判题正在逐题开放中（目前已支持 5 题）。你可以先看题目详解掌握思路，或直接去 LeetCode 写代码提交。</p>
+      <div style="font-size:1rem;font-weight:600;color:#284b63;margin-bottom:0.6rem">${LCI18n.t("practice.unsupportedTitle")}</div>
+      <p style="color:#555;line-height:1.6;margin:0.4rem 0">${LCI18n.t("practice.unsupportedBody")}</p>
       <div style="margin-top:0.9rem;display:flex;gap:0.6rem;flex-wrap:wrap">
-        <a class="primary" href="${wikiUrl}" style="display:inline-block;padding:0.5rem 1rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none">查看题目详解</a>
-        <a href="${leetcodeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:0.5rem 1rem;background:#f0f4f8;color:#284b63;border:1px solid #d4e0ea;border-radius:6px;text-decoration:none">前往 LeetCode 做题</a>
+        <a class="primary" href="${wikiUrl}" style="display:inline-block;padding:0.5rem 1rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none">${LCI18n.t("practice.viewWiki")}</a>
+        <a href="${leetcodeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:0.5rem 1rem;background:#f0f4f8;color:#284b63;border:1px solid #d4e0ea;border-radius:6px;text-decoration:none">${LCI18n.t("practice.goLeetCode")}</a>
       </div>
     </div>`;
   document.getElementById("leetcode-jump").innerHTML = "";
@@ -318,6 +319,19 @@ async function renderUnsupported(id) {
 }
 
 async function init() {
+  // i18n 初始化：应用静态文案 + 设 CSS 变量（聊天空状态）+ 注册语言切换重染
+  LCI18n.applyStatic(document);
+  document.documentElement.style.setProperty("--chat-empty", LCI18n.t("practice.chatEmpty"));
+  LCI18n.onLangChange(() => {
+    // 切语言后重染动态部分（题目标题/徽章在 problem 加载后由 renderProblemMeta 重设）
+    if (problem) renderProblemMeta();
+    updateSavedIndicator(getProblemId());
+    document.documentElement.style.setProperty("--chat-empty", LCI18n.t("practice.chatEmpty"));
+    if (!AICoach.isConfigured()) refreshAIPanel();
+    renderChat();
+    if (document.getElementById("leetcode-jump").innerHTML) renderLeetCodeJump();
+  });
+
   const id = getProblemId();
   // 加载题目数据
   const res = await fetch(PROBLEMS_DIR + id + ".json");
@@ -339,12 +353,7 @@ async function init() {
     }
   } catch {}
 
-  document.getElementById("problem-title").textContent = `${problem.id}. ${problem.title}`;
-  const diff = problem.difficulty.toLowerCase();
-  const db = document.getElementById("diff-badge");
-  db.textContent = problem.difficulty;
-  db.className = "badge " + diff;
-  document.getElementById("topic-badge").textContent = problem.topic;
+  renderProblemMeta();
 
   // 编辑器
   editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
@@ -374,7 +383,7 @@ async function init() {
 
   document.getElementById("run-btn").addEventListener("click", runJudge);
   document.getElementById("reset-btn").addEventListener("click", () => {
-    if (confirm("重置为初始模板？当前代码会丢失。")) {
+    if (confirm(LCI18n.t("practice.resetConfirm"))) {
       const tpl = currentLang === "javascript"
         ? (problem.templateJs || fallbackTemplateJs(problem))
         : problem.template;
@@ -401,8 +410,8 @@ function fallbackTemplateJs(p) {
     const names = methods.map((m) => m.replace(/def\s+/, "").replace(/\s*\($/, ""));
     const ctor = names[0] || fn;
     const body = names.slice(1).map((n) =>
- `  ${n}(...args) {\n    // 在这里写你的代码\n  }`).join("\n\n");
-    return `class ${ctor} {\n  constructor(...args) {\n    // 在这里初始化\n  }\n\n${body}\n}`;
+ `  ${n}(...args) {\n    ${LCI18n.t("practice.tplWriteHere")}\n  }`).join("\n\n");
+    return `class ${ctor} {\n  constructor(...args) {\n    ${LCI18n.t("practice.tplInitHere")}\n  }\n\n${body}\n}`;
   }
   // 函数题：从 paramTypes 推参数名
   const paramNames = (p.paramTypes || []).map((t, i) => {
@@ -414,11 +423,11 @@ function fallbackTemplateJs(p) {
   });
   const params = paramNames.join(", ");
   const predef = p.inputType === "linkedlist"
-    ? "// 链表节点已构造好（ListNode），直接用 head.next / head.val\n"
+    ? LCI18n.t("practice.tplListNode") + "\n"
     : p.inputType === "tree"
-    ? "// 树节点已构造好（TreeNode），直接用 node.left / node.right / node.val\n"
+    ? LCI18n.t("practice.tplTreeNode") + "\n"
     : "";
-  return `${predef}function ${fn}(${params}) {\n  // 在这里写你的代码\n}`;
+  return `${predef}function ${fn}(${params}) {\n  ${LCI18n.t("practice.tplWriteHere")}\n}`;
 }
 
 // 切换做题语言：存当前草稿 → 切 CodeMirror mode → 加载目标语言草稿/模板
@@ -441,21 +450,32 @@ function switchLang(lang) {
   });
 }
 
+// 渲染题目标题/难度/题型徽章（按当前语言）
+function renderProblemMeta() {
+  if (!problem) return;
+  document.getElementById("problem-title").textContent = `${problem.id}. ${LCI18n.problemTitle(problem)}`;
+  const diff = problem.difficulty.toLowerCase();
+  const db = document.getElementById("diff-badge");
+  db.textContent = LCI18n.difficulty(problem.difficulty);
+  db.className = "badge " + diff;
+  document.getElementById("topic-badge").textContent = LCI18n.topic(problem.topic);
+}
+
 function renderLeetCodeJump() {
   // 按浏览器语言/时区选 leetcode.cn 或 leetcode.com
-  const isCN = Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Shanghai"
-    || navigator.language.startsWith("zh");
+  const isCN = LCI18n.curLang() === "zh"
+    || Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Shanghai";
   const url = isCN ? problem.leetcodeCn : problem.leetcodeCom;
   const host = isCN ? "leetcode.cn" : "leetcode.com";
   document.getElementById("leetcode-jump").innerHTML =
-    `<strong>Java 用户：</strong>本站在线运行支持 Python 与 JavaScript。Java 请前往 ` +
-    `<a href="${url}" target="_blank" rel="noopener">${host}</a> 做题，做完后可回此页标记完成。` +
-    `<br><button class="secondary" style="margin-top:0.5rem" onclick="markDone()">标记本题已完成</button>`;
+    `<strong>${LCI18n.t("practice.javaUser")}</strong>${LCI18n.t("practice.javaJumpBody")} ` +
+    `<a href="${url}" target="_blank" rel="noopener">${host}</a> ${LCI18n.t("practice.javaJumpTail")}` +
+    `<br><button class="secondary" style="margin-top:0.5rem" onclick="markDone()">${LCI18n.t("practice.markDone")}</button>`;
 }
 
 function markDone() {
   saveProgress(getProblemId(), true);
-  alert("已记录完成 ✓（保存在本地浏览器）");
+  alert(LCI18n.t("practice.markDoneAlert"));
 }
 
 async function runJudge() {
@@ -463,9 +483,9 @@ async function runJudge() {
   judging = true;
   const btn = document.getElementById("run-btn");
   btn.disabled = true;
-  btn.textContent = "运行中…";
+  btn.textContent = LCI18n.t("practice.running");
   const area = document.getElementById("result-area");
-  area.innerHTML = '<div class="progress" id="prog">正在准备运行环境（首次稍慢，请稍候）…</div>';
+  area.innerHTML = `<div class="progress" id="prog">${LCI18n.t("practice.progressLoading")}</div>`;
 
   // 终止旧 worker
   if (worker) worker.terminate();
@@ -475,13 +495,13 @@ async function runJudge() {
     const m = e.data;
     if (m.type === "progress") {
       const prog = document.getElementById("prog");
-      if (m.stage === "loading") prog.textContent = "正在准备运行环境（首次稍慢，请稍候）…";
-      else if (m.stage === "stress") prog.textContent = `正在验证你的代码：${m.current}/${m.total}…`;
+      if (m.stage === "loading") prog.textContent = LCI18n.t("practice.progressLoading");
+      else if (m.stage === "stress") prog.textContent = LCI18n.t("practice.progressStress", { current: m.current, total: m.total });
     } else if (m.type === "done") {
       renderResult(m);
       judging = false;
       btn.disabled = false;
-      btn.textContent = "运行";
+      btn.textContent = LCI18n.t("practice.run");
       worker.terminate();
       worker = null;
     }
@@ -504,38 +524,48 @@ function renderResult(m) {
   recordAttempt(getProblemId(), m);
   // 判题通过自动标记「已学完」（供看板统计 + 关系图谱高亮）
   if (ac) localStorage.setItem(`lc100:done:problem:${getProblemId()}`, String(Date.now()));
-  let html = `<div class="verdict ${ac ? "AC" : "FAIL"}">${ac ? "✓ 通过" : "✗ 未通过"}</div>`;
-  // 状态码 → 中文
-  const statusLabel = { pass: "通过", WA: "答案错误", RE: "运行出错", CE: "代码有误", skip: "已跳过" };
+  let html = `<div class="verdict ${ac ? "AC" : "FAIL"}">${ac ? LCI18n.t("practice.verdictPass") : LCI18n.t("practice.verdictFail")}</div>`;
+  // 状态码 → 本地化
+  const statusLabel = { pass: LCI18n.t("practice.statusPass"), WA: LCI18n.t("practice.statusWA"), RE: LCI18n.t("practice.statusRE"), CE: LCI18n.t("practice.statusCE"), skip: LCI18n.t("practice.statusSkip") };
   for (const r of m.results) {
     const cls = r.status === "pass" ? "pass" : r.status;
     const sl = statusLabel[r.status] || r.status;
-    html += `<div class="case ${cls}"><span class="label">${r.label} · ${sl}</span>`;
-    if (r.input !== undefined) html += `<pre>输入：${JSON.stringify(r.input)}</pre>`;
-    if (r.expected !== undefined) html += `<pre>期望：${JSON.stringify(r.expected)}</pre>`;
-    if (r.got !== undefined) html += `<pre>你的输出：${JSON.stringify(r.got)}</pre>`;
-    if (r.error) html += `<pre style="color:#c62828">错误：${r.error}</pre>`;
+    html += `<div class="case ${cls}"><span class="label">${fmtWorkerLabel(r.label)} · ${sl}</span>`;
+    if (r.input !== undefined) html += `<pre>${LCI18n.t("practice.caseInput")}${JSON.stringify(r.input)}</pre>`;
+    if (r.expected !== undefined) html += `<pre>${LCI18n.t("practice.caseExpected")}${JSON.stringify(r.expected)}</pre>`;
+    if (r.got !== undefined) html += `<pre>${LCI18n.t("practice.caseActual")}${JSON.stringify(r.got)}</pre>`;
+    if (r.error) html += `<pre style="color:#c62828">${LCI18n.t("practice.caseError")}${r.error === "WORKER_TIMEOUT" ? LCI18n.t("worker.timeout") : r.error}</pre>`;
     html += "</div>";
   }
   if (ac) {
     saveProgress(getProblemId(), true);
-    html += '<p style="color:#2e7d32;margin-top:0.8rem">全部测试用例通过 ✓</p>';
+    html += `<p style="color:#2e7d32;margin-top:0.8rem">${LCI18n.t("practice.allPassed")}</p>`;
   }
   area.innerHTML = html;
 }
 
 // ===== AI 教练 =====
+// worker label（fixed / random:N / codecheck）→ 本地化
+function fmtWorkerLabel(label) {
+  if (label === "fixed") return LCI18n.t("worker.caseFixed");
+  if (label === "codecheck") return LCI18n.t("worker.caseCheck");
+  const rm = /^random:(\d+)$/.exec(label);
+  if (rm) return LCI18n.t("worker.caseRandom") + rm[1];
+  return label;
+}
+
 function summarizeJudge(m) {
   if (!m || !m.results) return "";
   const ac = m.allPass;
-  const lines = [`整体：${ac ? "全部通过" : "未通过"}，共 ${m.results.length} 组测试`];
+  const passTxt = ac ? LCI18n.t("practice.statusPass") : LCI18n.t("practice.verdictFail");
+  const lines = [`${passTxt} · ${m.results.length}`];
   for (const r of m.results) {
     if (r.status === "pass") continue;
-    let line = `- ${r.label}：${r.status}`;
-    if (r.input !== undefined) line += ` | 输入=${JSON.stringify(r.input)}`;
-    if (r.expected !== undefined) line += ` | 期望=${JSON.stringify(r.expected)}`;
-    if (r.got !== undefined) line += ` | 实际=${JSON.stringify(r.got)}`;
-    if (r.error) line += ` | 报错=${r.error}`;
+    let line = `- ${fmtWorkerLabel(r.label)}: ${r.status}`;
+    if (r.input !== undefined) line += ` | ${LCI18n.t("practice.caseInput")}${JSON.stringify(r.input)}`;
+    if (r.expected !== undefined) line += ` | ${LCI18n.t("practice.caseExpected")}${JSON.stringify(r.expected)}`;
+    if (r.got !== undefined) line += ` | ${LCI18n.t("practice.caseActual")}${JSON.stringify(r.got)}`;
+    if (r.error) line += ` | ${LCI18n.t("practice.caseError")}${r.error}`;
     lines.push(line);
   }
   return lines.join("\n");
@@ -545,7 +575,8 @@ function renderChat() {
   const box = document.getElementById("chat-messages");
   box.innerHTML = chatHistory.map((m) => {
     const body = marked.parse(m.content, { breaks: true });
-    return `<div class="msg ${m.role}"><div class="role">${m.role === "user" ? "我" : "教练"}</div><div class="body">${body}</div></div>`;
+    const role = m.role === "user" ? LCI18n.t("practice.roleUser") : LCI18n.t("practice.roleCoach");
+    return `<div class="msg ${m.role}"><div class="role">${role}</div><div class="body">${body}</div></div>`;
   }).join("");
   box.scrollTop = box.scrollHeight;
 }
@@ -560,9 +591,9 @@ function refreshAIPanel() {
   const box = document.getElementById("chat-messages");
   if (!AICoach.isConfigured()) {
     box.innerHTML = `<div class="ai-setup-hint">
-      <strong>AI 教练尚未配置</strong><br>
-      卡壳时可以让教练给思路点拨、分析错误、审查代码。填入你自己的 AI 服务密钥即可启用（仅存本地浏览器，不经任何第三方）。
-      <br><button id="ai-setup-go">去配置</button>
+      <strong>${LCI18n.t("practice.aiNotConfigured")}</strong><br>
+      ${LCI18n.t("practice.aiNotConfiguredBody")}
+      <br><button id="ai-setup-go">${LCI18n.t("practice.aiGoConfig")}</button>
     </div>`;
     const goBtn = document.getElementById("ai-setup-go");
     if (goBtn) goBtn.addEventListener("click", () => switchAITab("cfg"));
@@ -583,7 +614,7 @@ async function askAI(userText) {
   const input = document.getElementById("chat-input");
   input.value = "";
   sendBtn.disabled = true;
-  sendBtn.textContent = "思考中…";
+  sendBtn.textContent = LCI18n.t("practice.aiThinking");
   // 先插入一条空的 assistant 消息，流式增量填充
   chatHistory.push({ role: "assistant", content: "" });
   const msgIdx = chatHistory.length - 1;
@@ -599,15 +630,15 @@ async function askAI(userText) {
     });
     // 流结束兜底：若内容为空给个提示
     if (!chatHistory[msgIdx].content) {
-      chatHistory[msgIdx].content = "（AI 没有返回内容，请再试一次）";
+      chatHistory[msgIdx].content = LCI18n.t("practice.aiEmptyReply");
       renderChat();
     }
   } catch (e) {
-    chatHistory[msgIdx].content = "出错了：" + e.message;
+    chatHistory[msgIdx].content = LCI18n.t("practice.aiErrorPrefix") + e.message;
     renderChat();
   } finally {
     sendBtn.disabled = false;
-    sendBtn.textContent = "发送";
+    sendBtn.textContent = LCI18n.t("practice.send");
   }
 }
 
@@ -618,22 +649,22 @@ function quickAction(action) {
   let q = "";
   if (action === "hint") {
     q = code
-      ? `我正在做这道题，目前的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n我卡住了，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`
-      : `我正在做这道题，还没开始写代码，请给我思路点拨（先别给完整答案，提示方向和关键步骤即可）。`;
+      ? `${LCI18n.t("practice.qaHintWithCodePre")}\n\`\`\`${lang}\n${code}\n\`\`\`\n${LCI18n.t("practice.qaHintWithCodePost")}`
+      : LCI18n.t("practice.qaHintNoCode");
   } else if (action === "diagnose") {
     if (!lastJudgeSummary) {
       q = code
-        ? `我的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n请帮我审查一下有没有潜在问题。`
-        : `请帮我讲讲这道题常见的易错点和边界情况。`;
+        ? `${LCI18n.t("practice.qaDiagCodePre")}\n\`\`\`${lang}\n${code}\n\`\`\`\n${LCI18n.t("practice.qaDiagCodePost")}`
+        : LCI18n.t("practice.qaDiagNoCode");
     } else {
-      q = `我的代码运行后结果如下：\n${lastJudgeSummary}\n\n我的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n请帮我分析错在哪里、怎么改。`;
+      q = `${LCI18n.t("practice.qaDiagJudgePre")}\n${lastJudgeSummary}\n\n${LCI18n.t("practice.qaDiagJudgeMid")}\n\`\`\`${lang}\n${code}\n\`\`\`\n${LCI18n.t("practice.qaDiagJudgePost")}`;
     }
   } else if (action === "explain") {
-    q = `请帮我讲讲这道题：核心套路是什么、属于哪个模板、关键思路和易错点。先给思路框架，我试着自己写。`;
+    q = LCI18n.t("practice.qaExplain");
   } else if (action === "review") {
     q = code
-      ? `我的代码是：\n\`\`\`${lang}\n${code}\n\`\`\`\n请审查：时空复杂度、可优化点、代码风格、有没有更优解法。`
-      : `请讲讲这道题的最优解法、时空复杂度分析。`;
+      ? `${LCI18n.t("practice.qaReviewWithCodePre")}\n\`\`\`${lang}\n${code}\n\`\`\`\n${LCI18n.t("practice.qaReviewWithCodePost")}`
+      : LCI18n.t("practice.qaReviewNoCode");
   }
   askAI(q);
 }

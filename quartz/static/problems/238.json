@@ -54,5 +54,7 @@
   "timeoutMs": 8000,
   "id": 238,
   "leetcodeCn": "https://leetcode.cn/problems/product-of-array-except-self/",
-  "leetcodeCom": "https://leetcode.com/problems/product-of-array-except-self/"
+  "leetcodeCom": "https://leetcode.com/problems/product-of-array-except-self/",
+  "titleEn": "Product of Array Except Self",
+  "topicEn": "Array"
 }

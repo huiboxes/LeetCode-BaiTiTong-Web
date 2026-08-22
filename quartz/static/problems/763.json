@@ -38,5 +38,7 @@
   "timeoutMs": 8000,
   "id": 763,
   "leetcodeCn": "https://leetcode.cn/problems/partition-labels/",
-  "leetcodeCom": "https://leetcode.com/problems/partition-labels/"
+  "leetcodeCom": "https://leetcode.com/problems/partition-labels/",
+  "titleEn": "Partition Labels",
+  "topicEn": "Greedy"
 }

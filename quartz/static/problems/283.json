@@ -49,5 +49,7 @@
   "timeoutMs": 8000,
   "id": 283,
   "leetcodeCn": "https://leetcode.cn/problems/move-zeroes/",
-  "leetcodeCom": "https://leetcode.com/problems/move-zeroes/"
+  "leetcodeCom": "https://leetcode.com/problems/move-zeroes/",
+  "titleEn": "Move Zeroes",
+  "topicEn": "Array"
 }

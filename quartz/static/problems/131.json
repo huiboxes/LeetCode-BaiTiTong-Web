@@ -47,5 +47,7 @@
   "timeoutMs": 8000,
   "id": 131,
   "leetcodeCn": "https://leetcode.cn/problems/palindrome-partitioning/",
-  "leetcodeCom": "https://leetcode.com/problems/palindrome-partitioning/"
+  "leetcodeCom": "https://leetcode.com/problems/palindrome-partitioning/",
+  "titleEn": "Palindrome Partitioning",
+  "topicEn": "Backtracking"
 }

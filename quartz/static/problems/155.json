@@ -19,8 +19,99 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    {"ops": ["MinStack", "push", "push", "push", "getMin", "pop", "top", "getMin"], "args": [[], [-2], [0], [-3], [], [], [], []], "expected": [null, null, null, null, -3, null, 0, -2]},
-    {"ops": ["MinStack", "push", "getMin", "push", "getMin"], "args": [[], [5], [], [3], []], "expected": [null, null, 5, null, 3]},
-    {"ops": ["MinStack", "push", "push", "pop", "getMin"], "args": [[], [1], [2], [], []], "expected": [null, null, null, null, 1]}
-  ]
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "push",
+        "getMin",
+        "pop",
+        "top",
+        "getMin"
+      ],
+      "args": [
+        [],
+        [
+          -2
+        ],
+        [
+          0
+        ],
+        [
+          -3
+        ],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        -3,
+        null,
+        0,
+        -2
+      ]
+    },
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "getMin",
+        "push",
+        "getMin"
+      ],
+      "args": [
+        [],
+        [
+          5
+        ],
+        [],
+        [
+          3
+        ],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        5,
+        null,
+        3
+      ]
+    },
+    {
+      "ops": [
+        "MinStack",
+        "push",
+        "push",
+        "pop",
+        "getMin"
+      ],
+      "args": [
+        [],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [],
+        []
+      ],
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1
+      ]
+    }
+  ],
+  "titleEn": "Min Stack",
+  "topicEn": "Stack & Heap"
 }

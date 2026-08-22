@@ -59,5 +59,7 @@
   "timeoutMs": 8000,
   "id": 64,
   "leetcodeCn": "https://leetcode.cn/problems/minimum-path-sum/",
-  "leetcodeCom": "https://leetcode.com/problems/minimum-path-sum/"
+  "leetcodeCom": "https://leetcode.com/problems/minimum-path-sum/",
+  "titleEn": "Minimum Path Sum",
+  "topicEn": "Dynamic Programming"
 }

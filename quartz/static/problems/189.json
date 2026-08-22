@@ -62,5 +62,7 @@
   "timeoutMs": 8000,
   "id": 189,
   "leetcodeCn": "https://leetcode.cn/problems/rotate-array/",
-  "leetcodeCom": "https://leetcode.com/problems/rotate-array/"
+  "leetcodeCom": "https://leetcode.com/problems/rotate-array/",
+  "titleEn": "Rotate Array",
+  "topicEn": "Array"
 }

@@ -73,5 +73,7 @@
   "timeoutMs": 8000,
   "id": 74,
   "leetcodeCn": "https://leetcode.cn/problems/search-a-2d-matrix/",
-  "leetcodeCom": "https://leetcode.com/problems/search-a-2d-matrix/"
+  "leetcodeCom": "https://leetcode.com/problems/search-a-2d-matrix/",
+  "titleEn": "Search a 2D Matrix",
+  "topicEn": "Binary Search"
 }

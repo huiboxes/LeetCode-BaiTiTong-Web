@@ -57,5 +57,7 @@
   "timeoutMs": 8000,
   "id": 153,
   "leetcodeCn": "https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/",
-  "leetcodeCom": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+  "leetcodeCom": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+  "titleEn": "Find Minimum in Rotated Sorted Array",
+  "topicEn": "Binary Search"
 }

@@ -58,7 +58,13 @@ export default (() => {
           </>
         )}
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        {/* canonical：消除带/不带尾斜杠、index.html 等重复 URL，避免搜索引擎判重复内容 */}
+        <link rel="canonical" href={socialUrl} />
+        {/* 默认允许索引与跟进链接；题解正文是站内原创内容 */}
+        <meta name="robots" content="index, follow, max-image-preview:large" />
 
         <meta name="og:site_name" content={cfg.pageTitle}></meta>
         <meta property="og:title" content={title} />

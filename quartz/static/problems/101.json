@@ -48,5 +48,7 @@
   "timeoutMs": 8000,
   "id": 101,
   "leetcodeCn": "https://leetcode.cn/problems/symmetric-tree/",
-  "leetcodeCom": "https://leetcode.com/problems/symmetric-tree/"
+  "leetcodeCom": "https://leetcode.com/problems/symmetric-tree/",
+  "titleEn": "Symmetric Tree",
+  "topicEn": "Binary Tree"
 }

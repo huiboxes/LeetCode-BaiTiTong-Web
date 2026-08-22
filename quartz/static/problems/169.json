@@ -44,5 +44,7 @@
   "timeoutMs": 8000,
   "id": 169,
   "leetcodeCn": "https://leetcode.cn/problems/majority-element/",
-  "leetcodeCom": "https://leetcode.com/problems/majority-element/"
+  "leetcodeCom": "https://leetcode.com/problems/majority-element/",
+  "titleEn": "Majority Element",
+  "topicEn": "Techniques"
 }

@@ -53,5 +53,7 @@
   "timeoutMs": 8000,
   "id": 41,
   "leetcodeCn": "https://leetcode.cn/problems/first-missing-positive/",
-  "leetcodeCom": "https://leetcode.com/problems/first-missing-positive/"
+  "leetcodeCom": "https://leetcode.com/problems/first-missing-positive/",
+  "titleEn": "First Missing Positive",
+  "topicEn": "Array"
 }

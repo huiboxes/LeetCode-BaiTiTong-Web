@@ -53,5 +53,7 @@
   "timeoutMs": 8000,
   "id": 2,
   "leetcodeCn": "https://leetcode.cn/problems/add-two-numbers/",
-  "leetcodeCom": "https://leetcode.com/problems/add-two-numbers/"
+  "leetcodeCom": "https://leetcode.com/problems/add-two-numbers/",
+  "titleEn": "Add Two Numbers",
+  "topicEn": "Linked List"
 }

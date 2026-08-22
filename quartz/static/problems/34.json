@@ -65,5 +65,7 @@
   "timeoutMs": 8000,
   "id": 34,
   "leetcodeCn": "https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/",
-  "leetcodeCom": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+  "leetcodeCom": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+  "titleEn": "Find First and Last Position of Element in Sorted Array",
+  "topicEn": "Binary Search"
 }

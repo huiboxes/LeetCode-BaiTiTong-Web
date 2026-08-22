@@ -61,18 +61,22 @@
     if (!k || !k.siblings || !k.siblings.length) return "";
     // 最多展示 8 个同类题
     const sibs = k.siblings.slice(0, 8);
+    const t = (key) => (window.LCI18n ? window.LCI18n.t(key) : key);
+    const problemTitle = (m) => (window.LCI18n ? window.LCI18n.problemTitle(m) : m.title);
     const chips = sibs.map((sid) => {
       const m = metaById(sid);
       if (!m) return "";
       const href = `/static/practice/?id=${sid}`;
       const dc = difficultyClass(m.difficulty);
-      return `<a class="kc-chip ${dc}" href="${href}" title="${m.title}">${sid}. ${m.title}</a>`;
+      const title = problemTitle(m);
+      return `<a class="kc-chip ${dc}" href="${href}" title="${title}">${sid}. ${title}</a>`;
     }).filter(Boolean).join("");
     if (!chips) return "";
-    const topicNames = (k.topicNames || []).join("、");
+    const topicNames = (k.topicNames || []).map((n) => (window.LCI18n ? window.LCI18n.topic(n) : n)).join(t("dashboard.topicSummary") ? "、" : "、");
+    const topicSuffix = topicNames ? ` · ${topicNames}` : "";
     return `<div class="kc-card">
-      <div class="kc-title">同类题推荐${topicNames ? ` · ${topicNames}` : ""}</div>
-      <div class="kc-desc">以下题目与本题同属一个专题，共享核心套路，建议横向练习巩固：</div>
+      <div class="kc-title">${t("knowledge.cardTitle")}${topicSuffix}</div>
+      <div class="kc-desc">${t("knowledge.cardDesc")}</div>
       <div class="kc-chips">${chips}</div>
     </div>`;
   }
@@ -141,6 +145,12 @@
     // Quartz 在 document 上派发 "nav"（bubbles=false，必须 document 监听）
     document.addEventListener("nav", () => render());
     window.addEventListener("popstate", () => render());
+    // 语言切换后重渲染卡片（题名/标题随语言刷新）
+    if (window.LCI18n) window.LCI18n.onLangChange(() => {
+      const old = document.getElementById("kc-injected");
+      if (old) old.remove();
+      render();
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

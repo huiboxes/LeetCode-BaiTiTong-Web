@@ -58,5 +58,7 @@
   "timeoutMs": 8000,
   "id": 148,
   "leetcodeCn": "https://leetcode.cn/problems/sort-list/",
-  "leetcodeCom": "https://leetcode.com/problems/sort-list/"
+  "leetcodeCom": "https://leetcode.com/problems/sort-list/",
+  "titleEn": "Sort List",
+  "topicEn": "Linked List"
 }

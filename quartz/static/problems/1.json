@@ -8,7 +8,10 @@
   "topic": "哈希表",
   "signature": "def twoSum(nums, target):",
   "functionName": "twoSum",
-  "paramTypes": ["list", "int"],
+  "paramTypes": [
+    "list",
+    "int"
+  ],
   "returnType": "list",
   "inputType": "array",
   "template": "def twoSum(nums, target):\n    # 在这里写你的代码\n    pass",
@@ -19,8 +22,49 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    { "args": [[2, 7, 11, 15], 9], "expected": [0, 1] },
-    { "args": [[3, 2, 4], 6], "expected": [1, 2] },
-    { "args": [[3, 3], 6], "expected": [0, 1] }
-  ]
+    {
+      "args": [
+        [
+          2,
+          7,
+          11,
+          15
+        ],
+        9
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "args": [
+        [
+          3,
+          2,
+          4
+        ],
+        6
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "args": [
+        [
+          3,
+          3
+        ],
+        6
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    }
+  ],
+  "titleEn": "Two Sum",
+  "topicEn": "Hash Table"
 }

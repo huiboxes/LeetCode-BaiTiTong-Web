@@ -61,5 +61,7 @@
   "timeoutMs": 8000,
   "id": 437,
   "leetcodeCn": "https://leetcode.cn/problems/path-sum-iii/",
-  "leetcodeCom": "https://leetcode.com/problems/path-sum-iii/"
+  "leetcodeCom": "https://leetcode.com/problems/path-sum-iii/",
+  "titleEn": "Path Sum III",
+  "topicEn": "Binary Tree"
 }

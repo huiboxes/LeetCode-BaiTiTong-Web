@@ -7,7 +7,9 @@
       "title": "两数之和",
       "difficulty": "Easy",
       "topic": "哈希表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Two Sum",
+      "topicEn": "Hash Table"
     },
     {
       "id": 2,
@@ -15,7 +17,9 @@
       "title": "两数相加",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Add Two Numbers",
+      "topicEn": "Linked List"
     },
     {
       "id": 3,
@@ -23,7 +27,9 @@
       "title": "无重复字符的最长子串",
       "difficulty": "Medium",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Longest Substring Without Repeating Characters",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 4,
@@ -31,7 +37,9 @@
       "title": "寻找两个正序数组的中位数",
       "difficulty": "Hard",
       "topic": "二分查找",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Median of Two Sorted Arrays",
+      "topicEn": "Binary Search"
     },
     {
       "id": 5,
@@ -39,7 +47,9 @@
       "title": "最长回文子串",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Longest Palindromic Substring",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 11,
@@ -47,7 +57,9 @@
       "title": "盛最多水的容器",
       "difficulty": "Medium",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Container With Most Water",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 15,
@@ -55,7 +67,9 @@
       "title": "三数之和",
       "difficulty": "Medium",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "3Sum",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 17,
@@ -63,7 +77,9 @@
       "title": "电话号码的字母组合",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Letter Combinations of a Phone Number",
+      "topicEn": "Backtracking"
     },
     {
       "id": 19,
@@ -71,7 +87,9 @@
       "title": "删除链表的倒数第 N 个节点",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Remove Nth Node From End of List",
+      "topicEn": "Linked List"
     },
     {
       "id": 20,
@@ -79,7 +97,9 @@
       "title": "有效的括号",
       "difficulty": "Easy",
       "topic": "栈与堆",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Valid Parentheses",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 21,
@@ -87,7 +107,9 @@
       "title": "合并两个有序链表",
       "difficulty": "Easy",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Merge Two Sorted Lists",
+      "topicEn": "Linked List"
     },
     {
       "id": 22,
@@ -95,7 +117,9 @@
       "title": "括号生成",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Generate Parentheses",
+      "topicEn": "Backtracking"
     },
     {
       "id": 23,
@@ -103,7 +127,9 @@
       "title": "合并 K 个升序链表",
       "difficulty": "Hard",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Merge k Sorted Lists",
+      "topicEn": "Linked List"
     },
     {
       "id": 24,
@@ -111,7 +137,9 @@
       "title": "两两交换链表中的节点",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Swap Nodes in Pairs",
+      "topicEn": "Linked List"
     },
     {
       "id": 25,
@@ -119,7 +147,9 @@
       "title": "K 个一组翻转链表",
       "difficulty": "Hard",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Reverse Nodes in k-Group",
+      "topicEn": "Linked List"
     },
     {
       "id": 31,
@@ -127,7 +157,9 @@
       "title": "下一个排列",
       "difficulty": "Medium",
       "topic": "技巧",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Next Permutation",
+      "topicEn": "Techniques"
     },
     {
       "id": 32,
@@ -135,7 +167,9 @@
       "title": "最长有效括号",
       "difficulty": "Hard",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Longest Valid Parentheses",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 33,
@@ -143,7 +177,9 @@
       "title": "搜索旋转排序数组",
       "difficulty": "Medium",
       "topic": "二分查找",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Search in Rotated Sorted Array",
+      "topicEn": "Binary Search"
     },
     {
       "id": 34,
@@ -151,7 +187,9 @@
       "title": "在排序数组中查找元素的第一个和最后一个位置",
       "difficulty": "Medium",
       "topic": "二分查找",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Find First and Last Position of Element in Sorted Array",
+      "topicEn": "Binary Search"
     },
     {
       "id": 35,
@@ -159,7 +197,9 @@
       "title": "搜索插入位置",
       "difficulty": "Easy",
       "topic": "二分查找",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Search Insert Position",
+      "topicEn": "Binary Search"
     },
     {
       "id": 39,
@@ -167,7 +207,9 @@
       "title": "组合总和",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Combination Sum",
+      "topicEn": "Backtracking"
     },
     {
       "id": 41,
@@ -175,7 +217,9 @@
       "title": "缺失的第一个正数",
       "difficulty": "Hard",
       "topic": "数组",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "First Missing Positive",
+      "topicEn": "Array"
     },
     {
       "id": 42,
@@ -183,7 +227,9 @@
       "title": "接雨水",
       "difficulty": "Hard",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Trapping Rain Water",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 45,
@@ -191,7 +237,9 @@
       "title": "跳跃游戏 II",
       "difficulty": "Medium",
       "topic": "贪心",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Jump Game II",
+      "topicEn": "贪心"
     },
     {
       "id": 46,
@@ -199,7 +247,9 @@
       "title": "全排列",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Permutations",
+      "topicEn": "Backtracking"
     },
     {
       "id": 48,
@@ -207,7 +257,9 @@
       "title": "旋转图像",
       "difficulty": "Medium",
       "topic": "矩阵",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Rotate Image",
+      "topicEn": "Matrix"
     },
     {
       "id": 49,
@@ -215,7 +267,9 @@
       "title": "字母异位词分组",
       "difficulty": "Medium",
       "topic": "哈希表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Group Anagrams",
+      "topicEn": "Hash Table"
     },
     {
       "id": 51,
@@ -223,7 +277,9 @@
       "title": "N 皇后",
       "difficulty": "Hard",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "N-Queens",
+      "topicEn": "Backtracking"
     },
     {
       "id": 53,
@@ -231,7 +287,9 @@
       "title": "最大子数组和",
       "difficulty": "Medium",
       "topic": "数组",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Maximum Subarray",
+      "topicEn": "Array"
     },
     {
       "id": 54,
@@ -239,7 +297,9 @@
       "title": "螺旋矩阵",
       "difficulty": "Medium",
       "topic": "矩阵",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Spiral Matrix",
+      "topicEn": "Matrix"
     },
     {
       "id": 55,
@@ -247,7 +307,9 @@
       "title": "跳跃游戏",
       "difficulty": "Medium",
       "topic": "贪心",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Jump Game",
+      "topicEn": "贪心"
     },
     {
       "id": 56,
@@ -255,7 +317,9 @@
       "title": "合并区间",
       "difficulty": "Medium",
       "topic": "数组",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Merge Intervals",
+      "topicEn": "Array"
     },
     {
       "id": 62,
@@ -263,7 +327,9 @@
       "title": "不同路径",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Unique Paths",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 64,
@@ -271,7 +337,9 @@
       "title": "最小路径和",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Minimum Path Sum",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 70,
@@ -279,7 +347,9 @@
       "title": "爬楼梯",
       "difficulty": "Easy",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Climbing Stairs",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 72,
@@ -287,7 +357,9 @@
       "title": "编辑距离",
       "difficulty": "Hard",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Edit Distance",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 73,
@@ -295,7 +367,9 @@
       "title": "矩阵置零",
       "difficulty": "Medium",
       "topic": "矩阵",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Set Matrix Zeroes",
+      "topicEn": "Matrix"
     },
     {
       "id": 74,
@@ -303,7 +377,9 @@
       "title": "搜索二维矩阵",
       "difficulty": "Medium",
       "topic": "二分查找",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Search a 2D Matrix",
+      "topicEn": "Binary Search"
     },
     {
       "id": 75,
@@ -311,7 +387,9 @@
       "title": "颜色分类",
       "difficulty": "Medium",
       "topic": "技巧",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Sort Colors",
+      "topicEn": "Techniques"
     },
     {
       "id": 76,
@@ -319,7 +397,9 @@
       "title": "最小覆盖子串",
       "difficulty": "Hard",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Minimum Window Substring",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 78,
@@ -327,7 +407,9 @@
       "title": "子集",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Subsets",
+      "topicEn": "Backtracking"
     },
     {
       "id": 79,
@@ -335,7 +417,9 @@
       "title": "单词搜索",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Word Search",
+      "topicEn": "Backtracking"
     },
     {
       "id": 84,
@@ -343,7 +427,9 @@
       "title": "柱状图中最大的矩形",
       "difficulty": "Hard",
       "topic": "栈与堆",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Largest Rectangle in Histogram",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 94,
@@ -351,7 +437,9 @@
       "title": "二叉树的中序遍历",
       "difficulty": "Easy",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Binary Tree Inorder Traversal",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 98,
@@ -359,7 +447,9 @@
       "title": "验证二叉搜索树",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Validate Binary Search Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 101,
@@ -367,7 +457,9 @@
       "title": "对称二叉树",
       "difficulty": "Easy",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Symmetric Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 102,
@@ -375,7 +467,9 @@
       "title": "二叉树的层序遍历",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Binary Tree Level Order Traversal",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 104,
@@ -383,7 +477,9 @@
       "title": "二叉树的最大深度",
       "difficulty": "Easy",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Maximum Depth of Binary Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 105,
@@ -391,7 +487,9 @@
       "title": "从前序与中序遍历序列构造二叉树",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 108,
@@ -399,7 +497,9 @@
       "title": "将有序数组转换为二叉搜索树",
       "difficulty": "Easy",
       "topic": "二叉树",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Convert Sorted Array to Binary Search Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 114,
@@ -407,7 +507,9 @@
       "title": "二叉树展开为链表",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Flatten Binary Tree to Linked List",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 118,
@@ -415,7 +517,9 @@
       "title": "杨辉三角",
       "difficulty": "Easy",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Pascal's Triangle",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 121,
@@ -423,7 +527,9 @@
       "title": "买卖股票的最佳时机",
       "difficulty": "Easy",
       "topic": "贪心",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Best Time to Buy and Sell Stock",
+      "topicEn": "贪心"
     },
     {
       "id": 124,
@@ -431,7 +537,9 @@
       "title": "二叉树中的最大路径和",
       "difficulty": "Hard",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Binary Tree Maximum Path Sum",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 128,
@@ -439,7 +547,9 @@
       "title": "最长连续序列",
       "difficulty": "Medium",
       "topic": "哈希表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Longest Consecutive Sequence",
+      "topicEn": "Hash Table"
     },
     {
       "id": 131,
@@ -447,7 +557,9 @@
       "title": "分割回文串",
       "difficulty": "Medium",
       "topic": "回溯算法",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Palindrome Partitioning",
+      "topicEn": "Backtracking"
     },
     {
       "id": 136,
@@ -455,7 +567,9 @@
       "title": "只出现一次的数字",
       "difficulty": "Easy",
       "topic": "技巧",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Single Number",
+      "topicEn": "Techniques"
     },
     {
       "id": 138,
@@ -463,7 +577,9 @@
       "title": "随机链表的复制",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Copy List with Random Pointer",
+      "topicEn": "Linked List"
     },
     {
       "id": 139,
@@ -471,7 +587,9 @@
       "title": "单词拆分",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Word Break",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 141,
@@ -479,7 +597,9 @@
       "title": "环形链表",
       "difficulty": "Easy",
       "topic": "链表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Linked List Cycle",
+      "topicEn": "Linked List"
     },
     {
       "id": 142,
@@ -487,7 +607,9 @@
       "title": "环形链表 II",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Linked List Cycle II",
+      "topicEn": "Linked List"
     },
     {
       "id": 146,
@@ -495,7 +617,9 @@
       "title": "LRU 缓存",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "design"
+      "inputType": "design",
+      "titleEn": "LRU Cache",
+      "topicEn": "Linked List"
     },
     {
       "id": 148,
@@ -503,7 +627,9 @@
       "title": "排序链表",
       "difficulty": "Medium",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Sort List",
+      "topicEn": "Linked List"
     },
     {
       "id": 152,
@@ -511,7 +637,9 @@
       "title": "乘积最大子数组",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Maximum Product Subarray",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 153,
@@ -519,7 +647,9 @@
       "title": "寻找旋转排序数组中的最小值",
       "difficulty": "Medium",
       "topic": "二分查找",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Find Minimum in Rotated Sorted Array",
+      "topicEn": "Binary Search"
     },
     {
       "id": 155,
@@ -527,7 +657,9 @@
       "title": "最小栈",
       "difficulty": "Medium",
       "topic": "栈与堆",
-      "inputType": "design"
+      "inputType": "design",
+      "titleEn": "Min Stack",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 160,
@@ -535,7 +667,9 @@
       "title": "相交链表",
       "difficulty": "Easy",
       "topic": "链表",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Intersection of Two Linked Lists",
+      "topicEn": "Linked List"
     },
     {
       "id": 169,
@@ -543,7 +677,9 @@
       "title": "多数元素",
       "difficulty": "Easy",
       "topic": "技巧",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Majority Element",
+      "topicEn": "Techniques"
     },
     {
       "id": 189,
@@ -551,7 +687,9 @@
       "title": "轮转数组",
       "difficulty": "Medium",
       "topic": "数组",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Rotate Array",
+      "topicEn": "Array"
     },
     {
       "id": 198,
@@ -559,7 +697,9 @@
       "title": "打家劫舍",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "House Robber",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 199,
@@ -567,7 +707,9 @@
       "title": "二叉树的右视图",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Binary Tree Right Side View",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 200,
@@ -575,7 +717,9 @@
       "title": "岛屿数量",
       "difficulty": "Medium",
       "topic": "图论",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Number of Islands",
+      "topicEn": "Graph"
     },
     {
       "id": 206,
@@ -583,7 +727,9 @@
       "title": "反转链表",
       "difficulty": "Easy",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Reverse Linked List",
+      "topicEn": "Linked List"
     },
     {
       "id": 207,
@@ -591,7 +737,9 @@
       "title": "课程表",
       "difficulty": "Medium",
       "topic": "图论",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Course Schedule",
+      "topicEn": "Graph"
     },
     {
       "id": 208,
@@ -599,7 +747,9 @@
       "title": "实现 Trie（前缀树）",
       "difficulty": "Medium",
       "topic": "图论",
-      "inputType": "design"
+      "inputType": "design",
+      "titleEn": "Implement Trie (Prefix Tree)",
+      "topicEn": "Graph"
     },
     {
       "id": 215,
@@ -607,7 +757,9 @@
       "title": "数组中的第 K 个最大元素",
       "difficulty": "Medium",
       "topic": "栈与堆",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Kth Largest Element in an Array",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 226,
@@ -615,7 +767,9 @@
       "title": "翻转二叉树",
       "difficulty": "Easy",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Invert Binary Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 230,
@@ -623,7 +777,9 @@
       "title": "二叉搜索树中第 K 小的元素",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Kth Smallest Element in a BST",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 234,
@@ -631,7 +787,9 @@
       "title": "回文链表",
       "difficulty": "Easy",
       "topic": "链表",
-      "inputType": "linkedlist"
+      "inputType": "linkedlist",
+      "titleEn": "Palindrome Linked List",
+      "topicEn": "Linked List"
     },
     {
       "id": 236,
@@ -639,7 +797,9 @@
       "title": "二叉树的最近公共祖先",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Lowest Common Ancestor of a Binary Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 238,
@@ -647,7 +807,9 @@
       "title": "除自身以外数组的乘积",
       "difficulty": "Medium",
       "topic": "数组",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Product of Array Except Self",
+      "topicEn": "Array"
     },
     {
       "id": 239,
@@ -655,7 +817,9 @@
       "title": "滑动窗口最大值",
       "difficulty": "Hard",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Sliding Window Maximum",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 240,
@@ -663,7 +827,9 @@
       "title": "搜索二维矩阵 II",
       "difficulty": "Medium",
       "topic": "矩阵",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Search a 2D Matrix II",
+      "topicEn": "Matrix"
     },
     {
       "id": 279,
@@ -671,7 +837,9 @@
       "title": "完全平方数",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Perfect Squares",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 283,
@@ -679,7 +847,9 @@
       "title": "移动零",
       "difficulty": "Easy",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Move Zeroes",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 287,
@@ -687,7 +857,9 @@
       "title": "寻找重复数",
       "difficulty": "Medium",
       "topic": "技巧",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Find the Duplicate Number",
+      "topicEn": "Techniques"
     },
     {
       "id": 295,
@@ -695,7 +867,9 @@
       "title": "数据流的中位数",
       "difficulty": "Hard",
       "topic": "栈与堆",
-      "inputType": "design"
+      "inputType": "design",
+      "titleEn": "Find Median from Data Stream",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 300,
@@ -703,7 +877,9 @@
       "title": "最长递增子序列",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Longest Increasing Subsequence",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 322,
@@ -711,7 +887,9 @@
       "title": "零钱兑换",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Coin Change",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 347,
@@ -719,7 +897,9 @@
       "title": "前 K 个高频元素",
       "difficulty": "Medium",
       "topic": "栈与堆",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Top K Frequent Elements",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 394,
@@ -727,7 +907,9 @@
       "title": "字符串解码",
       "difficulty": "Medium",
       "topic": "栈与堆",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Decode String",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 416,
@@ -735,7 +917,9 @@
       "title": "分割等和子集",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Partition Equal Subset Sum",
+      "topicEn": "Dynamic Programming"
     },
     {
       "id": 437,
@@ -743,7 +927,9 @@
       "title": "路径总和 III",
       "difficulty": "Medium",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Path Sum III",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 438,
@@ -751,7 +937,9 @@
       "title": "找到字符串中所有字母异位词",
       "difficulty": "Medium",
       "topic": "双指针与滑动窗口",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Find All Anagrams in a String",
+      "topicEn": "Two Pointers & Sliding Window"
     },
     {
       "id": 543,
@@ -759,7 +947,9 @@
       "title": "二叉树的直径",
       "difficulty": "Easy",
       "topic": "二叉树",
-      "inputType": "tree"
+      "inputType": "tree",
+      "titleEn": "Diameter of Binary Tree",
+      "topicEn": "Binary Tree"
     },
     {
       "id": 560,
@@ -767,7 +957,9 @@
       "title": "和为 K 的子数组",
       "difficulty": "Medium",
       "topic": "数组",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Subarray Sum Equals K",
+      "topicEn": "Array"
     },
     {
       "id": 739,
@@ -775,7 +967,9 @@
       "title": "每日温度",
       "difficulty": "Medium",
       "topic": "栈与堆",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Daily Temperatures",
+      "topicEn": "Stack & Heap"
     },
     {
       "id": 763,
@@ -783,7 +977,9 @@
       "title": "划分字母区间",
       "difficulty": "Medium",
       "topic": "贪心",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Partition Labels",
+      "topicEn": "贪心"
     },
     {
       "id": 994,
@@ -791,7 +987,9 @@
       "title": "腐烂的橘子",
       "difficulty": "Medium",
       "topic": "图论",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Rotting Oranges",
+      "topicEn": "Graph"
     },
     {
       "id": 1143,
@@ -799,7 +997,9 @@
       "title": "最长公共子序列",
       "difficulty": "Medium",
       "topic": "动态规划",
-      "inputType": "array"
+      "inputType": "array",
+      "titleEn": "Longest Common Subsequence",
+      "topicEn": "Dynamic Programming"
     }
   ]
 }

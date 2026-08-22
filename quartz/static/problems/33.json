@@ -60,5 +60,7 @@
   "timeoutMs": 8000,
   "id": 33,
   "leetcodeCn": "https://leetcode.cn/problems/search-in-rotated-sorted-array/",
-  "leetcodeCom": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+  "leetcodeCom": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+  "titleEn": "Search in Rotated Sorted Array",
+  "topicEn": "Binary Search"
 }

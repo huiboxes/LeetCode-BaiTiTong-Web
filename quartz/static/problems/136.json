@@ -42,5 +42,7 @@
   "timeoutMs": 8000,
   "id": 136,
   "leetcodeCn": "https://leetcode.cn/problems/single-number/",
-  "leetcodeCom": "https://leetcode.com/problems/single-number/"
+  "leetcodeCom": "https://leetcode.com/problems/single-number/",
+  "titleEn": "Single Number",
+  "topicEn": "Techniques"
 }

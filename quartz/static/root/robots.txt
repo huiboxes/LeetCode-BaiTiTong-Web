@@ -1,0 +1,9 @@
+# 力扣百题通 · robots.txt
+# 允许所有爬虫抓取全站，并指向 sitemap
+User-agent: *
+Allow: /
+
+# 静态功能页（做题/笔记/看板）依赖 JS 渲染，无索引价值，但允许抓取不亏，故不 Disallow
+# 如需屏蔽可在此追加：Disallow: /static/practice
+
+Sitemap: https://lctong.pages.dev/sitemap.xml

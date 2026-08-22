@@ -32,5 +32,7 @@
   "timeoutMs": 8000,
   "id": 70,
   "leetcodeCn": "https://leetcode.cn/problems/climbing-stairs/",
-  "leetcodeCom": "https://leetcode.com/problems/climbing-stairs/"
+  "leetcodeCom": "https://leetcode.com/problems/climbing-stairs/",
+  "titleEn": "Climbing Stairs",
+  "topicEn": "Dynamic Programming"
 }

@@ -99,5 +99,7 @@
   "timeoutMs": 8000,
   "id": 79,
   "leetcodeCn": "https://leetcode.cn/problems/word-search/",
-  "leetcodeCom": "https://leetcode.com/problems/word-search/"
+  "leetcodeCom": "https://leetcode.com/problems/word-search/",
+  "titleEn": "Word Search",
+  "topicEn": "Backtracking"
 }

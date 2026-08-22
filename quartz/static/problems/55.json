@@ -44,5 +44,7 @@
   "timeoutMs": 8000,
   "id": 55,
   "leetcodeCn": "https://leetcode.cn/problems/jump-game/",
-  "leetcodeCom": "https://leetcode.com/problems/jump-game/"
+  "leetcodeCom": "https://leetcode.com/problems/jump-game/",
+  "titleEn": "Jump Game",
+  "topicEn": "Greedy"
 }

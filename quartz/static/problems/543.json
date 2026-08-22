@@ -41,5 +41,7 @@
   "timeoutMs": 8000,
   "id": 543,
   "leetcodeCn": "https://leetcode.cn/problems/diameter-of-binary-tree/",
-  "leetcodeCom": "https://leetcode.com/problems/diameter-of-binary-tree/"
+  "leetcodeCom": "https://leetcode.com/problems/diameter-of-binary-tree/",
+  "titleEn": "Diameter of Binary Tree",
+  "topicEn": "Binary Tree"
 }

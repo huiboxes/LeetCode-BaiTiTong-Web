@@ -50,5 +50,7 @@
   "timeoutMs": 8000,
   "id": 20,
   "leetcodeCn": "https://leetcode.cn/problems/valid-parentheses/",
-  "leetcodeCom": "https://leetcode.com/problems/valid-parentheses/"
+  "leetcodeCom": "https://leetcode.com/problems/valid-parentheses/",
+  "titleEn": "Valid Parentheses",
+  "topicEn": "Stack & Heap"
 }

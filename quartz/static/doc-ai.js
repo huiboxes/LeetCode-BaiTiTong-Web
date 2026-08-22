@@ -6,6 +6,44 @@
   if (window.__docAIInjected) return;
   window.__docAIInjected = true;
 
+  const t = (k, v) => (window.LCI18n ? window.LCI18n.t(k, v) : k);
+
+  // 语言切换时刷新静态标签（面板标题/tab/按钮/placeholder/FAB title）
+  function refreshStaticLabels() {
+    if (!panel) return;
+    const head = panel.querySelector(".docai-head > span:first-child");
+    if (head) head.textContent = t("docai.panelTitle");
+    const close = panel.querySelector(".docai-close");
+    if (close) close.title = t("docai.collapse");
+    const tabChat = panel.querySelector(".docai-tab-chat");
+    if (tabChat) tabChat.textContent = t("docai.tabChat");
+    const tabCfg = panel.querySelector(".docai-tab-cfg");
+    if (tabCfg) tabCfg.textContent = t("docai.tabConfig");
+    const input = panel.querySelector(".docai-input");
+    if (input) input.placeholder = t("docai.inputPlaceholder");
+    const sendBtn = panel.querySelector(".docai-send");
+    if (sendBtn && !sendBtn.disabled) sendBtn.textContent = t("docai.send");
+    panel.querySelectorAll(".docai-quick button").forEach((b, i) => {
+      const labels = ["docai.quickOutline", "docai.quickComplexity", "docai.quickBetter"];
+      const qs = ["docai.quickOutlineQ", "docai.quickComplexityQ", "docai.quickBetterQ"];
+      if (labels[i]) b.textContent = t(labels[i]);
+      if (qs[i]) b.dataset.q = t(qs[i]);
+    });
+    const fab = document.querySelector(".docai-fab");
+    if (fab) fab.title = t("docai.fabTitle");
+    // 已渲染的消息角色名也刷新（不丢对话内容）
+    panel.querySelectorAll(".docai-msg").forEach((el) => {
+      const roleEl = el.querySelector(".docai-role");
+      if (!roleEl) return;
+      if (el.classList.contains("user")) roleEl.textContent = t("docai.roleUser");
+      else roleEl.textContent = t("docai.roleCoach");
+    });
+  }
+
+  if (window.LCI18n && window.LCI18n.onLangChange) {
+    window.LCI18n.onLangChange(refreshStaticLabels);
+  }
+
   // 等 marked / AICoach 就绪（ai-coach.js 在刷题页才引入，文档页需要自己加载）
   function loadScript(src) {
     return new Promise((resolve) => {
@@ -69,13 +107,14 @@
   function renderChat() {
     const box = panel.querySelector(".docai-messages");
     if (!chatHistory.length) {
-      box.innerHTML = '<div style="color:#999;font-size:0.85rem">看完这页有疑问？直接问教练。比如：这一段思路没看懂 / 这个解法复杂度多少 / 有没有更优解。</div>';
+      box.innerHTML = `<div style="color:#999;font-size:0.85rem">${t("docai.emptyHint")}</div>`;
       return;
     }
     box.innerHTML = chatHistory
       .map((m) => {
         const body = window.marked.parse(m.content, { breaks: true });
-        return `<div class="docai-msg ${m.role}"><div class="docai-role">${m.role === "user" ? "我" : "教练"}</div><div class="docai-body">${body}</div></div>`;
+        const role = m.role === "user" ? t("docai.roleUser") : t("docai.roleCoach");
+        return `<div class="docai-msg ${m.role}"><div class="docai-role">${role}</div><div class="docai-body">${body}</div></div>`;
       })
       .join("");
     box.scrollTop = box.scrollHeight;
@@ -99,7 +138,7 @@
     // 首次提问时附带页面正文作为上下文
     let messages = chatHistory.slice(0, -1);
     if (messages.length === 0) {
-      messages = [{ role: "user", content: `【当前正在阅读的页面】\n标题：${ctx.title}\n\n正文摘要：\n${ctx.body}\n\n我的问题：${text}` }];
+      messages = [{ role: "user", content: `${t("docai.ctxPage")}\n${t("docai.ctxTitle")}${ctx.title}\n\n${t("docai.ctxSummary")}\n${ctx.body}\n\n${t("docai.ctxQuestion")}${text}` }];
       // 把这条上下文合并进历史，避免重复
       chatHistory[chatHistory.length - 1].content = messages[0].content;
     }
@@ -107,7 +146,7 @@
     const input = panel.querySelector(".docai-input");
     input.value = "";
     sendBtn.disabled = true;
-    sendBtn.textContent = "思考中…";
+    sendBtn.textContent = t("docai.thinking");
     chatHistory.push({ role: "assistant", content: "" });
     const msgIdx = chatHistory.length - 1;
     renderChat();
@@ -121,15 +160,15 @@
         },
       });
       if (!chatHistory[msgIdx].content) {
-        chatHistory[msgIdx].content = "（AI 没有返回内容，请再试一次）";
+        chatHistory[msgIdx].content = t("docai.emptyReply");
         renderChat();
       }
     } catch (e) {
-      chatHistory[msgIdx].content = "出错了：" + e.message;
+      chatHistory[msgIdx].content = t("docai.errorPrefix") + e.message;
       renderChat();
     } finally {
       sendBtn.disabled = false;
-      sendBtn.textContent = "发送";
+      sendBtn.textContent = t("docai.send");
     }
   }
 
@@ -190,23 +229,23 @@
     panel.className = "docai-panel";
     panel.innerHTML = `
       <div class="docai-head">
-        <span>AI 教练</span>
-        <span class="docai-close" title="收起">×</span>
+        <span>${t("docai.panelTitle")}</span>
+        <span class="docai-close" title="${t("docai.collapse")}">×</span>
       </div>
       <div class="docai-tabs">
-        <span class="docai-tab docai-tab-chat active">对话</span>
-        <span class="docai-tab docai-tab-cfg">设置</span>
+        <span class="docai-tab docai-tab-chat active">${t("docai.tabChat")}</span>
+        <span class="docai-tab docai-tab-cfg">${t("docai.tabConfig")}</span>
       </div>
       <div class="docai-main">
         <div class="docai-quick">
-          <button data-q="这一页的核心思路是什么？用框架思维帮我梳理">梳理思路</button>
-          <button data-q="这个解法的时间和空间复杂度是多少？为什么">分析复杂度</button>
-          <button data-q="有没有更优解法？和当前解法对比">更优解法</button>
+          <button data-q="${t("docai.quickOutlineQ")}">${t("docai.quickOutline")}</button>
+          <button data-q="${t("docai.quickComplexityQ")}">${t("docai.quickComplexity")}</button>
+          <button data-q="${t("docai.quickBetterQ")}">${t("docai.quickBetter")}</button>
         </div>
         <div class="docai-messages"></div>
         <div class="docai-input-row">
-          <textarea class="docai-input" placeholder="针对本页提问…（Enter 发送）"></textarea>
-          <button class="docai-send">发送</button>
+          <textarea class="docai-input" placeholder="${t("docai.inputPlaceholder")}"></textarea>
+          <button class="docai-send">${t("docai.send")}</button>
         </div>
       </div>
       <div class="docai-config-wrap" style="display:none">
@@ -236,7 +275,7 @@
     const btn = document.createElement("div");
     btn.className = "docai-fab";
     btn.innerHTML = "AI";
-    btn.title = "问问 AI 教练";
+    btn.title = t("docai.fabTitle");
     btn.addEventListener("click", () => {
       ensureDeps(() => {
         openPanel();

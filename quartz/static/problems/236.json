@@ -8,7 +8,11 @@
   "topic": "二叉树",
   "signature": "def lowestCommonAncestor(vals, p, q):",
   "functionName": "lowestCommonAncestor",
-  "paramTypes": ["list", "int", "int"],
+  "paramTypes": [
+    "list",
+    "int",
+    "int"
+  ],
   "returnType": "int",
   "inputType": "array",
   "template": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef lowestCommonAncestor(vals, p, q):\n    # vals: 层序数组（None 表示空节点），p/q: 目标节点值\n    # 返回最近公共祖先节点的值\n    # 在这里写你的代码\n    pass",
@@ -19,8 +23,58 @@
   "rounds": 30,
   "timeoutMs": 8000,
   "fixedCases": [
-    { "args": [[3,5,1,6,2,0,8,null,null,7,4], 5, 1], "expected": 3 },
-    { "args": [[3,5,1,6,2,0,8,null,null,7,4], 5, 4], "expected": 5 },
-    { "args": [[1,2], 1, 2], "expected": 1 }
-  ]
+    {
+      "args": [
+        [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        5,
+        1
+      ],
+      "expected": 3
+    },
+    {
+      "args": [
+        [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        5,
+        4
+      ],
+      "expected": 5
+    },
+    {
+      "args": [
+        [
+          1,
+          2
+        ],
+        1,
+        2
+      ],
+      "expected": 1
+    }
+  ],
+  "titleEn": "Lowest Common Ancestor of a Binary Tree",
+  "topicEn": "Binary Tree"
 }

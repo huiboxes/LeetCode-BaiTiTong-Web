@@ -256,7 +256,7 @@ function serialize(x) { return x; }
 // timeoutMs: 超时毫秒，超时抛错
 function runJs(userCode, harnessCode, callCode, timeoutMs) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("运行超时")), timeoutMs || 8000);
+    const timer = setTimeout(() => reject(new Error("WORKER_TIMEOUT")), timeoutMs || 8000);
     try {
       // 用 new Function 隔离作用域：harness + 用户代码 + return 调用结果
       // 用户代码里定义的 function/class 在 new Function 作用域内可见
@@ -391,7 +391,7 @@ self.onmessage = async (e) => {
           pass = deepEqual(got, tc.expected);
         }
         results.push({
-          label: "示例测试",
+          label: "fixed",
           status: pass ? "pass" : "WA",
           input: problem.inputType === "design" ? { ops: tc.ops, args: tc.args } : tc.args,
           expected: tc.expected,
@@ -400,7 +400,7 @@ self.onmessage = async (e) => {
         if (!pass) allPass = false;
       } catch (err) {
         results.push({
-          label: "示例测试",
+          label: "fixed",
           status: "RE",
           error: err.message,
           input: problem.inputType === "design" ? { ops: tc.ops, args: tc.args } : tc.args,
@@ -494,7 +494,7 @@ self.onmessage = async (e) => {
           }
         } catch (err) {
           results.push({
-            label: `随机测试 #${i + 1}`,
+            label: "random:" + (i + 1),
             status: "RE",
             error: err.message,
             input: isDesign ? { ops: args[0], args: args[1] } : args,
@@ -518,7 +518,7 @@ self.onmessage = async (e) => {
 
         if (!pass) {
           results.push({
-            label: `随机测试 #${i + 1}`,
+            label: "random:" + (i + 1),
             status: "WA",
             input: isDesign ? { ops: args[0], args: args[1] } : args,
             expected: JSON.parse(refOut),
@@ -536,7 +536,7 @@ self.onmessage = async (e) => {
     self.postMessage({
       type: "done",
       allPass: false,
-      results: [{ label: "代码检查", status: "CE", error: err.message }],
+      results: [{ label: "codecheck", status: "CE", error: err.message }],
     });
   }
 };

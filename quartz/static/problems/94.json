@@ -51,5 +51,7 @@
   "timeoutMs": 8000,
   "id": 94,
   "leetcodeCn": "https://leetcode.cn/problems/binary-tree-inorder-traversal/",
-  "leetcodeCom": "https://leetcode.com/problems/binary-tree-inorder-traversal/"
+  "leetcodeCom": "https://leetcode.com/problems/binary-tree-inorder-traversal/",
+  "titleEn": "Binary Tree Inorder Traversal",
+  "topicEn": "Binary Tree"
 }

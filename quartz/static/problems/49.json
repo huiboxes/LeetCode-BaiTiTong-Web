@@ -47,5 +47,7 @@
   "timeoutMs": 8000,
   "id": 49,
   "leetcodeCn": "https://leetcode.cn/problems/group-anagrams/",
-  "leetcodeCom": "https://leetcode.com/problems/group-anagrams/"
+  "leetcodeCom": "https://leetcode.com/problems/group-anagrams/",
+  "titleEn": "Group Anagrams",
+  "topicEn": "Hash Table"
 }

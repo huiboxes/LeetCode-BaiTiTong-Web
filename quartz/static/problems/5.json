@@ -33,5 +33,7 @@
   "timeoutMs": 8000,
   "id": 5,
   "leetcodeCn": "https://leetcode.cn/problems/longest-palindromic-substring/",
-  "leetcodeCom": "https://leetcode.com/problems/longest-palindromic-substring/"
+  "leetcodeCom": "https://leetcode.com/problems/longest-palindromic-substring/",
+  "titleEn": "Longest Palindromic Substring",
+  "topicEn": "Two Pointers & Sliding Window"
 }

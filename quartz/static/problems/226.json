@@ -42,5 +42,7 @@
   "timeoutMs": 8000,
   "id": 226,
   "leetcodeCn": "https://leetcode.cn/problems/invert-binary-tree/",
-  "leetcodeCom": "https://leetcode.com/problems/invert-binary-tree/"
+  "leetcodeCom": "https://leetcode.com/problems/invert-binary-tree/",
+  "titleEn": "Invert Binary Tree",
+  "topicEn": "Binary Tree"
 }

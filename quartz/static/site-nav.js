@@ -10,14 +10,18 @@
   if (window.__siteNavInjected) return;
   window.__siteNavInjected = true;
 
+  // i18n 兜底：若 i18n.js 未加载（极端情况），退化为中文硬编码，不阻断顶栏
+  const t = (k, vars) => (window.LCI18n ? window.LCI18n.t(k, vars) : k);
+  const curLang = () => (window.LCI18n ? window.LCI18n.curLang() : "zh");
+
   // 顶栏常驻入口（顺序 = 用户主流程：知识库 → 做题 → 笔记 → 看板）
   // 知识库/做题/笔记/看板用 hash 或 query 形式，避开 Quartz 对 ?query 的吞没；
   // /static/* 路径加 data-router-ignore 走整页跳转（静态页不在 SPA 内容图里）
   const NAV_ITEMS = [
-    { label: "知识库", href: "/wiki/题目详解/", match: (p) => p.startsWith("/wiki/") },
-    { label: "做题", href: "/static/practice/", match: (p) => p.startsWith("/static/practice") },
-    { label: "笔记", href: "/static/notes/", match: (p) => p.startsWith("/static/notes"), routerIgnore: true },
-    { label: "看板", href: "/static/dashboard/", match: (p) => p.startsWith("/static/dashboard"), routerIgnore: true },
+    { i18nKey: "nav.knowledge", href: "/wiki/题目详解/", match: (p) => p.startsWith("/wiki/") },
+    { i18nKey: "nav.practice", href: "/static/practice/", match: (p) => p.startsWith("/static/practice") },
+    { i18nKey: "nav.notes", href: "/static/notes/", match: (p) => p.startsWith("/static/notes"), routerIgnore: true },
+    { i18nKey: "nav.dashboard", href: "/static/dashboard/", match: (p) => p.startsWith("/static/dashboard"), routerIgnore: true },
   ];
 
   const NAV_STYLE = `
@@ -55,6 +59,17 @@
     .lc-site-nav .lc-nav-last.empty { display: none; }
     .lc-site-nav .lc-nav-last .lc-last-label { opacity: 0.7; flex-shrink: 0; }
     .lc-site-nav .lc-nav-last .lc-last-title { overflow: hidden; text-overflow: ellipsis; }
+    .lc-site-nav .lc-lang-switch {
+      display: inline-flex; align-items: center; margin-left: 0.4rem;
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; overflow: hidden;
+    }
+    .lc-site-nav .lc-lang-switch button {
+      background: transparent; color: rgba(255,255,255,0.7); border: none;
+      padding: 0.18rem 0.5rem; cursor: pointer; font-size: 0.76rem; font-weight: 600;
+      font-family: inherit;
+    }
+    .lc-site-nav .lc-lang-switch button.active { background: rgba(255,255,255,0.22); color: #fff; }
+    .lc-site-nav .lc-lang-switch button:hover { color: #fff; }
     @media (max-width: 560px) {
       .lc-site-nav { height: auto; padding: 0.4rem 0.8rem; gap: 0.2rem; }
       .lc-site-nav .lc-nav-brand { margin-right: 0.4rem; }
@@ -89,19 +104,19 @@
     const brand = document.createElement("a");
     brand.className = "lc-nav-brand";
     brand.href = "/";
-    brand.textContent = "力扣百题通";
+    brand.textContent = t("nav.brand");
     nav.appendChild(brand);
     NAV_ITEMS.forEach((it, i) => {
       const a = document.createElement("a");
       a.className = "lc-nav-item";
-      a.textContent = it.label;
+      a.textContent = t(it.i18nKey);
       a.href = it.href;
       // 静态页走整页跳转，绕开 Quartz SPA 拦截
       if (it.routerIgnore) a.setAttribute("data-router-ignore", "");
       a.dataset.idx = String(i);
       nav.appendChild(a);
     });
-    // 右侧弹性间距 + 「上次浏览」快捷入口（无记录时隐藏）
+    // 右侧弹性间距 + 「上次浏览」快捷入口（无记录时隐藏）+ 语言切换器
     const spacer = document.createElement("span");
     spacer.className = "lc-nav-spacer";
     nav.appendChild(spacer);
@@ -110,9 +125,55 @@
     last.id = "lc-nav-last";
     last.setAttribute("data-router-ignore", "");
     last.innerHTML =
-      '<span class="lc-last-label">上次浏览</span><span class="lc-last-title">—</span>';
+      `<span class="lc-last-label">${t("nav.lastViewed")}</span><span class="lc-last-title">—</span>`;
     nav.appendChild(last);
+    // 语言切换器（中 / EN）
+    const langSwitch = document.createElement("span");
+    langSwitch.className = "lc-lang-switch";
+    langSwitch.id = "lc-lang-switch";
+    langSwitch.title = t("nav.langSwitch");
+    const langs = [
+      { code: "zh", label: "中" },
+      { code: "en", label: "EN" },
+    ];
+    langs.forEach((l) => {
+      const b = document.createElement("button");
+      b.textContent = l.label;
+      b.dataset.lang = l.code;
+      b.addEventListener("click", () => {
+        if (window.LCI18n) window.LCI18n.setLang(l.code);
+      });
+      langSwitch.appendChild(b);
+    });
+    nav.appendChild(langSwitch);
     return nav;
+  }
+
+  // 刷新语言切换器的当前态高亮
+  function refreshLangSwitch() {
+    const sw = document.getElementById("lc-lang-switch");
+    if (!sw) return;
+    const cur = curLang();
+    sw.querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lang === cur);
+    });
+  }
+
+  // 顶栏文案随语言刷新（品牌名 / nav label / 上次浏览 label / 切换器 title）
+  function refreshNavI18n() {
+    const nav = document.getElementById("lc-site-nav");
+    if (!nav) return;
+    const brand = nav.querySelector(".lc-nav-brand");
+    if (brand) brand.textContent = t("nav.brand");
+    const items = nav.querySelectorAll(".lc-nav-item:not(.lc-nav-last)");
+    NAV_ITEMS.forEach((it, i) => {
+      if (items[i]) items[i].textContent = t(it.i18nKey);
+    });
+    const lastLabel = nav.querySelector("#lc-nav-last .lc-last-label");
+    if (lastLabel) lastLabel.textContent = t("nav.lastViewed");
+    const sw = document.getElementById("lc-lang-switch");
+    if (sw) sw.title = t("nav.langSwitch");
+    refreshLangSwitch();
   }
 
   // ===== 上次浏览：记录访问历史，顶栏右侧快捷回到上次看过的题目/专题 =====
@@ -157,7 +218,7 @@
     // wiki 页走 SPA；按钮标题截断防溢出
     const titleEl = el.querySelector(".lc-last-title");
     if (titleEl) titleEl.textContent = prev.title.length > 18 ? prev.title.slice(0, 18) + "…" : prev.title;
-    el.title = "回到上次浏览：" + prev.title;
+    el.title = t("nav.lastViewed") + "：" + prev.title;
   }
 
   // 插入到页面最顶部（body 第一个子节点之前），保证在所有内容之上
@@ -174,9 +235,19 @@
     nav.querySelectorAll(".lc-nav-item").forEach((el) => {
       el.classList.toggle("active", String(idx) === el.dataset.idx);
     });
+    // 刷新语言切换器当前态
+    refreshLangSwitch();
     // 刷新「上次浏览」按钮（先渲染再记录，保证按钮显示的是「上一次」而非当前页）
     renderLastVisit();
     recordVisit();
+  }
+
+  // 语言切换时刷新顶栏文案
+  if (window.LCI18n) {
+    window.LCI18n.onLangChange(() => {
+      refreshNavI18n();
+      renderLastVisit();
+    });
   }
 
   // 首次挂载

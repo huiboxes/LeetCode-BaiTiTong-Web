@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>力扣百题通 · 学习看板</title>
+<title data-i18n="dashboard.pageTitle">力扣百题通 · 学习看板</title>
+<script src="/static/i18n.js"></script>
 <script src="/static/site-nav.js"></script>
 <style>
   :root {
@@ -104,59 +105,60 @@
 </head>
 <body>
 <header>
-  <h1>学习看板</h1>
+  <h1 data-i18n="dashboard.title">学习看板</h1>
 </header>
 
 <div class="container">
   <div class="toolbar">
-    <button class="primary" id="export-btn">导出进度</button>
-    <button id="import-btn">导入进度</button>
+    <button class="primary" id="export-btn" data-i18n="dashboard.export">导出进度</button>
+    <button id="import-btn" data-i18n="dashboard.import">导入进度</button>
     <input type="file" id="import-file" accept="application/json" style="display:none" />
-    <button id="refresh-btn">刷新</button>
+    <button id="refresh-btn" data-i18n="dashboard.refresh">刷新</button>
     <span class="hint" id="status-hint"></span>
   </div>
 
   <div id="welcome-banner"></div>
 
   <div class="section">
-    <h2>总体进度</h2>
+    <h2 data-i18n="dashboard.secProgress">总体进度</h2>
     <div class="overview" id="overview"></div>
   </div>
 
   <div class="section">
-    <h2>按难度分布</h2>
+    <h2 data-i18n="dashboard.secDifficulty">按难度分布</h2>
     <div class="diff-grid" id="diff-grid"></div>
   </div>
 
   <div class="section">
-    <h2>按题型通过率</h2>
+    <h2 data-i18n="dashboard.secTopicRate">按题型通过率</h2>
     <div id="topic-bars"></div>
-    <p class="hint">绿色=掌握良好，橙色=待加强，红色=薄弱题型（结合通过率与错误次数综合判定）。</p>
+    <p class="hint" data-i18n="dashboard.topicHint">绿色=掌握良好，橙色=待加强，红色=薄弱题型（结合通过率与错误次数综合判定）。</p>
   </div>
 
   <div class="section">
-    <h2>薄弱题型诊断</h2>
+    <h2 data-i18n="dashboard.secWeak">薄弱题型诊断</h2>
     <div id="weak-area"></div>
   </div>
 
   <div class="section">
-    <h2>最近做题记录</h2>
+    <h2 data-i18n="dashboard.secRecent">最近做题记录</h2>
     <div class="recent" id="recent"></div>
   </div>
 
   <div class="section">
-    <h2>学习感受趋势</h2>
+    <h2 data-i18n="dashboard.secFeel">学习感受趋势</h2>
     <div id="feel-trend"></div>
-    <p class="hint">每日「整体感受」与做题通过率对照，帮你发现「觉得吃力但实际通过率高」或「觉得顺畅却常出错」的偏差。</p>
+    <p class="hint" data-i18n="dashboard.feelHint">每日「整体感受」与做题通过率对照，帮你发现「觉得吃力但实际通过率高」或「觉得顺畅却常出错」的偏差。</p>
   </div>
 
   <div class="section">
-    <h2>我的笔记</h2>
+    <h2 data-i18n="dashboard.secNotes">我的笔记</h2>
     <div id="notes-overview"></div>
   </div>
 </div>
 
 <script>
+LCI18n.applyStatic(document);
 const PROBLEMS_URL = "/static/problems/index.json";
 let INDEX = { problems: [] };
 
@@ -193,23 +195,22 @@ function renderOverview(rows) {
   const rate = total ? Math.round((ac / total) * 100) : 0;
   const el = document.getElementById("overview");
   el.innerHTML = `
-    <div class="stat"><div class="num">${ac}/${total}</div><div class="label">已通过</div></div>
-    <div class="stat"><div class="num">${rate}%</div><div class="label">总通过率</div></div>
-    <div class="stat"><div class="num">${attempted}</div><div class="label">尝试过</div></div>
-    <div class="stat"><div class="num fail">${total - ac}</div><div class="label">未通过</div></div>
+    <div class="stat"><div class="num">${ac}/${total}</div><div class="label">${LCI18n.t("dashboard.statPassed")}</div></div>
+    <div class="stat"><div class="num">${rate}%</div><div class="label">${LCI18n.t("dashboard.statPassRate")}</div></div>
+    <div class="stat"><div class="num">${attempted}</div><div class="label">${LCI18n.t("dashboard.statAttempted")}</div></div>
+    <div class="stat"><div class="num fail">${total - ac}</div><div class="label">${LCI18n.t("dashboard.statFailed")}</div></div>
   `;
 }
 
 // ===== 渲染：难度分布 =====
 function renderDiff(rows) {
   const diffs = ["Easy", "Medium", "Hard"];
-  const cn = { Easy: "简单", Medium: "中等", Hard: "困难" };
   const el = document.getElementById("diff-grid");
   el.innerHTML = diffs.map((d) => {
     const subset = rows.filter((r) => r.difficulty === d);
     const ac = subset.filter((r) => r.ac).length;
     return `<div class="diff-card ${d.toLowerCase()}">
-      <div class="dname">${cn[d]}</div>
+      <div class="dname">${LCI18n.difficulty(d)}</div>
       <div class="dnum">${ac}/${subset.length}</div>
     </div>`;
   }).join("");
@@ -238,7 +239,7 @@ function renderTopics(rows) {
     if (d.ac > 0 && rate < 50) cls = "veryweak";
     else if (d.ac > 0 && rate < 80) cls = "weak";
     return `<div class="topic-row">
-      <span class="name">${t}</span>
+      <span class="name">${LCI18n.topic(t)}</span>
       <div class="bar-wrap"><div class="bar ${cls}" style="width:${rate}%"></div></div>
       <span class="pct">${d.ac}/${d.total} · ${rate}%</span>
     </div>`;
@@ -260,7 +261,7 @@ function renderWeak(byTopic, rows) {
     .sort((a, b) => b.score - a.score);
 
   if (scored.length === 0) {
-    el.innerHTML = `<p class="empty">还没有足够的做题数据来诊断薄弱点。多刷几题、记录会自动累积。也可以先从「动态规划」「二叉树」「链表」这三个高频题型开始。</p>`;
+    el.innerHTML = `<p class="empty">${LCI18n.t("dashboard.weakEmpty")}</p>`;
     return;
   }
   const top = scored.slice(0, 3);
@@ -268,9 +269,9 @@ function renderWeak(byTopic, rows) {
     const ratePct = Math.round(w.rate * 100);
     const note = topicToNote(w.topic);
     return `<li>
-      <div class="wtitle">${w.topic}</div>
-      <div class="wdetail">通过率 ${w.ac}/${w.total}（${ratePct}%），累计错误 ${w.waCount} 次、尝试 ${w.attempts} 次。
-        建议复习 ${note}，把模板和套路吃透再回来刷。
+      <div class="wtitle">${LCI18n.topic(w.topic)}</div>
+      <div class="wdetail">${LCI18n.t("dashboard.weakPassRate")} ${w.ac}/${w.total}（${ratePct}%），${LCI18n.t("dashboard.weakErrors")} ${w.waCount} ${LCI18n.t("dashboard.weakTimes")} ${w.attempts} ${LCI18n.t("dashboard.weakTimesEnd")}
+        ${LCI18n.t("dashboard.weakSuggest")} ${note}${LCI18n.t("dashboard.weakSuggestTail")}
       </div>
     </li>`;
   }).join("") + `</ul>`;
@@ -294,7 +295,9 @@ const TOPIC_NOTE_MAP = {
 };
 function topicToNote(topic) {
   const slug = TOPIC_NOTE_MAP[topic] || "index";
-  return `<a href="/wiki/专题总结/${slug}">《${topic}》专题总结</a>`;
+  const topicName = LCI18n.topic(topic);
+  const summaryLabel = LCI18n.t("dashboard.topicSummary");
+  return `<a href="/wiki/专题总结/${slug}">《${topicName}》${summaryLabel}</a>`;
 }
 
 // ===== 渲染：最近记录 =====
@@ -304,20 +307,20 @@ function renderRecent(rows) {
     .sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0))
     .slice(0, 15);
   if (done.length === 0) {
-    el.innerHTML = `<p class="empty">还没有做题记录。去 <a href="/wiki/题目详解/">题目详解</a> 挑一题开始吧。</p>`;
+    el.innerHTML = `<p class="empty">${LCI18n.t("dashboard.recentEmptyPre")} <a href="/wiki/题目详解/">${LCI18n.t("dashboard.recentEmptyLink")}</a> ${LCI18n.t("dashboard.recentEmptyPost")}</p>`;
     return;
   }
   el.innerHTML = `<table>
-    <thead><tr><th>题号</th><th>标题</th><th>题型</th><th>难度</th><th>尝试</th><th>状态</th><th>最近</th></tr></thead>
+    <thead><tr><th>${LCI18n.t("dashboard.thId")}</th><th>${LCI18n.t("dashboard.thTitle")}</th><th>${LCI18n.t("dashboard.thTopic")}</th><th>${LCI18n.t("dashboard.thDifficulty")}</th><th>${LCI18n.t("dashboard.thAttempts")}</th><th>${LCI18n.t("dashboard.thStatus")}</th><th>${LCI18n.t("dashboard.thRecent")}</th></tr></thead>
     <tbody>
     ${done.map((r) => {
-      const status = r.ac ? `<span class="badge ac">通过</span>` : `<span class="badge wa">未通过</span>`;
+      const status = r.ac ? `<span class="badge ac">${LCI18n.t("dashboard.badgePass")}</span>` : `<span class="badge wa">${LCI18n.t("dashboard.badgeFail")}</span>`;
       const when = r.lastTs ? new Date(r.lastTs).toLocaleDateString("zh-CN") : "—";
       return `<tr>
         <td>${r.id}</td>
-        <td><a href="/static/practice/?id=${r.id}">${r.title}</a></td>
-        <td>${r.topic}</td>
-        <td>${r.difficulty}</td>
+        <td><a href="/static/practice/?id=${r.id}">${LCI18n.problemTitle(r)}</a></td>
+        <td>${LCI18n.topic(r.topic)}</td>
+        <td>${LCI18n.difficulty(r.difficulty)}</td>
         <td>${r.attempts}</td>
         <td>${status}</td>
         <td>${when}</td>
@@ -343,33 +346,32 @@ function renderFeelTrend(rows) {
   }
 
   if (dayFeels.length === 0 && probFeels.smooth + probFeels.normal + probFeels.hard === 0) {
-    el.innerHTML = `<p class="empty">还没有记录学习感受。在<a href="/static/notes/">每日笔记</a>或做题页选择「顺畅/一般/吃力」，这里会显示趋势。</p>`;
+    el.innerHTML = `<p class="empty">${LCI18n.t("dashboard.feelEmptyPre")}<a href="/static/notes/">${LCI18n.t("dashboard.feelEmptyLink")}</a>${LCI18n.t("dashboard.feelEmptyPost")}</p>`;
     return;
   }
 
-  const FEEL_CN = { smooth: "顺畅", normal: "一般", hard: "吃力" };
   const FEEL_COLOR = { smooth: "var(--pass)", normal: "var(--warn)", hard: "var(--fail)" };
 
   // 每日感受时间线
-  let html = `<div style="margin-bottom:1rem"><div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">每日感受</div>`;
+  let html = `<div style="margin-bottom:1rem"><div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">${LCI18n.t("dashboard.feelDaily")}</div>`;
   if (dayFeels.length) {
     html += `<div style="display:flex;gap:0.4rem;flex-wrap:wrap">` + dayFeels.map((d) => {
       return `<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.6rem;border-radius:6px;background:#fafafa;font-size:0.82rem">
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${FEEL_COLOR[d.f]}"></span>
-        Day ${d.n} · ${FEEL_CN[d.f]}
+        Day ${d.n} · ${LCI18n.t("feel." + d.f)}
       </span>`;
     }).join("") + `</div>`;
     // 吃力天数统计
     const hardDays = dayFeels.filter((d) => d.f === "hard").length;
     const normalDays = dayFeels.filter((d) => d.f === "normal").length;
-    html += `<p class="hint" style="margin-top:0.5rem">共记录 ${dayFeels.length} 天，其中吃力 ${hardDays} 天、一般 ${normalDays} 天、顺畅 ${dayFeels.length - hardDays - normalDays} 天。</p>`;
+    html += `<p class="hint" style="margin-top:0.5rem">${LCI18n.t("dashboard.feelStatPre")} ${dayFeels.length} ${LCI18n.t("dashboard.feelStatHard")} ${hardDays} ${LCI18n.t("dashboard.feelStatNormal")} ${normalDays} ${LCI18n.t("dashboard.feelStatSmooth")} ${dayFeels.length - hardDays - normalDays} ${LCI18n.t("dashboard.feelStatEnd")}</p>`;
   } else {
-    html += `<p class="empty">还没有每日感受记录。</p>`;
+    html += `<p class="empty">${LCI18n.t("dashboard.feelDailyEmpty")}</p>`;
   }
   html += `</div>`;
 
   // 题目感受分布
-  html += `<div><div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">题目感受分布</div>`;
+  html += `<div><div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">${LCI18n.t("dashboard.feelProblemTitle")}</div>`;
   const total = probFeels.smooth + probFeels.normal + probFeels.hard;
   if (total > 0) {
     html += `<div style="display:flex;gap:0.6rem;flex-wrap:wrap">`;
@@ -377,12 +379,12 @@ function renderFeelTrend(rows) {
       const pct = total ? Math.round((v / total) * 100) : 0;
       html += `<div style="flex:1;min-width:120px;padding:0.7rem;border-radius:6px;background:#fafafa;text-align:center">
         <div style="font-size:1.3rem;font-weight:700;color:${FEEL_COLOR[k]}">${v}</div>
-        <div style="font-size:0.78rem;color:#777">${FEEL_CN[k]}（${pct}%）</div>
+        <div style="font-size:0.78rem;color:#777">${LCI18n.t("feel." + k)}（${pct}%）</div>
       </div>`;
     }
     html += `</div>`;
   } else {
-    html += `<p class="empty">还没有题目感受记录。</p>`;
+    html += `<p class="empty">${LCI18n.t("dashboard.feelProblemEmpty")}</p>`;
   }
   html += `</div>`;
   el.innerHTML = html;
@@ -394,7 +396,7 @@ function renderNotesOverview() {
   let notesIdx = [];
   try { notesIdx = JSON.parse(localStorage.getItem("lc100:notes:index") || "[]"); } catch {}
   if (notesIdx.length === 0) {
-    el.innerHTML = `<p class="empty">还没有笔记。去 <a href="/static/notes/">我的笔记</a> 开始记录吧（14 天每日笔记模板已为你准备好）。</p>`;
+    el.innerHTML = `<p class="empty">${LCI18n.t("dashboard.notesEmptyPre")} <a href="/static/notes/">${LCI18n.t("dashboard.notesEmptyLink")}</a> ${LCI18n.t("dashboard.notesEmptyPost")}</p>`;
     return;
   }
   // 统计
@@ -417,36 +419,36 @@ function renderNotesOverview() {
   let html = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1rem">
     <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
       <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${notesIdx.length}</div>
-      <div class="label" style="font-size:0.75rem;color:#777">笔记总数</div>
+      <div class="label" style="font-size:0.75rem;color:#777">${LCI18n.t("dashboard.notesStatTotal")}</div>
     </div>
     <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
       <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${filled}</div>
-      <div class="label" style="font-size:0.75rem;color:#777">已填写</div>
+      <div class="label" style="font-size:0.75rem;color:#777">${LCI18n.t("dashboard.notesStatFilled")}</div>
     </div>
     <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
       <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${byType.problem}</div>
-      <div class="label" style="font-size:0.75rem;color:#777">题目笔记</div>
+      <div class="label" style="font-size:0.75rem;color:#777">${LCI18n.t("dashboard.notesStatProblem")}</div>
     </div>
     <div class="stat" style="background:#fafafa;padding:0.8rem;border-radius:6px;text-align:center">
       <div class="num" style="font-size:1.5rem;font-weight:700;color:var(--accent)">${byType.custom}</div>
-      <div class="label" style="font-size:0.75rem;color:#777">自定义</div>
+      <div class="label" style="font-size:0.75rem;color:#777">${LCI18n.t("dashboard.notesStatCustom")}</div>
     </div>
   </div>`;
 
   if (recent.length) {
-    html += `<div class="recent"><table><thead><tr><th>标题</th><th>类型</th><th>更新时间</th></tr></thead><tbody>`;
-    const typeCn = { day: "每日", problem: "题目", custom: "自定义" };
+    html += `<div class="recent"><table><thead><tr><th>${LCI18n.t("dashboard.notesThTitle")}</th><th>${LCI18n.t("dashboard.notesThType")}</th><th>${LCI18n.t("dashboard.notesThUpdated")}</th></tr></thead><tbody>`;
     for (const n of recent) {
       const when = n.ts ? new Date(n.ts).toLocaleString("zh-CN") : "—";
+      const typeKey = { day: "noteType.dayFull", problem: "noteType.problemFull", custom: "noteType.customFull" }[n.type] || n.type;
       html += `<tr>
-        <td><a href="/static/notes/#${n.type === "day" ? "day=" + n.dayNo : n.type === "problem" ? "problem=" + n.problemId : ""}">${escapeHtml(n.title || "无标题")}</a></td>
-        <td>${typeCn[n.type] || n.type}</td>
+        <td><a href="/static/notes/#${n.type === "day" ? "day=" + n.dayNo : n.type === "problem" ? "problem=" + n.problemId : ""}">${escapeHtml(n.title || LCI18n.t("notes.untitled"))}</a></td>
+        <td>${LCI18n.t(typeKey)}</td>
         <td>${when}</td>
       </tr>`;
     }
     html += `</tbody></table></div>`;
   }
-  html += `<p style="margin:0.8rem 0 0"><a href="/static/notes/" style="display:inline-block;padding:0.4rem 0.9rem;background:var(--accent);color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">管理全部笔记 →</a></p>`;
+  html += `<p style="margin:0.8rem 0 0"><a href="/static/notes/" style="display:inline-block;padding:0.4rem 0.9rem;background:var(--accent);color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">${LCI18n.t("dashboard.notesManageAll")}</a></p>`;
   el.innerHTML = html;
 }
 
@@ -488,7 +490,7 @@ function exportData() {
   a.download = `lc100-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  setStatus("已导出进度文件");
+  setStatus(LCI18n.t("dashboard.exportDone"));
 }
 
 function importData(file) {
@@ -521,10 +523,10 @@ function importData(file) {
         const [type, id] = key.split(":");
         localStorage.setItem(`lc100:feel:${type}:${id}`, v);
       }
-      setStatus(`已导入 ${n} 题进度${noteN ? `、${noteN} 篇笔记` : ""}，刷新中…`);
+      setStatus(`${LCI18n.t("dashboard.importDonePre")} ${n} ${LCI18n.t("dashboard.importDoneMid")}${noteN ? `${LCI18n.t("dashboard.importDoneSep")}${noteN} ${LCI18n.t("dashboard.importDoneNotes")}` : ""}${LCI18n.t("dashboard.importDoneTail")}`);
       renderAll();
     } catch (e) {
-      setStatus("导入失败：文件格式不对");
+      setStatus(LCI18n.t("dashboard.importFail"));
     }
   };
   reader.readAsText(file);
@@ -546,13 +548,13 @@ function renderAll() {
   if (banner) {
     if (!hasAnyData) {
       banner.innerHTML = `<div class="welcome">
-        <h2>欢迎来到学习看板</h2>
-        <p>这里会自动记录你的做题进度、通过率和薄弱题型。做完一题回来看看，数据会自动更新（全部存在你的浏览器本地，可随时导出备份）。</p>
-        <p>不知道从哪开始？建议从「两数之和」入门，或在「我的笔记」里按 14 天每日模板推进。</p>
+        <h2>${LCI18n.t("dashboard.welcomeTitle")}</h2>
+        <p>${LCI18n.t("dashboard.welcomeBody1")}</p>
+        <p>${LCI18n.t("dashboard.welcomeBody2")}</p>
         <div class="actions">
-          <a class="primary" href="/static/practice/?id=1">从第 1 题开始</a>
-          <a class="secondary" href="/wiki/题目详解/">浏览全部题目</a>
-          <a class="secondary" href="/static/notes/">我的笔记</a>
+          <a class="primary" href="/static/practice/?id=1">${LCI18n.t("dashboard.welcomeStartBtn")}</a>
+          <a class="secondary" href="/wiki/题目详解/">${LCI18n.t("dashboard.welcomeBrowseBtn")}</a>
+          <a class="secondary" href="/static/notes/">${LCI18n.t("dashboard.welcomeNotesBtn")}</a>
         </div>
       </div>`;
     } else {
@@ -584,6 +586,7 @@ async function init() {
     if (e.target.files[0]) importData(e.target.files[0]);
   });
   document.getElementById("refresh-btn").addEventListener("click", renderAll);
+  LCI18n.onLangChange(() => { renderAll(); LCI18n.applyStatic(document); });
 }
 
 init();

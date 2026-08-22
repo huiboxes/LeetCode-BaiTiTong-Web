@@ -50,5 +50,7 @@
   "timeoutMs": 8000,
   "id": 322,
   "leetcodeCn": "https://leetcode.cn/problems/coin-change/",
-  "leetcodeCom": "https://leetcode.com/problems/coin-change/"
+  "leetcodeCom": "https://leetcode.com/problems/coin-change/",
+  "titleEn": "Coin Change",
+  "topicEn": "Dynamic Programming"
 }

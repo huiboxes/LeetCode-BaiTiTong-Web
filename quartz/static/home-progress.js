@@ -35,17 +35,18 @@
     }
     const total = probs.length;
     const rate = total ? Math.round((ac / total) * 100) : 0;
-    const cn = { Easy: "简单", Medium: "中等", Hard: "困难" };
+    const t = (k) => (window.LCI18n ? window.LCI18n.t(k) : k);
+    const diffLabel = (d) => (window.LCI18n ? window.LCI18n.difficulty(d) : d);
 
     // 空状态：还没做过任何题，显示引导而非全 0 数字
     if (ac === 0 && attempted === 0) {
       mount.innerHTML = `
         <div style="padding:1rem 1.2rem;background:#f0f4f8;border:1px solid #d4e0ea;border-radius:8px;margin:1rem 0">
-          <div style="font-weight:600;color:#284b63;margin-bottom:0.3rem">开始你的第一题</div>
-          <p style="margin:0.3rem 0;color:#555;font-size:0.85rem;line-height:1.6">做完题后这里会显示你的通过率和薄弱题型。建议从「两数之和」入门，或按 14 天路线推进。</p>
+          <div style="font-weight:600;color:#284b63;margin-bottom:0.3rem">${t("home.emptyTitle")}</div>
+          <p style="margin:0.3rem 0;color:#555;font-size:0.85rem;line-height:1.6">${t("home.emptyBody")}</p>
           <div style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap">
-            <a href="/static/practice/?id=1" style="display:inline-block;padding:0.4rem 0.9rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">从第 1 题开始</a>
-            <a href="/static/dashboard/" style="display:inline-block;padding:0.4rem 0.9rem;background:#fff;color:#284b63;border:1px solid #d4e0ea;border-radius:6px;text-decoration:none;font-size:0.85rem">学习看板</a>
+            <a href="/static/practice/?id=1" style="display:inline-block;padding:0.4rem 0.9rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">${t("home.emptyStartBtn")}</a>
+            <a href="/static/dashboard/" style="display:inline-block;padding:0.4rem 0.9rem;background:#fff;color:#284b63;border:1px solid #d4e0ea;border-radius:6px;text-decoration:none;font-size:0.85rem">${t("home.emptyDashboardBtn")}</a>
           </div>
         </div>`;
       return;
@@ -55,28 +56,28 @@
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin:1rem 0">
         <div style="text-align:center;padding:0.8rem;background:#fafafa;border-radius:6px">
           <div style="font-size:1.5rem;font-weight:700;color:#284b63">${ac}/${total}</div>
-          <div style="font-size:0.75rem;color:#777">已通过</div>
+          <div style="font-size:0.75rem;color:#777">${t("home.statPassed")}</div>
         </div>
         <div style="text-align:center;padding:0.8rem;background:#fafafa;border-radius:6px">
           <div style="font-size:1.5rem;font-weight:700;color:#284b63">${rate}%</div>
-          <div style="font-size:0.75rem;color:#777">通过率</div>
+          <div style="font-size:0.75rem;color:#777">${t("home.statPassRate")}</div>
         </div>
         <div style="text-align:center;padding:0.8rem;background:#fafafa;border-radius:6px">
           <div style="font-size:1.5rem;font-weight:700;color:#284b63">${attempted}</div>
-          <div style="font-size:0.75rem;color:#777">尝试过</div>
+          <div style="font-size:0.75rem;color:#777">${t("home.statAttempted")}</div>
         </div>
         <div style="text-align:center;padding:0.8rem;background:#fafafa;border-radius:6px">
           <div style="font-size:1.5rem;font-weight:700;color:#ef6c00">${byDiff.Hard.ac}/${byDiff.Hard.total}</div>
-          <div style="font-size:0.75rem;color:#777">困难题</div>
+          <div style="font-size:0.75rem;color:#777">${t("home.statHard")}</div>
         </div>
       </div>
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.82rem;margin:0.3rem 0 0.6rem">
         ${["Easy", "Medium", "Hard"].map((d) => {
           const s = byDiff[d];
-          return `<span style="color:#555">${cn[d]} ${s.ac}/${s.total}</span>`;
+          return `<span style="color:#555">${diffLabel(d)} ${s.ac}/${s.total}</span>`;
         }).join('<span style="color:#ccc">·</span>')}
       </div>
-      <p style="margin:0.6rem 0 0"><a href="/static/dashboard/" style="display:inline-block;padding:0.4rem 0.9rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">查看学习看板 →</a></p>
+      <p style="margin:0.6rem 0 0"><a href="/static/dashboard/" style="display:inline-block;padding:0.4rem 0.9rem;background:#284b63;color:#fff;border-radius:6px;text-decoration:none;font-size:0.85rem">${t("home.viewDashboard")}</a></p>
     `;
   }
 

@@ -56,5 +56,7 @@
   "timeoutMs": 8000,
   "id": 128,
   "leetcodeCn": "https://leetcode.cn/problems/longest-consecutive-sequence/",
-  "leetcodeCom": "https://leetcode.com/problems/longest-consecutive-sequence/"
+  "leetcodeCom": "https://leetcode.com/problems/longest-consecutive-sequence/",
+  "titleEn": "Longest Consecutive Sequence",
+  "topicEn": "Hash Table"
 }

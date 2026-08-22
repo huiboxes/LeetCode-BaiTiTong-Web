@@ -50,5 +50,7 @@
   "timeoutMs": 8000,
   "id": 24,
   "leetcodeCn": "https://leetcode.cn/problems/swap-nodes-in-pairs/",
-  "leetcodeCom": "https://leetcode.com/problems/swap-nodes-in-pairs/"
+  "leetcodeCom": "https://leetcode.com/problems/swap-nodes-in-pairs/",
+  "titleEn": "Swap Nodes in Pairs",
+  "topicEn": "Linked List"
 }

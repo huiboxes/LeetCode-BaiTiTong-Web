@@ -64,5 +64,7 @@
   "timeoutMs": 8000,
   "id": 102,
   "leetcodeCn": "https://leetcode.cn/problems/binary-tree-level-order-traversal/",
-  "leetcodeCom": "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+  "leetcodeCom": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+  "titleEn": "Binary Tree Level Order Traversal",
+  "topicEn": "Binary Tree"
 }

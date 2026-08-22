@@ -41,5 +41,7 @@
   "timeoutMs": 8000,
   "id": 75,
   "leetcodeCn": "https://leetcode.cn/problems/sort-colors/",
-  "leetcodeCom": "https://leetcode.com/problems/sort-colors/"
+  "leetcodeCom": "https://leetcode.com/problems/sort-colors/",
+  "titleEn": "Sort Colors",
+  "topicEn": "Two Pointers & Sliding Window"
 }
