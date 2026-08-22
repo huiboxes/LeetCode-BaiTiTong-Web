@@ -4,6 +4,10 @@
 
 基于 [Quartz 5](https://github.com/jackyzha0/quartz) 构建，保留 Obsidian wikilink / 反向链接 / 关系图谱。
 
+## 致谢 / 上游项目
+
+本项目（Web 刷题站）是基于 [mo-lx/LeetCode-BaiTiTong](https://github.com/mo-lx/LeetCode-BaiTiTong)（MIT 协议）的 Obsidian 知识库内容二次开发而来——题解、专题总结、14 天笔记路线均源自该项目，特此致谢。原项目是一套面向 Obsidian + Claudian 的力扣 Hot 100 个人知识库与 14 天速成刷题路线，本仓库在其内容基础上增加了 Web 化呈现、站内对拍判题与 AI 教练等能力。
+
 ## 架构
 
 ```
