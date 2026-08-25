@@ -1,9 +1,32 @@
 # 力扣百题通 · robots.txt
-# 允许所有爬虫抓取全站，并指向 sitemap
+# 允许所有爬虫（含 AI/大模型爬虫）抓取全站题解与专题内容
 User-agent: *
+Allow: /
+
+# 明确欢迎主流 AI 搜索引擎与训练爬虫抓取本站原创题解
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
 Allow: /
 
 # 静态功能页（做题/笔记/看板）依赖 JS 渲染，无索引价值，但允许抓取不亏，故不 Disallow
 # 如需屏蔽可在此追加：Disallow: /static/practice
 
+# 站点地图（供传统搜索引擎与 AI 爬虫发现全站 URL）
 Sitemap: https://lctong.pages.dev/sitemap.xml
+
+# AI 时代专属：站点说明文件，供大模型快速理解本站内容与结构
+# 详见 https://llmstxt.org

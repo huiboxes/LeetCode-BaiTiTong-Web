@@ -4,6 +4,7 @@ import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/re
 import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { unescapeHTML } from "../util/escape"
+import type { JSX } from "preact"
 
 export default (() => {
   const Head: QuartzComponent = ({
@@ -22,7 +23,7 @@ export default (() => {
 
     const { css, js, additionalHead } = externalResources
 
-    const url = new URL(`https://${cfg.baseUrl ?? "example.com"}`)
+    const url = new URL(cfg.baseUrl?.startsWith("http") ? cfg.baseUrl : `https://${cfg.baseUrl ?? "example.com"}`)
     const path = url.pathname as FullSlug
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
     const iconPath = joinSegments(baseDir, "static/icon.png")
@@ -32,12 +33,106 @@ export default (() => {
       fileData.slug === "404" ? url.toString() : joinSegments(url.toString(), fileData.slug!)
 
     const usesCustomOgImage = ctx.cfg.plugins.emitters.some((e) => e.name === "CustomOgImages")
-    const ogImageDefaultPath = `https://${cfg.baseUrl}/static/og-image.png`
+    const ogImageDefaultPath = `${url.toString().replace(/\/$/, "")}/static/og-image.png`
 
     const coreStylesheet = css[0]?.content
     const coreScript = js.find(
       (r) => r.loadTime === "beforeDOMReady" && r.contentType === "external",
     )
+
+    // === JSON-LD 结构化数据：让搜索引擎与大模型把本站理解为「可引用的结构化资源」===
+    // 首页 → WebSite + Organization；题目详解页 → Article + FAQPage；专题总结页 → Article
+    const siteName = cfg.pageTitle ?? "力扣百题通"
+    const slug = fileData.slug ?? ""
+    const isIndex = slug === "index"
+    const isProblem = slug.includes("题目详解") && !slug.endsWith("题目详解/index") && slug !== "wiki/题目详解/index"
+    const isTopic = slug.includes("专题总结") && !slug.endsWith("专题总结/index") && slug !== "wiki/专题总结/index"
+    const isContent = !isIndex && (isProblem || isTopic || slug.startsWith("notes/"))
+
+    const jsonLdScripts: JSX.Element[] = []
+
+
+    // 1) 首页：声明这是一个 WebSite 实体 + 发布方 Organization
+    if (isIndex) {
+      const websiteLd = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: siteName,
+        url: url.toString(),
+        description: description,
+        inLanguage: "zh-CN",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${url.toString()}search?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      }
+      const orgLd = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: siteName,
+        url: url.toString(),
+        logo: ogImageDefaultPath,
+        description: description,
+      }
+      jsonLdScripts.push(
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />,
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }} />,
+      )
+    }
+
+    // 2) 内容页（题解 / 专题 / 笔记）：Article 结构化数据
+    if (isContent) {
+      const tags = (fileData.frontmatter?.tags as string[] | undefined) ?? []
+      const articleLd: Record<string, unknown> = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: title,
+        description: description,
+        inLanguage: "zh-CN",
+        url: socialUrl,
+        image: ogImageDefaultPath,
+        author: { "@type": "Organization", name: siteName },
+        publisher: { "@type": "Organization", name: siteName, logo: { "@type": "ImageObject", url: ogImageDefaultPath } },
+      }
+      if (tags.length > 0) {
+        articleLd.keywords = tags.join(", ")
+      }
+      jsonLdScripts.push(
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />,
+      )
+    }
+
+    // 3) 题解页：追加 FAQPage，用「题目描述 + 考点」构造问答，提升富媒体命中率与 AI 可引用性
+    if (isProblem) {
+      const tags = (fileData.frontmatter?.tags as string[] | undefined) ?? []
+      const topic = tags.length > 0 ? tags[0] : "算法"
+      const faqLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: title,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: description,
+            },
+          },
+          {
+            "@type": "Question",
+            name: `${title} 考查什么知识点？`,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: `本题属于「${topic}」专题，考查相关算法思想与实现。可在站内直接写 Python 代码运行验证，详见 ${socialUrl}`,
+            },
+          },
+        ],
+      }
+      jsonLdScripts.push(
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />,
+      )
+    }
 
     return (
       <head>
@@ -98,6 +193,9 @@ export default (() => {
         <link rel="icon" href={iconPath} />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
+
+        {/* JSON-LD 结构化数据：WebSite / Organization / Article / FAQPage */}
+        {jsonLdScripts}
 
         {css.map((resource) => CSSResourceToStyleElement(resource, true))}
         {js
